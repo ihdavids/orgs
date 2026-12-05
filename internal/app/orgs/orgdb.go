@@ -47,10 +47,12 @@ type OrgDb struct {
 	// When each file was last changed on disk as of its last read, for
 	// ReloadChanged.
 	loadedMod map[string]time.Time
-	// Whether the hash/id registries have been walked in full, and for which
-	// reload. See FindByHash.
-	hashIndexBuilt bool
-	hashIndexAt    uint64
+	// Which version of each file the hash/id registries hold its sections
+	// at, and the ids a re-read took out of them. See buildHashIndex.
+	hashRegistered map[string]uint64
+	idsDropped     map[string]bool
+	hashChecked    bool
+	hashCheckedAt  uint64
 	// Hashes a re-read of a file changed, old to new (hashforward.go), so a
 	// hash a client read before an edit still finds its heading.
 	movedHash map[string]string
@@ -171,9 +173,9 @@ func (self *OrgDb) findAnyId(hash string) *org.Section {
 // definition: `orgs search … | orgs tag +x -` looked up its first hash against
 // an index nobody had built.
 //
-// Built once and cached against ReloadIndex, the same way the link and record
-// indexes are, so the walk costs nothing on the second lookup and cannot go
-// stale behind a file that changed.
+// Built per file (buildHashIndex): a file is walked again when it has been
+// read again, so the walk costs nothing on the second lookup, a save costs one
+// file's walk, and nothing goes stale behind a file that changed.
 func (self *OrgDb) FindByHash(hash string) *org.Section {
 	self.dblock.RLock()
 	v, ok := self.ByHash[hash]
@@ -191,36 +193,110 @@ func (self *OrgDb) FindByHash(hash string) *org.Section {
 	return self.movedTo(hash)
 }
 
-// buildHashIndex walks every file into the hash, id and custom-id registries.
-// Skipped when it has already been done for this reload.
+// buildHashIndex walks the files into the hash, id and custom-id registries.
+//
+// Only the files that need it: a re-read of a file takes that file's sections
+// out (forgetSectionsForFile) and leaves every other file's in place, so the
+// files to walk are the ones not registered at the version the database holds.
+// It used to be gated on ReloadIndex and walk the whole database after any
+// save - which a single link to a missing id then paid on every request after
+// an edit (50ms over 3000 files, cmd/orgbench).
+//
+// One case needs the whole walk: an ID or CUSTOM_ID that two files share. The
+// maps hold one of them, and forgetting that one leaves the key empty although
+// the other file still has it - and the other file has not changed, so it would
+// not be walked. So the ids a forget dropped are kept, and if any is still
+// missing after the changed files are walked, everything is walked again.
 func (self *OrgDb) buildHashIndex() {
+	// Nothing read since the last look: the common case, and the one a run
+	// of lookups for missing ids hits every time, so it must not look at
+	// every file to find that out.
 	self.dblock.RLock()
-	done := self.hashIndexAt == self.ReloadIndex && self.hashIndexBuilt
-	self.dblock.RUnlock()
-	if done {
+	if self.hashChecked && self.hashCheckedAt == self.ReloadIndex {
+		self.dblock.RUnlock()
 		return
 	}
-	// The files are taken under the read lock and walked outside it, because
-	// RegisterSection takes the write lock for each section it registers.
-	self.dblock.RLock()
-	files := make([]*common.OrgFile, 0, len(self.ByFile))
-	for _, f := range self.ByFile {
-		files = append(files, f)
-	}
 	at := self.ReloadIndex
+	work := self.hashWork(false)
+	pending := len(self.idsDropped) > 0
 	self.dblock.RUnlock()
 
-	for _, f := range files {
-		if f == nil || f.Doc == nil || f.Doc.Outline.Section == nil {
-			continue
-		}
-		self.registerSections(f.Doc.Outline.Section.Children, f)
+	// Walked outside the lock, because RegisterSection takes the write lock
+	// for each section it registers.
+	self.walkHashWork(work)
+	if pending && self.idDroppedForGood() {
+		self.dblock.RLock()
+		work = self.hashWork(true)
+		self.dblock.RUnlock()
+		self.walkHashWork(work)
 	}
 
 	self.dblock.Lock()
-	self.hashIndexBuilt = true
-	self.hashIndexAt = at
+	self.hashChecked, self.hashCheckedAt = true, at
 	self.dblock.Unlock()
+}
+
+// A file for buildHashIndex to walk, at the version it was taken at.
+type hashTodo struct {
+	f *common.OrgFile
+	v uint64
+}
+
+// Under the read lock: the files not registered at their current version, or
+// all of them.
+func (self *OrgDb) hashWork(all bool) []hashTodo {
+	var work []hashTodo
+	for name, f := range self.ByFile {
+		v := self.fileVersion[name]
+		if all || v == 0 || self.hashRegistered[name] != v {
+			work = append(work, hashTodo{f, v})
+		}
+	}
+	return work
+}
+
+func (self *OrgDb) walkHashWork(work []hashTodo) {
+	for _, w := range work {
+		if w.f == nil || w.f.Doc == nil || w.f.Doc.Outline.Section == nil {
+			continue
+		}
+		self.registerSections(w.f.Doc.Outline.Section.Children, w.f)
+	}
+	self.dblock.Lock()
+	defer self.dblock.Unlock()
+	if self.hashRegistered == nil {
+		self.hashRegistered = map[string]uint64{}
+	}
+	for _, w := range work {
+		// A file read again while it was walked is left to the next walk.
+		if w.f != nil && w.v != 0 && self.fileVersion[w.f.Filename] == w.v {
+			self.hashRegistered[w.f.Filename] = w.v
+		}
+	}
+}
+
+// Whether an id a re-read took out is still missing now the changed files
+// are walked - either gone for good or held by a file that has not changed.
+// Forgets the dropped ids either way.
+func (self *OrgDb) idDroppedForGood() bool {
+	self.dblock.Lock()
+	defer self.dblock.Unlock()
+	missing := false
+	for key := range self.idsDropped {
+		kind, id, _ := strings.Cut(key, "\x00")
+		have := false
+		if kind == "ID" {
+			_, have = self.ById[id]
+		} else {
+			_, have = self.ByCustomId[id]
+		}
+		if !have {
+			missing = true
+			break
+		}
+	}
+	self.idsDropped = nil
+	return missing
 }
 
 func (self *OrgDb) registerSections(sections []*org.Section, f *common.OrgFile) {
@@ -414,10 +490,12 @@ func (self *OrgDb) forgetSectionsForFile(filename string) {
 					case "ID":
 						if cur, ok := self.ById[p[1]]; ok && cur == sec {
 							delete(self.ById, p[1])
+							self.dropId("ID", p[1])
 						}
 					case "CUSTOM_ID":
 						if cur, ok := self.ByCustomId[p[1]]; ok && cur == sec {
 							delete(self.ByCustomId, p[1])
+							self.dropId("CUSTOM_ID", p[1])
 						}
 					}
 				}
@@ -426,9 +504,17 @@ func (self *OrgDb) forgetSectionsForFile(filename string) {
 		}
 	}
 	forget(old.Doc.Outline.Section.Children)
-	// The index has to be built again, since it has just been emptied of one
-	// file's worth of sections.
-	self.hashIndexBuilt = false
+	// This file has to be walked again, since its sections have just gone.
+	delete(self.hashRegistered, filename)
+}
+
+// Under the write lock: an id forgetSectionsForFile took out, which another
+// file may also have (buildHashIndex).
+func (self *OrgDb) dropId(kind, id string) {
+	if self.idsDropped == nil {
+		self.idsDropped = map[string]bool{}
+	}
+	self.idsDropped[kind+"\x00"+id] = true
 }
 
 func (self *OrgDb) CleanupTableRefsForFile(filename string) {

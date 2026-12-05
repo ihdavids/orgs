@@ -241,6 +241,8 @@ github.com/ihdavids/go-org v1.6.3-0.20261011231845-591d8ab3bc9c h1:v7I9wUzpLqFVr
 github.com/ihdavids/go-org v1.6.3-0.20261011231845-591d8ab3bc9c/go.mod h1:BmtEbsE7HTc8WLOy85QdmJyAlVMSEKaNHOAODqghA8w=
 github.com/ihdavids/go-org v1.6.3-0.20261102064723-5b400a241eb7 h1:FOO/4nxFk/UUDLySkTKPw0n7laPHJy6ruQgKNkpcWow=
 github.com/ihdavids/go-org v1.6.3-0.20261102064723-5b400a241eb7/go.mod h1:BmtEbsE7HTc8WLOy85QdmJyAlVMSEKaNHOAODqghA8w=
+github.com/ihdavids/go-org v1.6.3-0.20261205081101-a52061aaa2ff h1:+dKkDRfsznAzH322yU1PhABxekEmGieJ8FRELUW56FA=
+github.com/ihdavids/go-org v1.6.3-0.20261205081101-a52061aaa2ff/go.mod h1:BmtEbsE7HTc8WLOy85QdmJyAlVMSEKaNHOAODqghA8w=
 github.com/ihdavids/govaluate v0.0.0-20231220060452-759d66a62509 h1:pkGQTx2xiaLirYVE6jNfnEfc40gVzYl7qee7vxfSHbI=
 github.com/ihdavids/govaluate v0.0.0-20231220060452-759d66a62509/go.mod h1:46XAqSYBgBxGEG9q70Xe2qjgm3qUEIZXtFlgr7HskwA=
 github.com/ihdavids/tablewriter v0.0.0-20231130030027-2e70cfc41f0c h1:AOTeamdVC75tB0yhL1poZf/MGq/zUOij6LvmtytnhEw=

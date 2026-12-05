@@ -119,6 +119,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -2182,7 +2183,35 @@ func Reformat(query *common.FileList) (common.Result, error) {
 // `IsStatus("NEXT")` matched nothing, and the kanban offered `NEXT(n!)` as a
 // column to drag a card into. The cookies are read properly in logbook.go,
 // where what they ask for is acted on.
+//
+// Memoised by the line: a search asks for every heading's file's keywords
+// (IsActive), and parsing the line each time was most of what `IsTodo()` cost
+// - 3.5s of 4.2s across 3000 files (cmd/orgbench). A collection has a handful
+// of distinct lines. The slices are shared, so they are clipped (cap == len):
+// a caller that appends to one gets a copy rather than writing into the cache.
 func ParseTodoStates(ftagstr string) ([]string, []string) {
+	todoStatesMu.RLock()
+	got, ok := todoStatesMemo[ftagstr]
+	todoStatesMu.RUnlock()
+	if ok {
+		return got[0], got[1]
+	}
+	active, done := parseTodoStates(ftagstr)
+	todoStatesMu.Lock()
+	if len(todoStatesMemo) > 256 {
+		todoStatesMemo = map[string][2][]string{}
+	}
+	todoStatesMemo[ftagstr] = [2][]string{active, done}
+	todoStatesMu.Unlock()
+	return active, done
+}
+
+var (
+	todoStatesMu   sync.RWMutex
+	todoStatesMemo = map[string][2][]string{}
+)
+
+func parseTodoStates(ftagstr string) ([]string, []string) {
 	active, done := parseTodoKeywords(ftagstr)
 	names := func(kws []TodoKeyword) []string {
 		var out []string
@@ -2193,7 +2222,7 @@ func ParseTodoStates(ftagstr string) ([]string, []string) {
 		}
 		return out
 	}
-	return names(active), names(done)
+	return slices.Clip(names(active)), slices.Clip(names(done))
 }
 
 func ValidStatusFromFile(f *common.OrgFile) ([]string, []string) {

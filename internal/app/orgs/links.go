@@ -743,6 +743,11 @@ func buildLinkIndex(db *OrgDb) *linkIndex {
 	}
 	lookup := buildFileLookup(db)
 
+	// Taken before the walk: a file read again during it then looks older
+	// than it is, and is resolved again next time - the safe direction.
+	versions, _ := db.FileVersions()
+	files := db.GetFiles()
+
 	// The walk, cached per file: a saved file costs one file's links rather
 	// than the database's.
 	parts := linkParts.All(buildLinkPart)
@@ -759,23 +764,15 @@ func buildLinkIndex(db *OrgDb) *linkIndex {
 	}
 	idx.ids, idx.lookup = ids, lookup
 
+	resolved := linkResolved.forDb(db, files)
 	for i := range parts {
 		p := &parts[i]
 		if p.file == nil || p.file.Doc == nil {
 			continue
 		}
 		fname := p.file.Doc.Path
-		for _, fl := range p.links {
-			link := common.OrgLink{Raw: fl.raw, Desc: fl.desc}
-			link.From = common.LinkEnd{Filename: fname, Line: fl.line}
-			if fl.sec != nil {
-				link.From = endForSection(db, fl.sec, fl.line)
-				// A section whose file lookup failed still belongs to this file.
-				if link.From.Filename == "" {
-					link.From.Filename = fname
-				}
-			}
-			link.To, link.Kind, link.Broken = resolveLink(db, ids, lookup, fl.raw, fname)
+		r := resolved.get(db, ids, lookup, p, fname, versions)
+		for _, link := range r.links {
 			i := len(idx.links)
 			idx.links = append(idx.links, link)
 			idx.fromFile[fname] = append(idx.fromFile[fname], i)
@@ -794,6 +791,129 @@ func buildLinkIndex(db *OrgDb) *linkIndex {
 		}
 	}
 	return idx
+}
+
+// ---------------------------------------------------------------------------
+// Resolved links, kept per file
+// ---------------------------------------------------------------------------
+
+// Resolving is the part of the index that cannot simply be cached per file: a
+// link in one file lands in another. Doing all of it again after every save
+// was what a request for backlinks, link counts or the graph cost straight
+// after an edit anywhere - 130ms over 3000 files (cmd/orgbench), against
+// 0.2ms warm.
+//
+// So each file's resolved links are kept with what they were resolved
+// against, and used again while all of that still holds:
+//
+//   - the file itself is the version it was;
+//   - every file its links landed in is the version it was (a heading there
+//     may have moved, been renamed, or gone);
+//   - every id it looked up still belongs to the same file (an id can move, or
+//     a duplicate turn up in a file read earlier);
+//   - the database holds the same files (a path that named nothing may name a
+//     new file, and the lookup by bare name only answers when it is unique).
+//
+// A link that missed the id index fell back to FindByAnyId, which also knows
+// heading hashes and the hashes a re-read moved (hashforward.go). What that
+// answers depends on more than any one file, so such links are resolved
+// again on every build, as before. Real notes have few of them.
+type resolvedPart struct {
+	version  uint64
+	links    []common.OrgLink
+	deps     map[string]uint64 // files the links landed in, with their versions
+	idChecks []idCheck
+	volatile []int // links resolved again every build (indexes into links)
+}
+
+type idCheck struct{ id, file string }
+
+type resolvedLinks struct {
+	db    *OrgDb
+	files string // the database's file list when these were resolved
+	parts map[string]*resolvedPart
+}
+
+// Under linkCacheLock, like linkCache.
+var linkResolved = &resolvedLinks{}
+
+// The kept parts, or none when the database or its set of files has changed.
+func (self *resolvedLinks) forDb(db *OrgDb, files []string) *resolvedLinks {
+	key := strings.Join(files, "\x00")
+	if self.db != db || self.files != key {
+		self.db, self.files, self.parts = db, key, map[string]*resolvedPart{}
+	}
+	return self
+}
+
+// The id a link may be looked up by: an id: link's, or a bare target's (which
+// falls back to ids when it names no heading in its own file).
+func linkIdKey(raw string) (string, bool) {
+	proto, rest := splitProtocol(raw)
+	switch {
+	case proto == "id":
+		return strings.TrimSpace(rest), true
+	case proto != "", strings.HasPrefix(rest, "*"), strings.HasPrefix(rest, "#"), looksLikePath(rest):
+		return "", false
+	}
+	return strings.TrimSpace(rest), true
+}
+
+func (self *resolvedLinks) get(db *OrgDb, ids *idIndex, lookup *fileLookup, p *linkPart, fname string, versions map[string]uint64) *resolvedPart {
+	v := versions[p.file.Filename]
+	r := self.parts[fname]
+	if r != nil && v != 0 && r.valid(ids, v, versions) {
+		for _, i := range r.volatile {
+			fl := p.links[i]
+			l := &r.links[i]
+			l.To, l.Kind, l.Broken = resolveLink(db, ids, lookup, fl.raw, fname)
+		}
+		return r
+	}
+	r = &resolvedPart{version: v, deps: map[string]uint64{}}
+	for i, fl := range p.links {
+		link := common.OrgLink{Raw: fl.raw, Desc: fl.desc}
+		link.From = common.LinkEnd{Filename: fname, Line: fl.line}
+		if fl.sec != nil {
+			link.From = endForSection(db, fl.sec, fl.line)
+			// A section whose file lookup failed still belongs to this file.
+			if link.From.Filename == "" {
+				link.From.Filename = fname
+			}
+		}
+		link.To, link.Kind, link.Broken = resolveLink(db, ids, lookup, fl.raw, fname)
+		if id, ok := linkIdKey(fl.raw); ok {
+			if ref, found := ids.findId(id); found {
+				r.idChecks = append(r.idChecks, idCheck{id, ref.file.Filename})
+			} else if link.Kind != "fuzzy" {
+				// Not a heading in this file, so FindByAnyId had the last word.
+				r.volatile = append(r.volatile, i)
+			}
+		}
+		if link.To.Filename != "" {
+			r.deps[link.To.Filename] = versions[link.To.Filename]
+		}
+		r.links = append(r.links, link)
+	}
+	self.parts[fname] = r
+	return r
+}
+
+func (self *resolvedPart) valid(ids *idIndex, version uint64, versions map[string]uint64) bool {
+	if self.version != version {
+		return false
+	}
+	for f, v := range self.deps {
+		if versions[f] != v {
+			return false
+		}
+	}
+	for _, c := range self.idChecks {
+		if ref, ok := ids.findId(c.id); !ok || ref.file.Filename != c.file {
+			return false
+		}
+	}
+	return true
 }
 
 func getLinkIndex() *linkIndex {
