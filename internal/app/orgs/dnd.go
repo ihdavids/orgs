@@ -676,8 +676,14 @@ func PostDndRefresh(w http.ResponseWriter, r *http.Request) {
 	*Response:*
 	#+BEGIN_SRC json
 	[{"filename": "/gtd/lyra.org", "name": "Lyra", "race": "High Elf",
-	  "class": "Wizard (School of Evocation) 3", "level": 3, "ac": 12, "hp": 20}]
+	  "class": "Wizard (School of Evocation) 3", "level": 3, "ac": 12, "hp": 20,
+	  "hpCurrent": 14, "player": "Sam", "background": "Sage", "alignment": "Neutral Good",
+	  "xpPercent": 40, "health": "hurt", "portrait": true, "focusX": 57, "focusY": 29, "zoom": 3.2,
+	  "modified": 1764806400}]
 	#+END_SRC
+
+	=portrait= says the sheet names a picture of its own (=DND_IMAGE=); either way
+	=GET /dnd/character/portrait= has a face for it.
 	EDOC */
 func RequestDndCharacters(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
@@ -692,9 +698,22 @@ func RequestDndCharacters(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		s := dnd.Compute(c, rs)
+		var modified int64
+		if info, err := os.Stat(fname); err == nil {
+			modified = info.ModTime().Unix()
+		}
 		out = append(out, map[string]interface{}{
 			"filename": fname, "name": s.Name, "race": s.RaceName, "class": s.ClassLine,
 			"level": s.Level, "ac": s.AC, "hp": s.HPMax, "ruleset": c.Ruleset,
+			"hpCurrent": s.HPCurrent, "player": s.Player, "background": s.Background,
+			"alignment": s.Alignment, "xpPercent": s.XPPercent,
+			// The bar's band, named here so a list needs no copy of HealthLevel.
+			"health": dnd.HealthLevel(s.HPPercent),
+			// The portrait itself is /dnd/character/portrait; these say how the
+			// round frame crops it, as the sheet does.
+			"portrait": strings.TrimSpace(c.Image) != "",
+			"focusX":   s.ImageFocusX, "focusY": s.ImageFocusY, "zoom": s.ImageZoom,
+			"modified": modified,
 		})
 	}
 	sort.Slice(out, func(i, j int) bool {

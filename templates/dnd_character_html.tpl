@@ -1190,6 +1190,8 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .inv-hit .nm { font-size: .92rem; }
 .inv-hit .meta { font-size: .68rem; color: var(--muted); }
 .inv-hit .own { color: var(--accent-2); }
+.inv-hit.mine { border-bottom: 1px dashed var(--line); border-radius: 4px 4px 0 0; }
+.inv-hit.mine .nm { font-style: italic; }
 .inv-hit .box-tag {
   font-size: .58rem; text-transform: uppercase; letter-spacing: .06em;
   border: 1px solid var(--line); border-radius: 8px; padding: 0 5px;
@@ -16892,6 +16894,18 @@ them up.">Temp</button>
       if (mine !== invSearchSeq) { return; }
       invHits = hits || [];
       invHit = invHits.length ? 0 : -1;
+      // The search is fuzzy, so almost any name matches something in the
+      // rules, and the best match being picked meant a homebrew name could
+      // never be added as typed. Unless a hit is exactly what was typed, the
+      // typed name heads the list as its own row - one arrow up from the best
+      // match, which stays picked so "bkpk" still finds the backpack.
+      var typed = String(q || '').trim();
+      if (typed && invHits.length && !invHits.some(function (h) {
+        return String(h.name || '').toLowerCase() === typed.toLowerCase();
+      })) {
+        invHits.unshift({ mine: true, name: typed });
+        invHit = 1;
+      }
       invShowPick();
       if (!invHits.length) {
         list.innerHTML = '<div class="inv-empty">Nothing ' +
@@ -16901,6 +16915,12 @@ them up.">Temp</button>
         return;
       }
       list.innerHTML = invHits.map(function (h, i) {
+        if (h.mine) {
+          return '<button type="button" class="inv-hit mine' + (i === invHit ? ' on' : '') +
+            '" data-hit="' + i + '"><span class="nm">+ Add <b>' + esc(h.name) +
+            '</b> as your own item</span>' +
+            '<div class="meta">not in the rules: kept under the name as typed</div></button>';
+        }
         var meta = [h.category || h.kind, h.cost, h.weight ? h.weight + ' lb' : '',
           h.damage].filter(Boolean).join(' · ');
         var rar = h.rarity
@@ -16946,6 +16966,7 @@ them up.">Temp</button>
     if (!el) { return; }
     var typed = invAdd.querySelector('#inv-q').value.trim();
     var hit = invHit >= 0 ? invHits[invHit] : null;
+    if (hit && hit.mine) { typed = hit.name; hit = null; }
     var buy = invAdd.querySelector('#inv-buy-go');
     // Only something the rules price can be bought. Loot and homebrew are
     // added, and the coin for them is settled on the coin tab by hand.
@@ -17024,6 +17045,7 @@ them up.">Temp</button>
     var qty = parseInt(invAdd.querySelector('#inv-qty').value, 10) || 1;
     var where = invAdd.querySelector('#inv-where').value;
     var hit = invHit >= 0 ? invHits[invHit] : null;
+    if (hit && hit.mine) { q = hit.name; hit = null; }
     var action = paying ? 'buy' : 'add';
     // A search that matched nothing is still a thing you picked up: homebrew
     // and loot with no entry in the rules go in under the name as typed. It
@@ -17208,8 +17230,8 @@ them up.">Temp</button>
         '</div>' +
         '<div class="inv-hint" id="inv-picked"></div>' +
         '<div class="inv-hint">Click or use up and down to pick a match, enter or ' +
-          'Add to take it. Anything the rules do not know is added under the ' +
-          'name you type.</div>' +
+          'Add to take it. To add something the rules do not know, pick the ' +
+          '"as your own item" row at the top (up arrow).</div>' +
         '<div class="inv-err" id="inv-err"></div>' +
       '</div>';
     document.body.appendChild(invAdd);

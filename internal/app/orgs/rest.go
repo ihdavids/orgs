@@ -340,6 +340,7 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/dnd/reload", PostDndReload).Methods("POST")
 	api.HandleFunc("/dnd/catalog", RequestDndCatalog).Methods("GET")
 	api.HandleFunc("/dnd/characters", RequestDndCharacters).Methods("GET")
+	api.HandleFunc("/dnd/character/portrait", RequestDndCharacterPortrait).Methods("GET") // a face for the characters list (dndportrait.go)
 	api.HandleFunc("/dnd/books", RequestDndBooks).Methods("GET")      // files written as a dndbook
 	api.HandleFunc("/files/themes", RequestFileThemes).Methods("GET") // files naming their own html theme
 	api.HandleFunc("/files/search", RequestFileSearch).Methods("GET") // ripgrep over the text of every file

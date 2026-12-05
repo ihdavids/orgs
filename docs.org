@@ -2591,6 +2591,19 @@
   A table like that is read as variants, and the sheet asks which one is being
   drunk rather than picking for you.
 
+** Experience
+
+  A character's experience is the =DND_XP= property of the org character
+  sheet. The html sheet draws it as the ring round the portrait (and the
+  Experience fact on a phone); clicking either opens a small box that adds
+  experience, takes it away, or sets it to a number, posting to =/dnd/xp=.
+  The server rewrites the character's own org file and the sheet redraws the
+  ring and the level-up tray's bar from its answer.
+
+  Experience never changes the level by itself: crossing a threshold says the
+  character is ready, and the level-up tray does the levelling. A table that
+  levels by milestone can ignore experience altogether.
+
 ** Fallback Portraits
 
   A character with no =DND_IMAGE= of their own still gets a face. The module
@@ -2953,6 +2966,47 @@
   An unrecognised value never fires, so a module that invents one keeps its
   bonus rather than quietly losing it. Conditions the sheet cannot check -
   "while you are raging" - are deliberately left in the rules text instead.
+
+** Sheet skins
+
+  The html character sheet can wear a skin: a whole different look - a hand
+  inked page, a druid's grove, a pirate's ledger - over the same sheet, with
+  every button and roll working as before. The classic sheet is what you get
+  with no skin, and it never changes.
+
+  Pick one from the sheet itself: the round menu button at the bottom right
+  has a *Skin* button (or type =/= and "skin"). The gallery that opens puts
+  each skin on the sheet as you click it; *Keep* writes it into the
+  character's =DND_SHEET_SKIN= property, so the sheet opens in it from then
+  on, and *Cancel* (or Esc) puts back what was there.
+
+  A skin is one css file in a =dnd_skins/= folder under any template folder,
+  named for its id (=wildwood.css=). Your own go in your =templatePath='s
+  =dnd_skins/=, and one with the same name as a built-in skin replaces it. The
+  file starts with a comment saying what it is:
+
+  #+BEGIN_SRC css
+  /* skin: Wildwood
+     about: Bark, vines and a green watercolour wash, for druids and rangers.
+     swatch: #2f4a2b #c9b98a #7a5b2e #e9e2c8
+     fonts: Kalam:wght@400;700 | Uncial Antiqua
+     print: yes
+  #+END_SRC
+
+  (and the comment's closing star and slash, which a Go comment cannot quote).
+
+  - =skin= is its name in the gallery, =about= one line under it, =swatch=
+    up to five colours drawn on its card.
+  - =fonts= are Google Fonts families (the part after =family== in their
+    css2 address), loaded only when the skin is worn.
+  - =print: yes= keeps the skin on paper; without it a printed sheet is the
+    classic one.
+
+  Every rule must start with =html[data-skin="wildwood"]= (keyframes and
+  other names start with the id), so a skin can never touch the classic sheet
+  or another skin; a file that breaks this is left out with a warning. A
+  =wildwood.svg= beside it is put into the page, hidden, for svg filters and
+  patterns the css refers to (=url(#wildwood-rough)=).
 
 ** Sheet Templates
 
@@ -11708,6 +11762,42 @@ Features On or Off*).
 	      workingSuffix: .org
 		#+END_SRC
 
+** Publishing to GitHub Pages
+		Places an exported page (a file through the html exporter, a gantt
+		chart, a slide deck) can be published to: a folder on a branch of a
+		GitHub repository that GitHub Pages serves. Publish with
+		=orgs export -f html notes.org -publish site=, =orgs publish page.html -to site=,
+		or the Publish buttons in worg's file view and gantt chart.
+
+		#+BEGIN_SRC yaml
+		publish:
+		  - name: site
+		    repo: ihdavids/notes        # owner/repo
+		    branch: gh-pages            # the branch Pages serves (default: the repo's default branch)
+		    dir: plans                  # a folder within it (default: its root)
+		    url: https://notes.example.com   # where the branch is served, for a custom domain
+		#+END_SRC
+
+		| key      | default                    | meaning |
+		|----------+----------------------------+---------|
+		| repo     | (required)                 | owner/repo |
+		| branch   | the repo's default branch  | the branch the file is committed to |
+		| dir      | the branch's root          | the folder the file goes into |
+		| url      | https://owner.github.io/repo/ | where Pages serves the branch's root (or its /docs, if that is what Pages is pointed at) |
+		| api      | https://api.github.com     | an Enterprise server's api, https://ghe.example.com/api/v3 |
+		| keyring  | orgs-github                | the keyring entry holding the token |
+		| tokenEnv | GITHUB_TOKEN, then GH_TOKEN | the environment variable tried when the keyring has nothing |
+		| message  | orgs: publish {path}       | the commit message |
+
+		The token is the one the GitHub poller uses: =orgs forge token github=
+		puts it in the keyring. It needs Contents read and write on the
+		repository (a fine-grained token), or the =repo= scope (a classic one).
+		Each publish is one commit of one file through the contents api, so no
+		git checkout is needed; publishing a page that has not changed makes no
+		commit. Pictures the page shows from the org folders (=/images/=,
+		=/orgimages/=, =/orgfonts/=) are put into the page as data, so it works
+		on its own away from this server.
+
 ** Recur
 		For =features: recur:= (org-recur): the days =|wkdy|= stands for,
 		org-recur's =org-recur-weekday-recurrence=.
@@ -11729,6 +11819,20 @@ Features On or Off*).
 		  scheduled: true    # run :schedule blocks; needs babel.enable (default)
 		  tick: 30           # seconds between looks at what is due
 		#+END_SRC
+
+** Refresh Window
+		How long after a login a token can still be renewed, even once it has
+		run out. Each renewal starts the window again, so this is how long a
+		client may go unused before it has to log in again. A duration as for
+		tokenExpiry; 30 days when not set, "0" for no window (a token can only
+		be renewed while it is still good).
+		#+BEGIN_SRC yaml
+	  refreshExpiry: "30d"
+		#+END_SRC
+		The command line renews before every command that talks to the server,
+		so a laptop that was shut for a week still works without a login. A
+		token that is stolen can be renewed for as long, too: keep this short
+		on a server reachable from outside.
 
 ** Related notes
 		For =features: related:=: headings
@@ -15165,6 +15269,17 @@ Features On or Off*).
 	*Response:* =CatalogResponse=, an array of options each with =id=, =name=, =summary=,
 	=detail=, =tags= and =meta=.
 
+** GET /dnd/character/portrait — A Character's Face
+	The portrait of one character sheet, for a list of characters: the picture
+	its =DND_IMAGE= names (shrunk to =w= pixels wide, 360 by default) or, with
+	none or one that cannot be read, the drawing for its race. The crop
+	(=DND_IMAGE_FOCUS=, =DND_IMAGE_ZOOM=) is not applied; =/dnd/characters=
+	carries it for the page to apply.
+
+	*Method:* =GET=
+
+	*Parameters:* =file= (an org file inside the org directories), =w=
+
 ** GET /dnd/characters — List Known Character Sheets
 	Scans the org database for files tagged as dnd character sheets and returns a one line
 	summary of each.
@@ -15174,8 +15289,14 @@ Features On or Off*).
 	*Response:*
 	#+BEGIN_SRC json
 	[{"filename": "/gtd/lyra.org", "name": "Lyra", "race": "High Elf",
-	  "class": "Wizard (School of Evocation) 3", "level": 3, "ac": 12, "hp": 20}]
+	  "class": "Wizard (School of Evocation) 3", "level": 3, "ac": 12, "hp": 20,
+	  "hpCurrent": 14, "player": "Sam", "background": "Sage", "alignment": "Neutral Good",
+	  "xpPercent": 40, "health": "hurt", "portrait": true, "focusX": 57, "focusY": 29, "zoom": 3.2,
+	  "modified": 1764806400}]
 	#+END_SRC
+
+	=portrait= says the sheet names a picture of its own (=DND_IMAGE=); either way
+	=GET /dnd/character/portrait= has a face for it.
 
 ** GET /dnd/concentration — What A Caster Is Holding
 	Returns the spell a character is concentrating on, if any, along with the
@@ -16992,6 +17113,14 @@ Features On or Off*).
 
 	Refused while the feature is off.
 
+** GET /publish/targets — Where Pages Can Be Published
+
+	The targets named under =server.publish= (see *Publishing to GitHub
+	Pages*): name, repository, branch, folder and the url the folder is
+	served at. Nothing about the token.
+
+	*Response:* ={"Ok": true, "Targets": [{"Name": "site", "Repo": "me/notes", "Branch": "gh-pages", "Dir": "", "Url": "https://me.github.io/notes/"}]}=
+
 ** GET /query/explain?query=Q
 
   What a query becomes before it runs: =Full= is a short query translated into
@@ -17311,6 +17440,25 @@ Features On or Off*).
 	(or today) + the delay. =/reviews/snooze= moves only =NEXT_REVIEW=
 	(=+1w= by default, from today). Each answers ={Ok, Msg, Hash, Item}= with
 	the heading as it now stands. All need =features: review:=.
+
+** GET /server/status — What the Server Is Doing
+	Everything worth knowing about a running server in one answer: its version
+	and uptime, the org directories and files it has loaded (and the ones it
+	could not read, with why), the reload counter, every open =/events= stream
+	with the address holding it, the plugins and whether they started and are
+	still updating, the TLS certificate and when it runs out, what the embedded
+	worg was built from, and memory.
+
+	=orgs doctor= reads it; =orgs doctor -v= shows all of it. The same object is
+	published to Go's expvar, so =GET /debug/vars= answers it too, as =orgs=,
+	beside the runtime's own =memstats= and =cmdline=.
+
+	*Method:* =GET=
+
+	*Example:*
+	#+BEGIN_SRC sh
+	curl -s -H "Authorization: Bearer $TOKEN" https://localhost:8010/server/status | jq .Streams
+	#+END_SRC
 
 ** GET /site — A Folder of Org Files as a Static Web Site
 
@@ -19113,6 +19261,21 @@ Features On or Off*).
 	client that skips the check gets a =400= with the reason rather than a
 	character with =44= for an eye colour.
 
+** POST /dnd/skin — Choose The Sheet's Skin
+	Sets which skin a character's html sheet wears and writes it into the
+	=DND_SHEET_SKIN= property. An empty skin is the classic sheet.
+
+	*Method:* =POST=
+
+	*Body:* =SkinRequest=
+	| Field      | Type   | Required | Description                                                 |
+	|------------+--------+----------+-------------------------------------------------------------|
+	| =filename= | string | no       | The org character sheet. One of filename or id is required. |
+	| =id=       | string | no       | The character's =DND_ID=.                                   |
+	| =skin=     | string | no       | A skin's id (=wildwood=), or empty for the classic sheet.   |
+
+	*Response:* ={ok, skin, msg}=
+
 ** POST /dnd/sounds/cache — Keep a Sound from the Web
 	Downloads a web sound into the sound folder's =cache/<service>/=, and notes where it came from,
 	its licence and its author in =cache/sounds.json=. A sound kept already is not fetched again.
@@ -19160,6 +19323,34 @@ Features On or Off*).
 	hit points with it; a purchase puts the coin back and takes the item away again. Where
 	anything has happened since - a blow taken, a rest, an edit by hand - there is nothing
 	safe to reverse and the call is refused with a =400= saying so, rather than guessing.
+
+** POST /dnd/xp — Add, Remove Or Set Experience
+	Changes a character's experience and writes the sheet back, updating its
+	=DND_XP= property. The level is never changed: crossing a threshold only
+	makes =ready= true, and the level-up flow does the levelling.
+
+	*Method:* =POST=
+
+	*Body:* =XPRequest=
+	| Field      | Type   | Required | Description                                                 |
+	|------------+--------+----------+-------------------------------------------------------------|
+	| =filename= | string | no       | The org character sheet. One of filename or id is required. |
+	| =id=       | string | no       | The character's =DND_ID=.                                   |
+	| =action=   | string | no       | =add= (the default), =remove= or =set=.                     |
+	| =amount=   | int    | yes      | How much to add or remove, or what to set it to. Not negative. |
+
+	#+BEGIN_SRC json
+	{"id": "lyra-silverleaf-4c1f2a", "action": "add", "amount": 450}
+	#+END_SRC
+
+	*Response:* An =XPState=:
+	#+BEGIN_SRC json
+	{"id": "lyra-silverleaf-4c1f2a", "name": "Lyra", "filename": "/gtd/lyra.org",
+	 "ruleset": "srd", "xp": 950, "level": 2, "nextLevelXp": 900, "xpPercent": 100,
+	 "ready": true, "msg": "+450 XP, now 950 - ready for level 3"}
+	#+END_SRC
+
+	Removing more than the character has leaves them at nought.
 
 ** POST /drill/review — Rate a Flashcard
 	Records how well a card was remembered and schedules its next review, the
@@ -20014,6 +20205,27 @@ Features On or Off*).
 	changed. Only those rows change. Answers ={Ok, Msg, File, From, To, Base,
 	Text}=: where the text is now, so the next save can be checked too.
 	Refused while features.hoverEditor is off.
+
+** POST /publish — Publish a Page to GitHub Pages
+
+	Commits one page to a target from =server.publish=. Either the page is in
+	the request (=Html=), or the server makes it by running an exporter
+	(=Format=, default =html=) over =Query= - a file, or for the query
+	exporters such as =gantt= an expression - exactly as =/file/{type}= would.
+
+	| Field    | Meaning |
+	|----------+---------|
+	| Target   | the target's name; may be left out when there is only one |
+	| Path     | where in the target's folder (default: the file's name with .html, or index.html) |
+	| Html     | the page itself, uploaded as it is |
+	| Format   | the exporter, when Html is empty |
+	| Query    | the file or expression the exporter is given |
+	| Theme    | the html theme |
+	| Message  | the commit message |
+	| NoInline | leave /images/ links pointing at this server |
+
+	*Response:* ={"Ok": true, "Url": "https://me.github.io/notes/plan.html", "Path": "plan.html", "Commit": "…", "Unchanged": false, "Bytes": 51234}=.
+	=Unchanged= says the repository already had exactly this page, and no commit was made.
 
 ** POST /record — Add A Record
 

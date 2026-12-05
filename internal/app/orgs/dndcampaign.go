@@ -462,6 +462,13 @@ func RequestDndMapThumb(w http.ResponseWriter, r *http.Request) {
 		dndError(w, http.StatusNotFound, "that map has no picture yet")
 		return
 	}
+	serveThumb(w, r, src)
+}
+
+// serveThumb answers with a picture on disk shrunk to the width the request
+// asks for (`w`, 360 by default), cached as a jpeg in the user cache. Shared by
+// map thumbnails and character portraits.
+func serveThumb(w http.ResponseWriter, r *http.Request, src string) {
 	ext := strings.ToLower(filepath.Ext(src))
 	if ext == ".svg" || ext == ".webp" {
 		serveShow(w, r, src)
