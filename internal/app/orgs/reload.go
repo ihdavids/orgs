@@ -59,6 +59,12 @@ func PostReloadConfig(w http.ResponseWriter, r *http.Request) {
 // copies across the settings that are read where they are used. The fresh copy
 // is never started: its plugins are made by the unmarshal and dropped.
 func ReloadConfig() (common.ReloadResult, error) {
+	// Keywords, tag groups and date styles change what a file's agenda part
+	// holds, and a reload moves no file's version. Cleared on the way out, so
+	// a request in between cannot keep a part built from the old settings.
+	defer agendaParts.forget()
+	// Babel's defaults decide which blocks are on a timer.
+	defer refreshParts.Forget()
 	cur := Conf()
 	res := common.ReloadResult{File: cur.loadedFrom}
 	if cur.loadedFrom == "" {

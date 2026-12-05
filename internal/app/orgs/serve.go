@@ -274,6 +274,11 @@ func StartServer(sets *common.ServerSettings) {
 	//router.HandleFunc(orgs.Conf().ServePath, serveWs)
 	// move ws up, prevent '/*' from covering '/ws' in not testing mux, httprouter has this bug.
 	RestApi(router)
+	// The files are read: build the related index now rather than make the
+	// first heading anyone opens wait seconds for it.
+	if featureOn("related") {
+		go getRelIndex()
+	}
 
 	for i, path := range sets.OrgDirs {
 		if i == 0 {

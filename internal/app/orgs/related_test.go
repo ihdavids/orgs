@@ -115,8 +115,8 @@ func TestRelatedWordsThroughTheApi(t *testing.T) {
 	ix := getRelIndex()
 	for _, p := range ix.parts {
 		for _, c := range p.chunks {
-			if c.title == "Upgrading the cluster" && c.tf["kubelet"] != 1 {
-				t.Errorf("kubelet counted %d times", c.tf["kubelet"])
+			if n, _, _ := c.term("kubelet"); c.title == "Upgrading the cluster" && n != 1 {
+				t.Errorf("kubelet counted %d times", n)
 			}
 		}
 	}

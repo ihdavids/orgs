@@ -16,8 +16,14 @@ package orgs
 // descendants (a file: the whole file), and what a link already joins to it
 // either way (kept with linked=1, marked Linked).
 //
-// Per file through FileParts (one save rebuilds one file), the corpus-wide
-// numbers (idf, postings, norms) once per OrgDb.ReloadIndex.
+// Per file through FileParts (one save rebuilds one file, built on every core
+// the first time), the corpus-wide numbers (idf, postings, norms) once per
+// OrgDb.ReloadIndex. StartServer builds it in the background once the files
+// are read, so the first question does not pay for reading every file.
+//
+// A chunk's words are a sorted slice of interned strings, not maps: two maps
+// per heading (counts and the word as written) were 120 MB of a 430 MB heap
+// on 80,000 headings.
 
 import (
 	"encoding/json"
@@ -32,6 +38,7 @@ import (
 	"strings"
 	"sync"
 	"unicode"
+	"unique"
 
 	"github.com/gorilla/mux"
 	"github.com/ihdavids/orgs/internal/common"
@@ -168,11 +175,44 @@ type relChunk struct {
 	olp    []string // parents, outermost first
 	title  string
 	id     string
-	tf     map[string]int32
-	surf   map[string]string // stem -> the word as first written
-	n      int               // words counted
-	text   string            // its prose, for snippets and embedding
+	terms  []relTerm // sorted by stem
+	n      int       // words counted
+	text   string    // its prose, for snippets and embedding
 }
+
+// One word of a chunk: its stem, how often (a title's words count twice), and
+// the word as first written when that is not the stem.
+type relTerm struct {
+	t    string
+	surf string
+	n    int32
+}
+
+// How often the chunk has stem t, and the word as it wrote it.
+func (c *relChunk) term(t string) (int32, string, bool) {
+	i := sort.Search(len(c.terms), func(i int) bool { return c.terms[i].t >= t })
+	if i < len(c.terms) && c.terms[i].t == t {
+		x := c.terms[i]
+		if x.surf == "" {
+			return x.n, x.t, true
+		}
+		return x.n, x.surf, true
+	}
+	return 0, "", false
+}
+
+// A question's counts as terms, sorted like a chunk's.
+func relTermsOf(tf map[string]int32) []relTerm {
+	out := make([]relTerm, 0, len(tf))
+	for t, n := range tf {
+		out = append(out, relTerm{t: t, n: n})
+	}
+	sort.Slice(out, func(a, b int) bool { return out[a].t < out[b].t })
+	return out
+}
+
+// The same stem in a thousand files is one string, not a thousand.
+func relIntern(s string) string { return unique.Make(s).Value() }
 
 type relPart struct {
 	file   string
@@ -180,7 +220,7 @@ type relPart struct {
 	chunks []relChunk
 }
 
-var relParts = NewFileParts[relPart]()
+var relParts = NewParallelFileParts[relPart]()
 
 const relTextCap = 4000
 
@@ -231,25 +271,54 @@ func buildRelPart(f *common.OrgFile) relPart {
 		p.chunks = append(p.chunks, c)
 	}
 	var texts = make([]strings.Builder, len(p.chunks))
+	// Counted in maps, one chunk at a time, and kept as terms.
+	tf, surf := map[string]int32{}, map[string]string{}
+	cur := -1
+	flush := func() {
+		if cur < 0 || len(tf) == 0 {
+			return
+		}
+		c := &p.chunks[cur]
+		for _, x := range c.terms { // in case its lines were not together after all
+			tf[x.t] += x.n
+			if _, have := surf[x.t]; !have {
+				_, surf[x.t], _ = c.term(x.t)
+			}
+		}
+		c.terms = make([]relTerm, 0, len(tf))
+		for t, n := range tf {
+			x := relTerm{t: relIntern(t), n: n}
+			if w := surf[t]; w != t {
+				x.surf = relIntern(w)
+			}
+			c.terms = append(c.terms, x)
+		}
+		sort.Slice(c.terms, func(a, b int) bool { return c.terms[a].t < c.terms[b].t })
+		clear(tf)
+		clear(surf)
+	}
 	for _, l := range scan.lines {
 		i, ok := at[l.head]
 		if !ok {
 			continue
 		}
-		c := &p.chunks[i]
-		if c.tf == nil {
-			c.tf, c.surf = map[string]int32{}, map[string]string{}
+		if i != cur {
+			// A chunk's lines come together: a heading's own text runs
+			// unbroken up to its first child.
+			flush()
+			cur = i
 		}
+		c := &p.chunks[i]
 		text := relProse(l.text[l.from:l.to])
 		weight := int32(1)
 		if l.isHead {
 			weight = 2 // a title says what the heading is about
 		}
 		relWords(text, func(stem, surface string) {
-			c.tf[stem] += weight
+			tf[stem] += weight
 			c.n += int(weight)
-			if _, have := c.surf[stem]; !have {
-				c.surf[stem] = surface
+			if _, have := surf[stem]; !have {
+				surf[stem] = surface
 			}
 		})
 		b := &texts[i]
@@ -268,6 +337,7 @@ func buildRelPart(f *common.OrgFile) relPart {
 			}
 		}
 	}
+	flush()
 	for i := range p.chunks {
 		s := texts[i].String()
 		if len(s) > relTextCap {
@@ -331,8 +401,8 @@ func getRelIndex() *relIndex {
 			ix.docOf[[2]int{pi, ci}] = len(ix.docs)
 			ix.docs = append(ix.docs, relDoc{pi, ci})
 			total += c.n
-			for t := range c.tf {
-				df[t]++
+			for _, x := range c.terms {
+				df[x.t]++
 			}
 		}
 	}
@@ -347,10 +417,10 @@ func getRelIndex() *relIndex {
 	for di, d := range ix.docs {
 		c := &ix.parts[d.part].chunks[d.chunk]
 		var sum float64
-		for t, tf := range c.tf {
-			w := ix.weight(t, float64(tf), float64(c.n))
+		for _, x := range c.terms {
+			w := ix.weight(x.t, float64(x.n), float64(c.n))
 			sum += w * w
-			ix.post[t] = append(ix.post[t], relPost{int32(di), float32(w)})
+			ix.post[x.t] = append(ix.post[x.t], relPost{int32(di), float32(w)})
 		}
 		ix.norm[di] = math.Sqrt(sum)
 	}
@@ -386,16 +456,16 @@ type relQuery struct {
 
 const relQueryTerms = 64
 
-func (ix *relIndex) query(tf map[string]int32, n int) relQuery {
+func (ix *relIndex) query(terms []relTerm, n int) relQuery {
 	q := relQuery{words: n}
 	type tw struct {
 		t string
 		w float64
 	}
 	var all []tw
-	for t, c := range tf {
-		if w := ix.weight(t, float64(c), float64(n)); w > 0 {
-			all = append(all, tw{t, w})
+	for _, x := range terms {
+		if w := ix.weight(x.t, float64(x.n), float64(n)); w > 0 {
+			all = append(all, tw{x.t, w})
 		}
 	}
 	sort.Slice(all, func(a, b int) bool {
@@ -447,8 +517,8 @@ func (ix *relIndex) shared(q relQuery, doc int, max int) []string {
 	}
 	var hits []tw
 	for i, t := range q.terms {
-		if tf, ok := c.tf[t]; ok {
-			hits = append(hits, tw{c.surf[t], q.w[i] * ix.weight(t, float64(tf), float64(c.n))})
+		if tf, surface, ok := c.term(t); ok {
+			hits = append(hits, tw{surface, q.w[i] * ix.weight(t, float64(tf), float64(c.n))})
 		}
 	}
 	sort.SliceStable(hits, func(a, b int) bool { return hits[a].w > hits[b].w })
@@ -568,8 +638,8 @@ func (ix *relIndex) askFor(f *common.OrgFile, sec *org.Section) (relAsk, error) 
 			if c.hash != "" {
 				hashes[c.hash] = true
 			}
-			for t, n := range c.tf {
-				a.tf[t] += n
+			for _, x := range c.terms {
+				a.tf[x.t] += x.n
 			}
 			a.n += c.n
 			if isDoc {
@@ -710,7 +780,7 @@ func (ix *relIndex) answer(a relAsk, n int, engine string, keepLinked bool) comm
 	res := common.RelatedResult{Ok: true, Target: a.target, Items: []common.RelatedItem{}}
 	engine, note := relEngine(engine)
 	res.Engine, res.Msg = engine, note
-	q := ix.query(a.tf, a.n)
+	q := ix.query(relTermsOf(a.tf), a.n)
 	words := ix.scores(q)
 	score := words
 	var emb map[int]float64
@@ -991,7 +1061,7 @@ func relatedPairs() ([]common.RelatedPair, string) {
 		if c.n < 8 || c.row < 0 {
 			continue
 		}
-		q := ix.query(c.tf, c.n)
+		q := ix.query(c.terms, c.n)
 		if len(q.terms) > 20 {
 			q.terms, q.w = q.terms[:20], q.w[:20]
 		}
@@ -1071,7 +1141,7 @@ func relatedPairs() ([]common.RelatedPair, string) {
 	for _, c := range cands {
 		a, b := ix.item(c.a), ix.item(c.b)
 		_, ca := ix.chunk(c.a)
-		q := ix.query(ca.tf, ca.n)
+		q := ix.query(ca.terms, ca.n)
 		b.Terms = ix.shared(q, c.b, 5)
 		b.Snippet = ix.snippet(q, c.b)
 		out = append(out, common.RelatedPair{A: a, B: b, Score: round3(c.s)})

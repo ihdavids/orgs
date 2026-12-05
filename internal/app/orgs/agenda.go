@@ -634,9 +634,9 @@ func buildAgenda(query string, r agendaRules, now time.Time) (common.AgendaResul
 	for d := r.From; d <= r.To; d++ {
 		res.Days = append(res.Days, common.AgendaDay{Date: agendaDayStr(d), Entries: []common.AgendaEntry{}})
 	}
-	keys := &agendaKeys{}
 	sexps := sexpIndex()
-	err := agendaSections(query, func(sec *org.Section, f *common.OrgFile) {
+	key := fmt.Sprintf("a\x00%s\x00%+v\x00%s\x00%p", query, r, now.Format("200601021504"), Conf().Server)
+	err := agendaEachPart(key, query, func(p *agendaPart, keys *agendaKeys, sec *org.Section, f *common.OrgFile) {
 		if !r.Archived && f != nil && f.Doc != nil && IsArchived(sec, f.Doc) {
 			return
 		}
@@ -648,10 +648,17 @@ func buildAgenda(query string, r agendaRules, now time.Time) (common.AgendaResul
 		if len(occs) == 0 {
 			return
 		}
-		idx := len(res.Nodes)
-		res.Nodes = append(res.Nodes, agendaNodeOf(sec, f, keys, now))
+		idx := len(p.nodes)
+		p.nodes = append(p.nodes, agendaNodeOf(sec, f, keys, now))
 		for _, o := range occs {
 			o.Entry.Node = idx
+			p.occs = append(p.occs, o)
+		}
+	}, func(p agendaPart) {
+		base := len(res.Nodes)
+		res.Nodes = append(res.Nodes, p.nodes...)
+		for _, o := range p.occs {
+			o.Entry.Node += base
 			day := &res.Days[o.Day-r.From]
 			day.Entries = append(day.Entries, o.Entry)
 		}
@@ -667,9 +674,11 @@ func buildAgenda(query string, r agendaRules, now time.Time) (common.AgendaResul
 
 func buildAgendaNodes(query string, now time.Time) (common.AgendaNodes, error) {
 	res := common.AgendaNodes{Ok: true, Nodes: []common.AgendaNode{}}
-	keys := &agendaKeys{}
-	err := agendaSections(query, func(sec *org.Section, f *common.OrgFile) {
-		res.Nodes = append(res.Nodes, agendaNodeOf(sec, f, keys, now))
+	key := fmt.Sprintf("n\x00%s\x00%s\x00%p", query, now.Format("200601021504"), Conf().Server)
+	err := agendaEachPart(key, query, func(p *agendaPart, keys *agendaKeys, sec *org.Section, f *common.OrgFile) {
+		p.nodes = append(p.nodes, agendaNodeOf(sec, f, keys, now))
+	}, func(p agendaPart) {
+		res.Nodes = append(res.Nodes, p.nodes...)
 	})
 	return res, err
 }

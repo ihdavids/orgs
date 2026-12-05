@@ -28,6 +28,7 @@ package orgs
 //     board of forty cards asking at once is worse than the walk it replaced.
 
 import (
+	"runtime"
 	"sync"
 
 	"github.com/ihdavids/orgs/internal/common"
@@ -42,10 +43,21 @@ type filePart[T any] struct {
 type FileParts[T any] struct {
 	mu    sync.Mutex
 	parts map[string]filePart[T]
+	// Build the files on every core. Only for a build function that reads
+	// and nothing more: sectionRegistry's, for one, writes the hash maps.
+	parallel bool
 }
 
 func NewFileParts[T any]() *FileParts[T] {
 	return &FileParts[T]{parts: map[string]filePart[T]{}}
+}
+
+// NewParallelFileParts is NewFileParts for a build function that is safe to
+// run on several files at once: one that reads the file and its parse and
+// writes nothing shared. The first build of a big collection is then bound by
+// the disk and the cores, not by one core.
+func NewParallelFileParts[T any]() *FileParts[T] {
+	return &FileParts[T]{parts: map[string]filePart[T]{}, parallel: true}
 }
 
 // Every file's part, in the database's own file order, rebuilding only what has
@@ -93,11 +105,32 @@ func (self *FileParts[T]) All(build func(f *common.OrgFile) T) []T {
 		work[i].f = db.FindByFile(work[i].name)
 	}
 	built := make([]filePart[T], len(work))
-	for i, w := range work {
-		if w.f == nil || w.f.Doc == nil {
-			continue
+	one := func(i int) {
+		if w := work[i]; w.f != nil && w.f.Doc != nil {
+			built[i] = filePart[T]{version: w.v, value: build(w.f)}
 		}
-		built[i] = filePart[T]{version: w.v, value: build(w.f)}
+	}
+	if n := runtime.GOMAXPROCS(0); self.parallel && len(work) > 1 && n > 1 {
+		next := make(chan int)
+		var wg sync.WaitGroup
+		for range min(n, len(work)) {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for i := range next {
+					one(i)
+				}
+			}()
+		}
+		for i := range work {
+			next <- i
+		}
+		close(next)
+		wg.Wait()
+	} else {
+		for i := range work {
+			one(i)
+		}
 	}
 
 	self.mu.Lock()

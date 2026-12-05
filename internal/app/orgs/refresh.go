@@ -324,7 +324,9 @@ func (e *refreshEngine) save() {
 	}
 }
 
-// entries is everything on a timer, scanned again only when a file changed.
+// entries is everything on a timer. Each file's share is kept against its
+// version (refreshParts), so a save re-reads that one file: the timer used to
+// read every file from disk again on its next tick after any save.
 func (e *refreshEngine) entries() []refreshEntry {
 	db := GetDb()
 	e.mu.Lock()
@@ -336,25 +338,41 @@ func (e *refreshEngine) entries() []refreshEntry {
 	e.mu.Unlock()
 	every := strings.TrimSpace(Conf().Server.Refresh.Every)
 	at := db.ReloadIndex
+	refreshPartsMu.Lock()
+	if refreshPartsEvery != every {
+		// The parts were read with another refresh.every.
+		refreshParts.Forget()
+		refreshPartsEvery = every
+	}
+	refreshPartsMu.Unlock()
+	parts := refreshParts.All(func(f *common.OrgFile) refreshPart {
+		p := refreshPart{file: f.Filename}
+		if lines, err := readFileLines(f.Filename); err == nil {
+			p.entries = refreshEntriesOf(f, lines, every)
+		}
+		return p
+	})
+	sort.SliceStable(parts, func(a, b int) bool { return parts[a].file < parts[b].file })
 	out := []refreshEntry{}
-	files := append([]string{}, db.GetFiles()...)
-	sort.Strings(files)
-	for _, name := range files {
-		f := db.GetFile(name)
-		if f == nil || f.Doc == nil {
-			continue
-		}
-		lines, err := readFileLines(f.Filename)
-		if err != nil {
-			continue
-		}
-		out = append(out, refreshEntriesOf(f, lines, every)...)
+	for _, p := range parts {
+		out = append(out, p.entries...)
 	}
 	e.mu.Lock()
 	e.scanned, e.scannedAt, e.scanOnce = out, at, true
 	e.mu.Unlock()
 	return out
 }
+
+type refreshPart struct {
+	file    string
+	entries []refreshEntry
+}
+
+var (
+	refreshParts      = NewFileParts[refreshPart]()
+	refreshPartsMu    sync.Mutex
+	refreshPartsEvery string
+)
 
 // blocked is why an entry will not run, or "".
 func blockedReason(en refreshEntry) string {
