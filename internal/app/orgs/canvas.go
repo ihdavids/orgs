@@ -573,6 +573,7 @@ func bumpCanvasIndex() {
 	db := GetDb()
 	db.dblock.Lock()
 	db.ReloadIndex += 1
+	noteFileChange(db.ReloadIndex, "")
 	db.dblock.Unlock()
 }
 

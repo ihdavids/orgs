@@ -643,6 +643,7 @@ func (self *OrgDb) LoadFile(filename string, allowOutsideFiles ...bool) {
 		self.ScanFile(ofile)
 		// We increment this with each reload to tell if the DB is dirty or not.
 		self.ReloadIndex += 1
+		noteFileChange(self.ReloadIndex, filename) // GET /changes (mobile.go)
 		if self.fileVersion == nil {
 			self.fileVersion = map[string]uint64{}
 		}
@@ -700,6 +701,7 @@ func (self *OrgDb) UnloadFile(filename string) {
 	}
 	delete(self.fileVersion, filename)
 	self.ReloadIndex += 1
+	noteFileChange(self.ReloadIndex, filename)
 	self.dblock.Unlock()
 	Conf().Out.Infof("UNLOAD FILE: %s\n", filename)
 	PublishReload(filename)

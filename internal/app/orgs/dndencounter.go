@@ -24,6 +24,46 @@ type dndEncounterRequest struct {
 	Title   string `json:"title"`
 	Summary string `json:"summary"`
 	Body    string `json:"body"`
+	// The room's own monsters give way to these (the encounter builder
+	// writing back a room it balanced) rather than being added to.
+	Replace bool `json:"replace"`
+}
+
+// withoutEncounter is a room's key with its monsters taken out: the
+// generator's "- Monsters ::" line, every table with a Monster column, and
+// any encounter written in before - which is always at the end, so from its
+// "- Encounter ::" line on. The rest (exits, treasure, what is here) stays.
+func withoutEncounter(text string) string {
+	lines := strings.Split(text, "\n")
+	var out []string
+	for i := 0; i < len(lines); i++ {
+		t := strings.TrimSpace(lines[i])
+		if strings.HasPrefix(t, "- Encounter ::") {
+			break
+		}
+		if strings.HasPrefix(t, "- Monsters ::") {
+			continue
+		}
+		if strings.HasPrefix(t, "|") {
+			j := i
+			for j < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[j]), "|") {
+				j++
+			}
+			monsters := false
+			for _, c := range strings.Split(t, "|") {
+				if strings.EqualFold(strings.TrimSpace(c), "monster") {
+					monsters = true
+				}
+			}
+			if !monsters {
+				out = append(out, lines[i:j]...)
+			}
+			i = j - 1
+			continue
+		}
+		out = append(out, lines[i])
+	}
+	return strings.TrimRight(strings.Join(out, "\n"), "\n \t")
 }
 
 // encounterText is how an encounter reads in a room's key: a line naming it,
@@ -93,12 +133,15 @@ func rewriteDungeonOrg(fname string, d *randgen.Dungeon) error {
 * POST /dnd/dungeon/encounter — Write an Encounter into a Room
 	Adds an encounter (from =POST /dnd/generate=) to the key of one room of a saved dungeon:
 	a =- Encounter ::= line and the encounter's body, under whatever the room already says.
+	With =replace= it takes the place of the room's monsters instead: the =- Monsters ::= line,
+	every table with a Monster column and any encounter written in before are taken out first
+	(the encounter builder writing back a room it balanced).
 	The dungeon's data and its org file are both written again; the fog, the pin and the
 	fight are kept. The map viewer's Fight button then finds the encounter's monster table.
 
 	*Method:* =POST=
 
-	*Request Body:* ={file, room, title, summary, body}=, =file= the dungeon's org file.
+	*Request Body:* ={file, room, title, summary, body, replace}=, =file= the dungeon's org file.
 
 	*Response:* ={Ok, Msg}=
 	EDOC */
@@ -146,6 +189,9 @@ func PostDndDungeonEncounter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	text := strings.TrimRight(d.Rooms[at].Text, "\n")
+	if req.Replace {
+		text = withoutEncounter(text)
+	}
 	if strings.TrimSpace(text) != "" {
 		text += "\n\n"
 	}

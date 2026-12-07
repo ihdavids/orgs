@@ -319,10 +319,12 @@ func RestApi(router *mux.Router) {
 	registerRefactorRoutes(api)   // refactor.go: tag rename, split, merge, list to headings
 	registerCryptRoutes(api)      // cryptui.go: revealing encrypted headings
 	registerNotifyRoutes(api)     // notifydeliver.go: notification status and a test
+	registerMobileRoutes(router, api) // mobile.go: the phone app - changes, outbox, pairing, push
 	registerImportRoutes(api)  // ipynbimport.go: Jupyter notebooks into org files
 	registerPlannerPrintRoutes(api) // plannerprint.go: GET /agenda/print, the agenda as a paper planner
 	registerBeamerRoutes(api)       // beamerpdf.go: beamer decks as pdf, and the presets
 	registerTypstRoutes(api)        // typstpdf.go: /typst/pdf, /typst/templates
+	registerExportFileRoutes(api)   // exportfile.go: /export/formats, /export/file (worg's Export menu)
 	registerSiteRoutes(api)         // site.go: a folder of org files as a static web site
 	registerRefreshRoutes(api)      // refresh.go: :schedule blocks, dynamic blocks and formulas kept current
 	api.HandleFunc("/detangle", PostDetangle).Methods("POST") // detangle.go: a tangled file's edits back into its blocks
@@ -447,6 +449,11 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/dnd/play/session/{id}/mark", DeleteDndPlayMark).Methods("DELETE")
 	api.HandleFunc("/dnd/play/session/{id}/undo", RequestDndPlayUndo).Methods("GET")
 	api.HandleFunc("/dnd/play/session/{id}/undo", PostDndPlayUndo).Methods("POST")
+	api.HandleFunc("/dnd/play/session/{id}/quick", PostDndPlayQuick).Methods("POST")
+	api.HandleFunc("/dnd/play/session/{id}/recap", PostDndPlayRecap).Methods("POST")
+	api.HandleFunc("/dnd/prep", RequestDndPrep).Methods("GET")
+	api.HandleFunc("/dnd/thread", PostDndThread).Methods("POST")
+	api.HandleFunc("/dnd/npc", PostDndNpc).Methods("POST")
 
 	// Per-user extensions: stored queries
 	api.HandleFunc("/ext/queries", RequestStoredQueries).Methods("GET")

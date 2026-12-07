@@ -1447,6 +1447,31 @@ EDOC */
 	EDOC */
 	Publish []PublishTarget `yaml:"publish"`
 	/* SDOC: Settings
+	* The phone app
+		=/m/= is a small app for a phone, installed from the browser (see the
+		Mobile guide). Everything here is optional.
+
+		#+BEGIN_SRC yaml
+		mobile:
+		  url: https://192.168.1.20:8443     # where the phone reaches this server (over your VPN, or tailscale); orgs pair puts it in the QR code
+		  capture: Todo                      # the capture template quick add files with (default: the first entry template)
+		  inbox: 'IsTask() && InFile("inbox.org")'   # what the Inbox tab lists (default: open tasks in the capture's file)
+		  pairMinutes: 10                    # how long a pairing code works
+		  push: true                         # false: never send Web Push, even to a subscribed phone
+		  contact: mailto:me@example.com     # given to the push service with every message (RFC 8292)
+		#+END_SRC
+
+		| key         | default                      | meaning |
+		|-------------+------------------------------+---------|
+		| url         | the -url the pairing client uses | the address printed in the pairing QR code |
+		| capture     | the first =entry= template   | the template quick add, voice notes and shares file with |
+		| inbox       | open tasks in that template's file | the query the Inbox tab shows |
+		| pairMinutes | 10                           | the life of a code from =orgs pair= |
+		| push        | true                         | send notifications to subscribed phones |
+		| contact     | mailto:orgs@localhost        | the VAPID subject |
+	EDOC */
+	Mobile MobileSettings `yaml:"mobile"`
+	/* SDOC: Settings
 	* The Agenda
 
 		=GET /agenda= works out what lands on each day (repeaters, ranges,
@@ -1892,6 +1917,16 @@ type BacklinkCountsSettings struct {
 type ClockBudgetSettings struct {
 	DailyHours float64 `yaml:"dailyHours"`
 	Notify     *bool   `yaml:"notify"`
+}
+
+// MobileSettings is the `mobile:` block (internal/app/orgs/mobile.go).
+type MobileSettings struct {
+	Url         string `yaml:"url"`
+	Capture     string `yaml:"capture"`
+	Inbox       string `yaml:"inbox"`
+	PairMinutes int    `yaml:"pairMinutes"`
+	Push        *bool  `yaml:"push"`
+	Contact     string `yaml:"contact"`
 }
 
 // RelatedSettings is the `related:` block (internal/app/orgs/related.go).

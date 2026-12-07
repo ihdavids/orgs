@@ -100,6 +100,7 @@ Each of these comes up in several features below. They are stated once here, and
   - where a citation key is being typed (`@` inside `[cite:…]`): `citeCtxRe` in `cmd/oc/commands/lsp/complete.go` ↔ `CITE_CONTEXT` in `worg/src/citecontext.ts` ↔ `citeContext` in `vscode-org-everywhere/src/completion-model.ts` (same cases in `TestCiteCompletion`, `citecontext.test.ts`, `completion.test.ts`)
   - column view (folding, sorting within parents, the `#+COLUMNS:` line edits, value filter, subtree totals, completions): `worg/src/columns.ts` ↔ `cmd/oc/commands/cols/model.go` (same scenarios in `columns.test.ts` and `model_test.go`); quick add: `parseQuickAdd` in `worg/src/ganttquick.ts` ↔ `ParseQuick` in `cols/model.go`
   - typed dates (`tomorrow`, `fri` - today counts -, `+2w`): `internal/orgdate` ↔ `parseWhen` in `worg/src/orgwhen.ts` (the file editor's date picker: the whole grammar, times, repeaters and `-3d` warnings; `orgwhen.test.ts` is `orgdate_test.go`'s table) and, for the day only, `parseWhen` in `worg/src/ganttquick.ts` (the gantt and column view quick add)
+  - encounter difficulty (2014 XP thresholds, the crowd multiplier, truncating the adjusted XP) and finding a monster by a room's name for it: `thresholds`/`multiplier`/`rate`/`FindMonster` in `internal/common/dnd/randgen/encounter.go` ↔ `worg/src/encounter.ts` (same cases in `TestEncounterRatingVector` and `encounter.test.ts`; the 2024 budgets are worg's alone)
   - who a task is for: `assigneeOf` in `internal/app/orgs/insights.go` ↔ `assigneeOf`/`ASSIGNEE_PROPS` in `worg/src/ganttplan.ts`
   - the id a dependency names a heading by: `ganttIdFor` in `internal/app/orgs/ganttlink.go` ↔ `idFor` in `worg/src/ganttops.ts` (`TestGanttIdFor`)
   - day planner load, overlaps and first free slot: `planLoad`/`planOverlaps`/`planFreeSlot` in `internal/app/orgs/planner.go` ↔ `dayLoad`/`overlapPairs`/`freeSlot` in `worg/src/planner.ts` (same cases in `planner_test.go` and `planner.test.ts`)
@@ -110,6 +111,7 @@ Each of these comes up in several features below. They are stated once here, and
   - which bytes are a picture a dungeon may be saved with: `pictureExt` in `internal/app/orgs/dnddungeon.go` ↔ `sniff` in `worg/src/uvtt.ts` (`TestPictureExt`, `uvtt.test.ts`)
   - focus countdown and status wording (`🍅 12:31 Write the report`, `☕ 4:59 break`): `cmd/oc/commands/focus/format.go` ↔ `worg/src/focus.ts`
   - a play session's timeline (fights, beats, how annotations hang on blocks, midnight): `tlEvents` and its helpers in `templates/dnd_character_html.tpl` ↔ `worg/src/timeline.ts` (the session in `dndtimeline_test.go` is the one in `timeline.test.ts`)
+  - D&D prep's note leads: `ThreadNote`/`NpcNote` (`*Loose thread.*`, `*NPC: Name.*`) in `internal/common/dnd/prep.go` ↔ `readNote` in `worg/src/recap.ts`; the sigils (`?`, `@Name:`) `ParseQuickNote` ↔ the quill's `typed` in `worg/src/components/QuickQuill.tsx` (which switches kind as you type and sends `kind` itself)
   - the 3D dice (solids, numbering, physics, marble, melt, knock): the sheet's `DiceBoard` ↔ `worg/src/dice3d.ts` (worg's also turns the top numeral upright and has no spell flourishes). The sheet's casting effects are **not** copied: `tools/dicefx/extract.py` lifts the dice board, elements, spell flourishes and sounds out of the template by their section comments into `worg/public/dicefx.js` (`window.OrgsFx`) on every `buildworg.sh`, and fails if a section is renamed. Fix an effect in the sheet
   - prose for the checkers (which lines and spans are prose, not markup): `proseSpans` in `worg/src/writing.ts` and `paragraphsOf` in `worg/src/prose.ts` ↔ `cmd/oc/commands/lint/prose.go` (a simplified regex copy)
   - writing goals arithmetic (streak, longest, pace, sums): `worg/src/rhythm.ts` ↔ `cmd/oc/commands/writing/rhythm.go` (same scenarios in `rhythm.test.ts` and `rhythm_test.go`)
@@ -157,6 +159,7 @@ Feature notes sit in `CLAUDE.md` files beside the code and load when you work th
 - `cmd/oc/commands/drill/CLAUDE.md`: `orgs drill`, flashcards in the terminal
 - `cmd/oc/commands/snip/CLAUDE.md`: `orgs snip`, command-line snippets (pet over source blocks)
 - `docs/claude/worg.md`: the worg frontend
+- `docs/claude/mobile.md`: the phone app (`mobile/`, served at `/m/`), its server half (`/changes`, `/mobile/*`), Web Push and `orgs pair`
 - `internal/app/orgs/CLAUDE.md`: the server (`internal/app/orgs`)
 - `internal/app/orgs/plugs/html/CLAUDE.md`: the html exporter
 - `internal/app/orgs/plugs/slides/CLAUDE.md`: the presentation exporters
@@ -180,6 +183,7 @@ Feature notes sit in `CLAUDE.md` files beside the code and load when you work th
 - `internal/common/mapgen/` — map generators for the tabletop tools: a region (mapgen4's way, or inked like Perilous Shores), a world on hexes (hexgen's), a town and a village (watabou's city and village generators', drawn as SVG with shared roofs, trees, mills, boats and carts in `decor.go`). Pure: params in, picture out. Notes in `docs/claude/worg.md` (Generated maps).
 - `internal/orgdate/` — reads a date the way a person types it (`tomorrow`, `+2w`, `fri 14:00`). Shared by `orgs sched`/`deadline`/`close` (through `commands.ParseDate`) and the template function `when()`, so the two can't disagree.
 - `templates/`, `web/`, `webfonts/` — static assets served by the HTTP file server beside the REST API.
+- `mobile/` — the phone app: plain ES modules and a service worker, no build step, embedded and served at `/m/` (notes in `docs/claude/mobile.md`).
 
 ### Server request flow
 

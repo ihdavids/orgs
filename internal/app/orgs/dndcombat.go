@@ -30,17 +30,21 @@ type monsterSummary struct {
 	Type    string `json:"type"`
 	Size    string `json:"size"`
 	Init    int    `json:"init"`
+	// For the encounter builder's filters.
+	Environments []string `json:"environments"`
+	Legendary    bool     `json:"legendary,omitempty"`
 }
 
 func monsterSummaryOf(m *randgen.Monster) monsterSummary {
 	return monsterSummary{Id: m.Id, Name: m.Name, CR: m.CR, XP: m.XP, AC: m.AC, HP: m.HP, HitDice: m.HitDice,
-		Type: m.Type, Size: m.Size, Init: m.Init()}
+		Type: m.Type, Size: m.Size, Init: m.Init(), Environments: m.Environments, Legendary: len(m.Legendary) > 0}
 }
 
 /* SDOC: API
 * GET /dnd/monsters — Find Monsters
 	SRD monsters whose names hold every word of =q=, those starting with it first, each with
 	what an initiative tracker needs to add one: armour class, hit points, initiative bonus.
+	With =all=1= every monster comes back (the encounter builder filters them itself).
 
 	*Method:* =GET=
 
@@ -49,14 +53,18 @@ func monsterSummaryOf(m *randgen.Monster) monsterSummary {
 	|-----------+--------+----------+------------------------------|
 	| =q=       | string | no       | Words of the name.           |
 	| =limit=   | int    | no       | At most this many (40).      |
+	| =all=     | bool   | no       | Every monster, no limit.     |
 
-	*Response:* ={ok, monsters: [{id, name, cr, xp, ac, hp, hitDice, type, size, init}]}=
+	*Response:* ={ok, monsters: [{id, name, cr, xp, ac, hp, hitDice, type, size, init, environments, legendary}]}=
 	EDOC */
 func RequestDndMonsters(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 	if limit <= 0 {
 		limit = 40
+	}
+	if r.URL.Query().Get("all") == "1" {
+		limit = 0
 	}
 	out := []monsterSummary{}
 	for _, m := range randgen.SearchMonsters(r.URL.Query().Get("q"), limit) {

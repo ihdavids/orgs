@@ -75,6 +75,7 @@ import (
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/version"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/voice"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/watch"
+	_ "github.com/ihdavids/orgs/cmd/oc/commands/pair"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/worg"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/assistant"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/lint"

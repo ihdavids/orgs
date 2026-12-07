@@ -163,7 +163,7 @@ func ListDndSessions(character, name string) ([]dnd.SessionInfo, error) {
 	}
 	out := []dnd.SessionInfo{}
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(strings.ToLower(e.Name()), ".org") {
+		if e.IsDir() || !strings.HasSuffix(strings.ToLower(e.Name()), ".org") || isDndPrepFile(e.Name()) {
 			continue
 		}
 		file := filepath.Join(dir, e.Name())

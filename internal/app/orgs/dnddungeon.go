@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/ihdavids/orgs/internal/common/dnd/randgen"
@@ -114,6 +115,26 @@ func pictureExt(b []byte) string {
 }
 
 var pictureExts = []string{".jpg", ".png", ".webp", ".gif"}
+
+// seenPicture is a picture a map shows by its path from the map's org file:
+// beside it as relPicture has it, or up and across the org directories
+// (../npcs/tokens/bram.png), for an NPC's token or tile kept beside the NPC
+// and put down on a map in another folder. Never out of the org directories,
+// whose pictures the server serves anyway.
+func seenPicture(dir, rel string) (string, bool) {
+	if p, ok := relPicture(dir, rel); ok {
+		return p, true
+	}
+	rel = filepath.FromSlash(strings.TrimSpace(rel))
+	if rel == "" || filepath.IsAbs(rel) || !strings.Contains(rel, "..") {
+		return "", false
+	}
+	p, ok := insideOrgDirs(filepath.Join(dir, rel))
+	if !ok {
+		return "", false
+	}
+	return relPicture(filepath.Dir(p), filepath.Base(p))
+}
 
 // relPicture is a backdrop's path as the dungeon keeps it: under the org
 // file's folder, never out of it.
@@ -225,7 +246,7 @@ func PostDndDungeonSave(w http.ResponseWriter, r *http.Request) {
 		var prev randgen.Dungeon
 		if json.Unmarshal(old, &prev) == nil && prev.Rows == req.Dungeon.Rows && prev.Cols == req.Dungeon.Cols {
 			st := readDungeonState(fileLines(fname))
-			if st.Fog != "" || len(st.Party) == 2 || st.FogGM || st.FogPlayers || st.Combat != "" || st.Track || st.Left != "" || st.Roving != "" || st.Measure != "" || st.Trail != "" || st.Camera != "" || st.Fx != "" || st.Tokens != "" || st.Pins != "" || st.Tiles != "" {
+			if st.Fog != "" || len(st.Party) == 2 || st.FogGM || st.FogPlayers || st.Combat != "" || st.Track || st.Left != "" || st.Roving != "" || st.Measure != "" || st.Trail != "" || st.Camera != "" || st.Fx != "" || st.Tokens != "" || st.Pins != "" || st.Tiles != "" || st.Sight > 0 {
 				keep = &st
 			}
 		}
@@ -325,6 +346,9 @@ func PostDndDungeonSave(w http.ResponseWriter, r *http.Request) {
 	A path starting =@shared/= is in the shared folder (=dndSharedPath=) instead: its =tokens=,
 	=tiles= or =images=, pictures or (tokens, tiles) videos.
 
+	A path may go up out of the map's folder (=../npcs/tokens/bram.png=, an NPC's token kept
+	beside the NPC), as long as it stays inside the org directories.
+
 	*Response:* the picture.
 	EDOC */
 func RequestDndDungeonImage(w http.ResponseWriter, r *http.Request) {
@@ -353,7 +377,7 @@ func RequestDndDungeonImage(w http.ResponseWriter, r *http.Request) {
 		dndError(w, http.StatusBadRequest, "the file has to be inside one of the org directories")
 		return
 	}
-	p, ok := relPicture(filepath.Dir(fname), r.URL.Query().Get("path"))
+	p, ok := seenPicture(filepath.Dir(fname), r.URL.Query().Get("path"))
 	if !ok {
 		dndError(w, http.StatusBadRequest, "not a picture beside the dungeon")
 		return
@@ -616,6 +640,9 @@ type dungeonState struct {
 	// Tiles laid on the map (worg's tiles.ts, base64 JSON): which picture,
 	// where, how big, turned how far, whether the players see them.
 	Tiles string `json:"tiles,omitempty"`
+	// How far the party sees, in squares, when the GM has turned its sight
+	// radius on from the party marker's ring; 0 is off (worg's sight.ts).
+	Sight float64 `json:"sight,omitempty"`
 }
 
 // The Map heading's extent in the file's lines: its row, and the last row
@@ -688,6 +715,10 @@ func readDungeonState(lines []string) dungeonState {
 			st.Pins = val
 		case "DND_TILES":
 			st.Tiles = val
+		case "DND_SIGHT":
+			if v, err := strconv.ParseFloat(val, 64); err == nil && v > 0 {
+				st.Sight = v
+			}
 		}
 	}
 	return st
@@ -727,9 +758,13 @@ func writeDungeonState(fname string, st dungeonState) error {
 			pe--
 		}
 	}
+	sight := ""
+	if st.Sight > 0 {
+		sight = strconv.FormatFloat(st.Sight, 'f', -1, 64)
+	}
 	// Likewise only on a map something roams, something is measured, or
 	// the party has left a trail.
-	for _, kv := range [][2]string{{"DND_ROVING", st.Roving}, {"DND_MEASURE", st.Measure}, {"DND_TRAIL", st.Trail}, {"DND_CAMERA", st.Camera}, {"DND_FX", st.Fx}, {"DND_TOKENS", st.Tokens}, {"DND_PINS", st.Pins}, {"DND_TILES", st.Tiles}} {
+	for _, kv := range [][2]string{{"DND_ROVING", st.Roving}, {"DND_MEASURE", st.Measure}, {"DND_TRAIL", st.Trail}, {"DND_CAMERA", st.Camera}, {"DND_FX", st.Fx}, {"DND_TOKENS", st.Tokens}, {"DND_PINS", st.Pins}, {"DND_TILES", st.Tiles}, {"DND_SIGHT", sight}} {
 		if kv[1] != "" {
 			lines, pe = setPropIn(lines, ps, pe, "  ", kv[0], kv[1])
 		} else {
@@ -755,12 +790,13 @@ var cameraRe = regexp.MustCompile(`^([-0-9.]+(,[-0-9.]+){3})?$`)
 	=DND_ROVING= (encounters roving the map), =DND_MEASURE= (shapes measured on it) and =DND_TRAIL=
 	(the way the party has come), the last three worg's base64 JSON, and =DND_CAMERA= (the box of the map
 	the players' screen shows, =x,y,w,h= in the picture's pixels) and =DND_FX= (the weather and recent spell
-	effects, worg's base64 JSON) =DND_TOKENS= (tokens standing on the map), =DND_PINS= (the GM's pins) and =DND_TILES= (tiles laid on it), all worg's base64 JSON, on
+	effects, worg's base64 JSON) =DND_TOKENS= (tokens standing on the map), =DND_PINS= (the GM's pins) and =DND_TILES= (tiles laid on it), all worg's base64 JSON, and
+	=DND_SIGHT= (how many squares the party sees when its sight radius is on; absent when off), on
 	the dungeon's =Map= heading. =GET /dnd/dungeon/load= answers them back as =state=.
 
 	*Method:* =POST=
 
-	*Request Body:* ={file, state: {fog, party: [row, col], fogGM, fogPlayers, combat, track, left, roving, measure, trail, camera, fx, tokens, pins, tiles}}=; =fog=
+	*Request Body:* ={file, state: {fog, party: [row, col], fogGM, fogPlayers, combat, track, left, roving, measure, trail, camera, fx, tokens, pins, tiles, sight}}=; =fog=
 	is a bitset of explored cells, row by row, in base64, and =combat= worg's fight as base64 JSON.
 
 	*Response:* ={Ok, Msg}=
@@ -782,6 +818,10 @@ func PostDndDungeonState(w http.ResponseWriter, r *http.Request) {
 	if !fogRe.MatchString(req.State.Fog) || !fogRe.MatchString(req.State.Combat) || !fogRe.MatchString(req.State.Roving) ||
 		!fogRe.MatchString(req.State.Measure) || !fogRe.MatchString(req.State.Trail) || !cameraRe.MatchString(req.State.Camera) || !fogRe.MatchString(req.State.Fx) || !fogRe.MatchString(req.State.Tokens) || !fogRe.MatchString(req.State.Pins) || !fogRe.MatchString(req.State.Tiles) {
 		dndError(w, http.StatusBadRequest, "the fog, the fight and the roving encounters have to be base64")
+		return
+	}
+	if req.State.Sight < 0 || req.State.Sight > 200 {
+		dndError(w, http.StatusBadRequest, "the party's sight is between 0 (off) and 200 squares")
 		return
 	}
 	if req.State.Left != "" {

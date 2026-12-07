@@ -777,6 +777,52 @@
 
   [[file:images/dnd-randgen.png]]
 
+** The encounter builder
+
+  Puts a fight together by hand and says, as it is built, how hard it is for
+  the party. Open it from the dice menu, the palette, or the DM screen (its
+  toolbar, the =E= key, or *Balance* on a room's card or a wandering monster,
+  which bring those monsters in).
+
+  - *The party* is the initiative tracker's, each at their own level; click
+    one who is sitting the fight out. With no party file, make one up: so
+    many characters of a level.
+  - *The meter* lays the party's thresholds end to end with a needle at the
+    fight's XP. The 2014 rules multiply the monsters' XP for a crowd; the 2024
+    rules' budget does not. A switch in the corner picks which. Under it: what
+    each character earns, how far to the next band, the share of the
+    adventuring day. Warnings appear for a monster far above the party, a
+    crowd that will fill the evening, a lone brute with no legendary actions.
+  - *The monsters* come from every SRD monster, filtered as you type, by
+    challenge, type and where it lives, or to those that still fit the
+    target. Enter adds one, shift four. Each group can be made bigger or
+    smaller, filled to just enough for the target (the wand), hidden from the
+    players for an ambush, or locked; its name opens its stat block.
+  - *Suggest* builds a fight at the target difficulty (click a band of the
+    meter to change it) from the monsters the list shows, around the locked
+    ones. Undo puts back what it replaced.
+  - *Tokens*: opened from the DM screen, each monster shows the token from
+    the map's tokens folder it will stand as - the likeliest by name. A
+    =+2= on it says other tokens are close matches; click it to see them (the
+    likeliest marked), pick another, or find any token by name. The monster
+    list shows each one's token too.
+  - *Waves*: the wave chip on a group says when it comes. Wave 1 is there at
+    the start; later waves wait in the initiative tracker under /Still to
+    come/ until you press *Bring in*.
+
+  Then *Fight* brings it into the DM screen's initiative tracker, the party
+  with it. With the pin beside it on, you then click the map where they
+  stand and every token is put down there at once, packed round that square
+  (the other choice brings them round the party when the fight starts); a
+  wave brought in later asks the same. In a fight already going, arrivals
+  roll initiative as they come; *Into room* makes it the picked room's fight, in place of the
+  monsters its key listed; *Place on a map* puts it in any map's room or sets
+  it roving; *Save* files it as a heading tagged =:encounter:=, and
+  *Prepared* lists every such heading to load again - the random generator's
+  encounters too.
+
+  [[file:images/dnd-encounter.png]]
+
 ** The dungeon generator
 
   Rolls a dungeon, a dwelling or a cave for a party, stocked with monsters,
@@ -830,6 +876,132 @@
   follows the DM's screen as it changes.
 
   [[file:images/dnd-players.png]]
+
+** The party's sight
+
+  Click the party's marker on the DM screen for its ring. The circle button
+  gives the party a sight radius - 60 ft to start; the − and + beside it go
+  through 30, 60, 90 and 120 ft - and pressing it again takes it away. It is
+  off until you turn it on.
+
+  With a sight radius, moving the party lifts the fog only over what it can
+  see from where it stands: that near, not behind a wall, and up to a door but
+  not past it. Ground explored earlier but out of sight now is dimmed on both
+  screens, remembered rather than seen, and the players' screen shows only the
+  tokens in sight. The DM screen draws the edge of sight as a dashed line. The
+  setting goes with the party down linked stairs, and is kept on the map as
+  =DND_SIGHT=.
+
+* Loose threads and the people you meet
+
+  Press =n= on the DM screen for the quill, a note box over the map: Enter
+  keeps the note in the session being recorded, Tab changes what kind it is,
+  Esc puts it away.
+
+  | Type             | Is                                                          |
+  |------------------+-------------------------------------------------------------|
+  | =The bridge is out= | a note in the session                                     |
+  | =? Who paid them?=  | a loose thread (=?= opens the quill on one too)             |
+  | =@Bram: owes us 20gp= | something about an NPC (=@= opens the quill on one too) |
+
+  Typing an NPC's name offers the people on the roster as you type; a name
+  nobody answers to is a new face, added to the roster there and then. The
+  chronicle's Notes pane reads the same =?= and =@Name:= at the start of a note.
+  Every one of them is also a note in the session, so the timeline and the
+  recap see it.
+
+  Both are ordinary org headings, so Emacs and every other tool read them:
+
+  #+BEGIN_SRC org
+  ,* Loose threads
+  ,** TODO [#A] Who paid the goblins in Saltmarsh silver?  :thread:
+  :PROPERTIES:
+  :OPENED:   [2026-12-06 Sun 19:45]
+  :END:
+  - [2026-12-13 Sun 20:02] The coins are from the Raven mint. ([[file:2026_12_13.org][13 Dec]])
+
+  ,* Bram Ashgrove  :npc:
+  :PROPERTIES:
+  :ROLE:     Innkeeper of the Gilded Goose
+  :WHERE:    Saltmarsh
+  :ATTITUDE: friendly
+  :MET:      [2026-12-06 Sun 19:08]
+  :END:
+  - [2026-12-06 Sun 19:08] owes us 20gp ([[file:2026_12_06.org][6 Dec]])
+  #+END_SRC
+
+  A thread raised at the table goes under =* Loose threads= in that evening's
+  session; one written while preparing goes into =threads.org= beside the
+  sessions; new NPCs go into =npcs.org= there. Any heading tagged =:thread:= or
+  =:npc:= anywhere is one, so the random generator's NPCs are on the roster as
+  soon as you save them.
+
+** The prep table
+
+  The tabletop menu's /The prep table/ (or the bookmarks button on the DM
+  screen) is the page for the week between sessions:
+
+  - *Loose threads*: everything still dangling, by the session that raised it.
+    The star puts one on the list for next session (priority A); the tick ties
+    it off (DONE), the cross drops it (CANCELLED, or =:dropped:= when the file
+    has no such state). Open one to follow it up: each line is dated and names
+    the session. Beside the list: how many dangle, the oldest, and the people
+    met lately.
+  - *NPCs*: the roster, most lately seen first, coloured by how they feel
+    about the party. Find anyone by name, place or anything written about
+    them. Open one to set what they do, where they are and their attitude, and
+    to add to their story.
+  - *Previously on…*: see below.
+
+** An NPC's token, pictures and cart
+
+  Open someone on the roster and give them a *token* (what they stand on a map
+  as), *portraits & handouts*, and what they *turn up with*: a cart, a market
+  stall, a boat, any tile. Click a slot to choose from the same pictures the
+  map's shelves offer, on the prep table as on the DM screen: the folders
+  (=tokens=, =images=, =tiles=) beside =npcs.org= and beside every map, and the
+  shared folder - the chips above them narrow it to one, the open map's first.
+  Or drop a picture file on the slot, and it is kept in =npcs/= in that folder
+  beside the NPC. They are org properties, paths from
+  the NPC's file:
+
+  #+BEGIN_SRC org
+  :TOKEN:    tokens/npcs/bram.png
+  :PICTURES: images/npcs/bram%20portrait.png
+  :TILES:    tiles/npcs/cart.png
+  #+END_SRC
+
+  Several are separated by spaces, as org's multi-valued properties are, with a
+  space inside one written =%20=.
+
+  On the DM screen, the token shelf (*T*) has a second side, *NPCs*: the
+  roster as their tokens (or their initials), with their tiles under them.
+  Drag someone onto the map, or click them and then the map, as with any
+  token; their cart goes down the same way. A map in another folder reaches the
+  pictures by a path up out of its own (=../dndsessions/tokens/npcs/bram.png=),
+  which the server serves as long as it stays inside the org directories.
+
+  A token put down this way knows who it is: click it, and its ring has their
+  *card* - the roster's card over the map, to add a line to their story as it
+  happens, change their attitude, or click a portrait to show it to the table.
+
+** Previously on…
+
+  The last session told back in a handful of lines, for reading out at the
+  start of the next. It is put together from the evening's notes and rolls:
+  the fights (with whom, how long, the natural 20s and 1s, the spells), the
+  moments you named on the timeline, the places the party went, the people it
+  met, the threads raised and tied off. Prizes go to the luckiest and
+  unluckiest dice. The narrator is not always kind.
+
+  - The dice button tells it another way.
+  - The sparkles ask the bard - the writing assistant, when one is set up - to
+    tell it from the same facts, and to make up nothing.
+  - The speaker reads it aloud; the copy button copies it as org text.
+  - The full screen button shows it on a screen of its own, for the table's TV:
+    space shows the next line, A all of them, Esc goes back.
+  - /Keep in the session/ writes it into the session's =* Recap=, where the
+    page finds it next time.
 
 * The DM's journal on a map
 

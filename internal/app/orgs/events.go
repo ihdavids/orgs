@@ -131,6 +131,10 @@ func Publish(e Event) {
 	if e.Index == 0 {
 		e.Index = GetDb().ReloadIndex
 	}
+	// A notification goes to paired phones too (mobilepush.go).
+	if e.Kind == EventNotify {
+		go pushEvent(e)
+	}
 	hub.mu.Lock()
 	defer hub.mu.Unlock()
 	for ch, info := range hub.subs {

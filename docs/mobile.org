@@ -1,0 +1,263 @@
+#+TITLE: The phone app
+#+DOC_SECTION: Setup
+
+* What it is
+
+  A small app for your phone at =/m/= on your orgs server, installed from
+  Chrome like any other app: an icon in the launcher, its own window, a place
+  in the share sheet, notifications. Your org files stay on the server; the
+  phone keeps a copy of what it last showed you, so it opens instantly and
+  still works on a train.
+
+  - *Today*: overdue first, then today's timed and untimed items, deadlines
+    coming up, and the rest of the week. Swipe right to finish a task
+    (with Undo), left to put it off: tomorrow, the weekend, next week, a day
+    you type (=fri 2pm=, =+3d=), or a deadline.
+  - *Inbox*: what quick add filed, to sort out. Tap a heading to refile it.
+  - *Add* (the round button): one line, read the way =orgs sched= reads dates.
+    =Call the dentist fri 2pm #health !a= becomes =TODO [#A] Call the
+    dentist :health:= scheduled Friday at 14:00, and the line under the box
+    shows exactly that before you file it. =due fri= sets a deadline. Add
+    photos from the camera, or record a voice note: with the server's
+    transcriber (=voice:=) you read and correct the words before they are
+    filed, the recording linked from the heading.
+  - *Share* from any app: a web page arrives as a link with its title, a photo
+    as a picture on a new heading.
+  - *Search*: plain words search titles and text; anything that looks like a
+    query (=IsTask() && HasTags("home")=, =:work:=) is one. Results are kept,
+    so a search made on wifi still reads on the plane.
+  - *A heading*: its keyword (tap another), dates, path and body; schedule,
+    clock in, refile.
+  - *Tasks near me* (with =features: mapView:=): open tasks with a
+    =:LOCATION:=, nearest first.
+  - *Notifications*: the reminders, deadline digest and watched queries the
+    server already sends (=orgs notify status= says which), on the phone, with *Done* and
+    *Tomorrow* buttons on them.
+
+  For your agenda in the phone's own calendar and your contacts in its address
+  book, see the CalDAV and CardDAV guide; the two go well together.
+
+* Offline, and what happens to edits
+
+  Every edit - a keyword, a date, a new heading, a refile - goes into an
+  outbox on the phone first and is sent from there. With a signal that takes a
+  moment; without one it waits, and the dot at the top right counts what is
+  waiting. It goes when the app is next open with a signal, or by itself when
+  Android says the network is back, even with the app closed.
+
+  An edit names its heading as the phone last saw it. If the heading changed
+  on the server meanwhile - somebody finished the task you just put off - the
+  edit is not applied to whatever is there now: it waits under *More* →
+  /Needs a look/ with what changed, for you to retry or drop. A date typed as
+  /tomorrow/ is the day after you typed it, however late it is sent.
+
+* Your battery
+
+  The app does nothing while it is not on the screen: no connection held open,
+  no timer, no location. When you open it, one small request asks the server
+  what changed since last time, and only what changed is fetched again; while
+  it is open it asks again every half minute. Notifications come through the
+  push service Android already keeps a connection to, so the server can wake
+  the phone without the phone listening for it. Location is asked for once,
+  coarsely, only when you open /Tasks near me/.
+
+* Getting it on your phone: =orgs pair=
+
+  The phone needs two things: a way to reach the computer that runs =orgs
+  serve=, and an *https* address for it there. Chrome installs an app, keeps
+  it offline and sends it notifications only from https (or from the phone's
+  own localhost). Any VPN gives you the first. orgs makes a certificate for
+  the second, and the phone trusts it once.
+
+  Any of these will do; the first is the most common.
+
+** Over your own VPN (WireGuard, OpenVPN, your router's)
+
+   This assumes the computer running orgs is at home (or at the office) and
+   the phone connects to that network with an ordinary VPN. The examples use
+   =192.168.1.20= for the computer; use its real address.
+
+   1. *A VPN into the network.* Most routers can be a VPN server (Fritz!Box,
+      UniFi, OPNsense, pfSense, Asus, GL.iNet, Synology and others offer
+      WireGuard or OpenVPN), or run WireGuard on the computer itself. On the
+      phone, install the matching app (/WireGuard/ or /OpenVPN Connect/ from
+      the Play Store) and import the profile the server gives you, usually as
+      a QR code or a file.
+
+      With WireGuard, set the phone's =AllowedIPs= to your home network only
+      (=192.168.1.0/24=) rather than =0.0.0.0/0=. Then only traffic for home
+      goes through the tunnel: the rest of the phone is unaffected and the
+      tunnel costs next to nothing while idle.
+
+   2. *A fixed address for the computer.* In the router, give the computer a
+      DHCP reservation (a fixed IP), so the address in the certificate and the
+      QR code stays true. A name works too (=box.lan=), if the VPN gives the
+      phone the router as its DNS server.
+
+   3. *Check the phone can reach orgs.* Turn wifi off on the phone, turn the
+      VPN on, and open =http://192.168.1.20:8010/m/= in Chrome. It should show
+      the pairing page, with a warning that it is not https (fixed next). If
+      it does not load:
+      - =localhostOnly= must not be =true= in the yaml (it makes orgs answer
+        only this machine);
+      - the computer's firewall must let the ports in: macOS asks the first
+        time (or System Settings › Network › Firewall › Options); on Linux,
+        for example, =sudo ufw allow from 192.168.1.0/24 to any port 8010,8443 proto tcp=.
+
+   4. *A certificate.* On the computer:
+      #+BEGIN_SRC sh
+      orgs cert -ca -host 192.168.1.20
+      #+END_SRC
+      This makes a small certificate authority of your own (=orgs-ca.crt=,
+      kept beside the certificate) and the server's certificate, signed by it,
+      for =192.168.1.20= (and localhost). Name every address the phone may use,
+      comma separated: =-host 192.168.1.20,box.lan,10.8.0.1= - the last being,
+      say, the computer's own address on a WireGuard tunnel it serves itself.
+      Run it again with =-force= when an address changes; the authority is
+      kept, so the phone does not have to trust anything new.
+
+      Then in =orgs.yaml= (absolute paths, so it does not matter where the
+      server is started from):
+      #+BEGIN_SRC yaml
+      server:
+        allowHttps: true
+        tlsport: 8443
+        servercrt: /home/you/.config/orgs/server.crt
+        serverkey: /home/you/.config/orgs/server.key
+        mobile:
+          url: https://192.168.1.20:8443
+      #+END_SRC
+      (=orgs cert= writes wherever =servercrt= and =serverkey= say, so set
+      them first, or pass =-crt= and =-key=.) Restart =orgs serve=. Plain http
+      on 8010 keeps working for the command line and worg.
+
+   5. *Trust it on the phone, once.* With the VPN on, open
+      =http://192.168.1.20:8010/mobile/ca.crt= in Chrome; it downloads
+      =orgs-ca.crt=. Then in the phone's Settings, go to Security & privacy ›
+      More security settings › Encryption & credentials › Install a
+      certificate › *CA certificate*, accept the warning, and pick
+      =orgs-ca.crt= from Downloads. (The menus differ a little between
+      makers: searching Settings for "CA certificate" finds it. Android asks
+      for a screen lock first if the phone has none.) Close Chrome
+      completely and open it again.
+
+      Check: =https://192.168.1.20:8443/m/= now opens with no warning.
+
+      What you have trusted is an authority whose key never leaves your
+      computer and which signs nothing but this server's certificate. To undo
+      it, remove it under Encryption & credentials › User credentials.
+
+   6. *Pair and install.* On the computer, run =orgs pair=; scan the QR code
+      (it points at =mobile.url=, the https address); the app logs in. Then
+      Chrome's menu (⋮) › *Install app* (on some phones /Add to Home screen/,
+      then /Install/).
+
+   Day to day: *notifications do not need the VPN*. They come through
+   Google's push service, which the phone is always connected to, so a
+   reminder arrives with the VPN off. Reading new things and sending edits
+   need the server: with the VPN off (and away from home) the app shows what
+   it last saw, and edits wait in the outbox until the VPN is back on.
+   Leaving the VPN on all the time (Android: Settings › Network & internet ›
+   VPN › ⚙ › Always-on VPN) with the split tunnel above is the easy way;
+   WireGuard idles without waking the phone.
+
+   On home wifi the same address works with the VPN off.
+
+   If you own a domain, a real certificate for a name that points at the
+   private address (Caddy or certbot with a DNS challenge, say) works
+   too, with nothing installed on the phone: put that name in =mobile.url=.
+
+** Or: Tailscale
+
+   [[https://tailscale.com][Tailscale]] does all of the above in one: a
+   private network between the computer and the phone, and a real https
+   certificate. Nothing is installed on the phone but the Tailscale app.
+
+   1. Install Tailscale on the computer and the phone, signed in to the same
+      account.
+   2. In the Tailscale admin console, under DNS, turn on *MagicDNS* and *HTTPS
+      Certificates*.
+   3. On the computer: =tailscale serve --bg 8010=. It prints the address,
+      something like =https://box.tail1234.ts.net=, and keeps it across
+      restarts (=tailscale serve reset= turns it off).
+   4. =mobile: url: https://box.tail1234.ts.net= in =orgs.yaml=, then pair and
+      install as in step 6 above.
+
+** Pairing
+
+   #+BEGIN_SRC sh
+   orgs pair
+   #+END_SRC
+
+   prints a QR code. Point the phone's camera at it and open the link: the
+   app logs itself in and asks whether you want notifications. No password is
+   typed on the phone. The code works once, for ten minutes
+   (=mobile.pairMinutes=); the link is also printed, with the code to type by
+   hand if the camera will not cooperate.
+
+   - =orgs pair -url https://192.168.1.20:8443= names the address for this
+     once, instead of =mobile.url=.
+   - =orgs pair -svg pair.svg= writes the QR code as a picture as well.
+   - =orgs pair -list= lists the paired phones; =orgs pair -forget ID= stops
+     notifying one.
+
+   The phone stays logged in for as long as =server.refreshExpiry= allows
+   (30 days) after it was last used, renewing itself each time it is opened.
+   That needs =orgJWS= and =orgJWE= in the yaml (=orgs initconfig= writes
+   them): without them the server makes new keys each time it starts, and
+   every login - the phone's included - ends with it.
+
+   Forgetting a phone stops its notifications at once, but its login still
+   renews until it runs out. To shut out a lost phone straight away, change
+   =orgJWS= and =orgJWE= and restart the server; everything else logs in
+   again.
+
+** Over a USB cable, for trying it out
+
+   The phone's own =localhost= counts as https to Chrome, so with the phone
+   plugged in you can try everything - install, offline, notifications -
+   with no VPN and no certificate.
+
+   1. On the phone: Settings › About phone › tap /Build number/ seven times,
+      then Settings › System › Developer options › turn on *USB debugging*.
+   2. On the computer: =brew install android-platform-tools= (macOS) or your
+      distribution's =adb= package. Plug the phone in and accept the prompt
+      on it.
+   3. Forward the phone's port 8010 to the computer's:
+      #+BEGIN_SRC sh
+      adb reverse tcp:8010 tcp:8010
+      orgs pair -url http://localhost:8010
+      #+END_SRC
+   4. Open the printed link in Chrome on the phone (or type
+      =localhost:8010/m/= and then the code), and install it from the menu.
+
+   The forward lasts until the cable comes out, so this is for trying it, not
+   for living with.
+
+** Plain http over the VPN, without a certificate
+
+   The app works over =http://192.168.1.20:8010= as it is, but as a web page:
+   no install, no offline, no notifications. Chrome can be told to treat that
+   one address as secure: open =chrome://flags= on the phone, find /Insecure
+   origins treated as secure/, enter =http://192.168.1.20:8010=, set it to
+   Enabled and relaunch. That gets everything working for a try, but a Chrome
+   update can reset flags, and the traffic is unencrypted on your home
+   network, so the certificate above is the way to keep.
+
+* Settings
+
+  Everything is optional; see /The phone app/ under Settings for the table.
+
+  #+BEGIN_SRC yaml
+  server:
+    mobile:
+      url: https://192.168.1.20:8443     # what the QR code points at
+      capture: Inbox                     # the capture template quick add files with
+      inbox: 'IsTask() && InFile("inbox\\.org$")'   # what the Inbox tab lists
+      push: true                         # false: no notifications to phones
+  #+END_SRC
+
+  Quick add files with =mobile.capture=, else the first =entry= capture
+  template. The Inbox lists the open tasks in that template's file unless
+  =mobile.inbox= says otherwise. Voice notes are filed where the =voice:=
+  block says.

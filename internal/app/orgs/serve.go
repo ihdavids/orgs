@@ -304,6 +304,13 @@ func StartServer(sets *common.ServerSettings) {
 	// from ../webfonts. A ./web or ./webfonts in the working directory wins.
 	router.PathPrefix("/web/").Handler(http.StripPrefix("/web", http.FileServer(assets.Overlay("./web", assets.Dir("web")))))
 	router.PathPrefix("/webfonts/").Handler(http.StripPrefix("/webfonts", http.FileServer(assets.Overlay("./webfonts", assets.Dir("webfonts")))))
+	// The phone app (mobile/, mobile.go). Its page is public, like worg's:
+	// it logs in by pairing before it asks for anything.
+	router.PathPrefix("/m/").Handler(mobileHandler())
+	// A matcher rather than router.Path("/m"): under StrictSlash a Path route
+	// also answers "/m/", by redirecting it to "/m".
+	router.MatcherFunc(func(r *http.Request, _ *mux.RouteMatch) bool { return r.URL.Path == "/m" }).
+		Handler(http.RedirectHandler("/m/", http.StatusMovedPermanently))
 	// Serve the embedded worg frontend, gzipped and cached (worgserve.go).
 	router.PathPrefix("/").Handler(newWorgHandler(worg.Content))
 

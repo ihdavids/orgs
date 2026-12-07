@@ -89,3 +89,30 @@ func TestRovingStateComesAndGoes(t *testing.T) {
 		t.Fatalf("not dropped:\n%s", b)
 	}
 }
+
+// The encounter builder writing back a room it balanced: the room's old
+// monsters (the generator's line and table, and an encounter written in
+// before) give way, and everything else in the key stays.
+func TestWithoutEncounter(t *testing.T) {
+	room := strings.Join([]string{
+		"/A cold draught./",
+		"- Size :: 30 × 70 ft",
+		"- Monsters :: Dust Mephit and 4 × Hawk (medium, 140 XP)",
+		"- Treasure :: 100 gp",
+		"| # | Monster     | CR  |",
+		"|---+-------------+-----|",
+		"| 1 | Dust Mephit | 1/2 |",
+		"",
+		"| Item | Worth |",
+		"| idol | 25 gp |",
+		"",
+		"- Encounter :: Room 3 (Trivial)",
+		"",
+		"| # | Monster | CR |",
+		"| 4 | Hawk    | 0  |",
+	}, "\n")
+	want := "/A cold draught./\n- Size :: 30 × 70 ft\n- Treasure :: 100 gp\n\n| Item | Worth |\n| idol | 25 gp |"
+	if got := withoutEncounter(room); got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}

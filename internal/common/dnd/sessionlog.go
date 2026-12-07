@@ -169,6 +169,9 @@ type SessionDetail struct {
 	// stored rather than worked out; see sessionmark.go.
 	MarkLog  []SessionMark `json:"markLog"`
 	Warnings []string      `json:"warnings,omitempty"`
+	// Recap is the "* Recap" section, the "previously on" written of the
+	// session (prep.go).
+	Recap string `json:"recap,omitempty"`
 }
 
 // SessionMatch is one hit from a search across session files.
@@ -1259,6 +1262,7 @@ func SessionDetailFromText(id, file, text string) SessionDetail {
 	d.RollLog = ParseRolls(text)
 	d.NoteLog = ParseNotes(text)
 	d.MarkLog = ParseMarks(text)
+	d.Recap = SessionRecap(text)
 	if d.RollLog == nil {
 		d.RollLog = []SessionRoll{}
 	}

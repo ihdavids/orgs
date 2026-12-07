@@ -252,6 +252,30 @@ export default {
       ],
     },
     {
+      name: 'dnd-encounter', title: 'worg - the encounter builder',
+      setup: party,
+      worg: async (page, ctx) => {
+        await openMap(page, ctx);
+        await tracker(page, false);
+        await press(page, 'Storeroom');
+        await ctx.clickText(page, 'Balance', { settle: 2500 });
+        await page.mouse.move(5, 5);
+        await sleep(800);
+      },
+      notes: [
+        { at: { text: 'The party', up: 1 }, badge: 'tl', title: 'Who is fighting',
+          text: 'The initiative tracker\'s party, at their own levels: click one sitting this fight out. With no party file, make one up - so many characters of a level.' },
+        { at: { text: 'Difficulty', up: 2 }, badge: 'r', title: 'How hard it is',
+          text: 'The party\'s thresholds end to end, the needle at the fight\'s XP (adjusted for the crowd under the 2014 rules; 2024\'s budget has no multiplier). Click a band to aim at it.' },
+        { at: { text: 'The monsters', up: 1 }, badge: 'l', title: 'The fight',
+          text: 'A room\'s monsters, from its card\'s Balance button. More or fewer, just enough for the target, hidden for an ambush, locked while Suggest builds the rest, and each one\'s stat block.' },
+        { at: { selector: 'input[placeholder="Find a monster: name or type…"]' }, badge: 'tl', title: 'Every SRD monster',
+          text: 'Filtered as you type, by challenge, type and where it lives, or to those that still fit. Enter adds one, shift four.' },
+        { at: { text: 'with the party' }, badge: 'tl', title: 'Then run it',
+          text: 'Into this screen\'s initiative tracker with the party, into the picked room\'s key, onto any map roving, or saved as a heading for the Prepared list.' },
+      ],
+    },
+    {
       name: 'dnd-session', title: 'worg - the session drawer',
       worg: async (page, ctx) => {
         await openMap(page, ctx);

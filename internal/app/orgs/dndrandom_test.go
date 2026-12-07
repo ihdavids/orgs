@@ -107,6 +107,17 @@ func TestDungeonStateRoundTrip(t *testing.T) {
 	if got := readDungeonState(fileLines(f)); got.FogGM {
 		t.Error("DND_FOG_GM did not turn off")
 	}
+	// The party's sight radius is written only while it is on.
+	want.Sight = 12
+	writeDungeonState(f, want)
+	if got := readDungeonState(fileLines(f)); got.Sight != 12 {
+		t.Errorf("sight read back as %v", got.Sight)
+	}
+	want.Sight = 0
+	writeDungeonState(f, want)
+	if b, _ = os.ReadFile(f); strings.Contains(string(b), "DND_SIGHT") {
+		t.Errorf("sight off left its line:\n%s", b)
+	}
 }
 
 func TestPartyFile(t *testing.T) {
