@@ -44,7 +44,7 @@ const (
 
 func isDndPrepFile(name string) bool {
 	n := strings.ToLower(name)
-	return n == dndNpcFile || n == dndThreadFile
+	return n == dndNpcFile || n == dndThreadFile || n == dndTavernFile
 }
 
 // prepItem is a loose thread or an NPC as the prep page shows it.

@@ -412,10 +412,10 @@ const (
 // mediaRoots is where each server prefix reads from, in the order tried.
 func mediaRoots() map[string][]string {
 	roots := map[string][]string{}
+	// Every org directory: /images/~N/x names directory N, a plain
+	// /images/x is looked for in each in turn (common.MediaPath).
 	if dirs := Conf().Server.OrgDirs; len(dirs) > 0 {
-		if d, err := filepath.Abs(dirs[0]); err == nil {
-			roots["/images/"] = []string{d}
-		}
+		roots["/images/"] = common.AbsOrgDirs(dirs)
 	}
 	if tp, err := filepath.Abs(Conf().TemplateImagesPath); err == nil && Conf().TemplateImagesPath != "" {
 		roots["/orgimages/"] = append(roots["/orgimages/"], tp)
@@ -489,6 +489,14 @@ func mediaFile(link string, roots map[string][]string) (string, error) {
 		rel, err := url.PathUnescape(strings.TrimPrefix(link, prefix))
 		if err != nil {
 			return "", errors.New("not a readable path")
+		}
+		if prefix == "/images/" {
+			if i, r := common.SplitMediaPath(rel); i >= 0 {
+				if i >= len(dirs) {
+					return "", errors.New("not found on this server")
+				}
+				dirs, rel = dirs[i:i+1], r
+			}
 		}
 		rel = strings.TrimLeft(path.Clean("/"+rel), "/")
 		for _, d := range dirs {

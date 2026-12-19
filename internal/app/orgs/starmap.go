@@ -169,14 +169,16 @@ func logFile(fname string, rel string) bool {
 }
 
 // Is this file inside that directory? The directory may be written relative to
-// the first org directory, which is how the day page path is usually configured.
+// an org directory (any of them), which is how the day page path is usually configured.
 func under(fname string, dir string) bool {
 	if strings.TrimSpace(dir) == "" {
 		return false
 	}
 	roots := []string{dir}
-	if !filepath.IsAbs(dir) && Conf().Server != nil && len(Conf().Server.OrgDirs) > 0 {
-		roots = append(roots, filepath.Join(Conf().Server.OrgDirs[0], dir))
+	if !filepath.IsAbs(dir) && Conf().Server != nil {
+		for _, d := range Conf().Server.OrgDirs {
+			roots = append(roots, filepath.Join(d, dir))
+		}
 	}
 	for _, root := range roots {
 		d, err := filepath.Abs(root)

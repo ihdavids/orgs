@@ -118,31 +118,10 @@ func mediaURL(target, fromFile string) string {
 	if len(dirs) == 0 {
 		return ""
 	}
-	root, err := filepath.Abs(dirs[0])
-	if err != nil {
-		return ""
-	}
-	abs := filepath.FromSlash(target)
-	if !filepath.IsAbs(abs) {
-		abs = filepath.Join(filepath.Dir(fromFile), abs)
-		if _, err := os.Stat(abs); err != nil {
-			// Plenty of files are written relative to the org root instead.
-			if alt := filepath.Join(root, filepath.FromSlash(target)); alt != "" {
-				if _, err := os.Stat(alt); err == nil {
-					abs = alt
-				}
-			}
-		}
-	}
-	abs, err = filepath.Abs(abs)
-	if err != nil {
-		return ""
-	}
-	rel, err := filepath.Rel(root, abs)
-	if err != nil || strings.HasPrefix(rel, "..") {
-		return ""
-	}
-	return "/images/" + filepath.ToSlash(rel)
+	// Beside the file, then its own org directory, then the others: plenty
+	// of files are written relative to an org root instead.
+	abs := common.ResolveFromFile(dirs, fromFile, target)
+	return common.MediaPath(dirs, abs)
 }
 
 // The first recording the heading points at, and every picture it points at.
@@ -369,7 +348,7 @@ func PostChecklistToggle(w http.ResponseWriter, r *http.Request) {
 
 	box := " "
 	if args.Done {
-		box = "X"
+		box = common.TickMark(lines[from:min(to+1, len(lines))], checkboxSetting())
 	}
 	lines[row] = fmt.Sprintf("%s%s [%s] %s", m[1], m[2], box, m[4])
 	lines = refreshCookiesIn(filename, lines, row)
@@ -554,7 +533,7 @@ func PostChecklistEdit(w http.ResponseWriter, r *http.Request) {
 	case "add":
 		box := " "
 		if args.Done {
-			box = "X"
+			box = common.TickMark(lines[from:to+1], checkboxSetting())
 		}
 		var at int
 		var line string

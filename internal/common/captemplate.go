@@ -104,6 +104,13 @@ func CapAutoValue(name string, now time.Time, username string) (string, bool) {
 			return "", false
 		}
 		return CapDayPage(now)
+	// The inbox the person capturing chose in worg, the same way: a path, set
+	// by the server, and left for somebody to answer when none is chosen.
+	case "inbox":
+		if CapInbox == nil {
+			return "", false
+		}
+		return CapInbox(username)
 	// Whoever asked. Empty where there is no request to read a username off,
 	// and then left for somebody to answer rather than filled blank.
 	case "username":
@@ -124,7 +131,7 @@ func CapAutoValue(name string, now time.Time, username string) (string, bool) {
 func IsCapAutoName(name string) bool {
 	// A username there is nobody to answer is still an auto name - the question
 	// is what kind of placeholder this is, not whether today's answer exists.
-	if k := CapCanonName(name); k == "username" || k == "daypage" {
+	if k := CapCanonName(name); k == "username" || k == "daypage" || k == "inbox" {
 		return true
 	}
 	_, ok := CapAutoValue(name, time.Now(), "")
@@ -135,6 +142,10 @@ func IsCapAutoName(name string) bool {
 // path relative to the first org directory. It is set by the server, which is
 // the end that knows dayPagePath and the day page mode.
 var CapDayPage func(now time.Time) (string, bool)
+
+// CapInbox answers {{inbox}}: that person's inbox file (GET /ext/inbox), as a
+// path relative to the first org directory. Set by the server, which keeps it.
+var CapInbox func(username string) (string, bool)
 
 // CapUsesName reports whether a template has a placeholder of that name,
 // aliases counted as the name.
@@ -157,8 +168,8 @@ func CapUsesName(template, name string) bool {
 //
 // Each value is made safe for a filename on the way in: brackets go, spaces
 // become _ and colons become -, so {{now}} is 2026-09-29_Tue_14-05 rather than
-// [2026-09-29 Tue 14:05]. {{daypage}} is the exception, because it is a path
-// and its separators are the point of it.
+// [2026-09-29 Tue 14:05]. {{daypage}} and {{inbox}} are the exceptions,
+// because they are paths and their separators are the point of them.
 func CapExpandFilename(filename string, now time.Time, username string) (string, error) {
 	if !strings.Contains(filename, "{{") {
 		return filename, nil
@@ -184,7 +195,7 @@ func CapExpandFilename(filename string, now time.Time, username string) (string,
 			}
 			v = def
 		}
-		if key != "daypage" {
+		if key != "daypage" && key != "inbox" {
 			v = CapFileSafe(v)
 		}
 		memo[key] = v
@@ -381,4 +392,14 @@ func FillCapTemplate(template string, values map[string]string) string {
 		out = append(out, filled)
 	}
 	return strings.Join(out, "\n")
+}
+
+// InboxAnswer is GET /ext/inbox: the person's inbox file. File is absolute
+// and empty when none is chosen; Name is File as {{inbox}} writes it.
+type InboxAnswer struct {
+	Ok     bool
+	Msg    string `json:",omitempty"`
+	File   string
+	Name   string
+	Exists bool
 }

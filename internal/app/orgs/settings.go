@@ -451,6 +451,7 @@ func (self *Config) ParseConfig() {
 		manager.OrgDirs = self.Server.OrgDirs
 		manager.Attach = self.Server.Attach
 		manager.LinkProtocols = self.Server.LinkProtocols
+		manager.CheckboxMark = self.Server.CheckboxMark
 	}
 	config.PlugManager = manager
 	installPluginHooks(manager) // plughooks.go: status changes and line writes for pollers

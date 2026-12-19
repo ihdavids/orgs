@@ -198,6 +198,14 @@ func labelTag(name, color string) string {
 }
 
 // Write is a board as org text. Pure, so it can be tested from a fixture.
+// The letter a ticked item is written with (server.checkboxMark).
+func (self *Trello) tickMark() string {
+	if self.manager == nil {
+		return "X"
+	}
+	return common.CheckboxMarkOf(self.manager.CheckboxMark)
+}
+
 func (self *Trello) Write(b *apiBoard) string {
 	done := map[string]bool{}
 	for _, l := range self.DoneLists {
@@ -289,7 +297,7 @@ func (self *Trello) Write(b *apiBoard) string {
 				for _, it := range items {
 					box := " "
 					if it.State == "complete" {
-						box = "X"
+						box = self.tickMark()
 					}
 					fmt.Fprintf(&w, "  - [%s] %s\n", box, it.Name)
 				}

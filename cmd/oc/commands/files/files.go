@@ -1,9 +1,16 @@
 package files
 
-// Files lets you walk through your ORG mode repo
-// using an fzf and bat like interface.
+// orgs files - every org file the server reads.
 //
-// Selecting a file opens it in your chosen editor
+//	orgs files               pick files (fzf) and open them in the editor
+//	orgs files -dirs         list the org directories, with how many files each
+//	orgs files -dir work     only the files in that org directory
+//
+// With several org directories a file is shown as its directory's name and
+// the path under it (`work/projects/plan.org`), as worg's file tree shows it.
+// -json is the files' full paths (or the directories, with -dirs).
+//
+// Selecting a file opens it in your chosen editor.
 
 /*
 import (
@@ -84,7 +91,8 @@ func ShowFileList(c *rpc.Client) {
 import (
 	"flag"
 	"fmt"
-	"runtime"
+	"os"
+	"strings"
 
 	"github.com/ihdavids/orgs/cmd/oc/commands"
 	"github.com/ihdavids/orgs/internal/common"
@@ -92,6 +100,8 @@ import (
 )
 
 type FilesQuery struct {
+	Dirs bool
+	Dir  string
 }
 
 func (self *FilesQuery) Unmarshal(unmarshal func(interface{}) error) error {
@@ -101,25 +111,89 @@ func (self *FilesQuery) Unmarshal(unmarshal func(interface{}) error) error {
 func (self *FilesQuery) StartPlugin(manager *common.PluginManager) {
 }
 
-func (self *FilesQuery) SetupParameters(*flag.FlagSet) {
+func (self *FilesQuery) SetupParameters(fs *flag.FlagSet) {
+	fs.BoolVar(&self.Dirs, "dirs", false, "list the org directories instead of the files")
+	fs.StringVar(&self.Dir, "dir", "", "only files in this org directory (its name, number or path)")
+}
+
+// pickDir finds the org directory a -dir word names: its name, number or
+// path, or one folder of its name (`work` for `work/notes`) when only one
+// directory has that folder.
+func pickDir(dirs []common.OrgDir, word string) (common.OrgDir, bool) {
+	w := strings.Trim(word, "/")
+	for _, d := range dirs {
+		if w == d.Name || w == fmt.Sprint(d.Index) || word == d.Path ||
+			(strings.Contains(w, "/") && strings.HasSuffix(d.Path, "/"+w)) {
+			return d, true
+		}
+	}
+	var hit []common.OrgDir
+	for _, d := range dirs {
+		for _, part := range strings.Split(d.Name, "/") {
+			if part == w {
+				hit = append(hit, d)
+				break
+			}
+		}
+	}
+	if len(hit) == 1 {
+		return hit[0], true
+	}
+	return common.OrgDir{}, false
 }
 
 func (self *FilesQuery) Exec(core *commands.Core) {
 	var qry map[string]string = map[string]string{}
 	var reply common.FileList = common.FileList{}
+	dirs := commands.OrgDirs(core)
+
+	if self.Dirs {
+		commands.Render(dirs, func() {
+			for _, d := range dirs {
+				fmt.Printf("%d  %-20s %5d files  %s\n", d.Index, d.Name, d.Files, d.Path)
+			}
+		})
+		return
+	}
 
 	commands.SendReceiveGet(core, "files", qry, &reply)
+	if self.Dir != "" {
+		d, ok := pickDir(dirs, self.Dir)
+		if !ok {
+			names := []string{}
+			for _, d := range dirs {
+				names = append(names, d.Name)
+			}
+			commands.Fail("no one org directory called %s (there are: %s)", self.Dir, strings.Join(names, ", "))
+			os.Exit(1)
+		}
+		kept := common.FileList{}
+		for _, f := range reply {
+			if common.OrgDirIndex(commands.OrgDirPaths(dirs), f) == d.Index {
+				kept = append(kept, f)
+			}
+		}
+		reply = kept
+	}
 	// A chooser is no use to a program, so -json and -format answer with the
 	// list instead of opening one.
 	if commands.Render([]string(reply), nil) {
 		return
 	}
+	if !commands.Interactive() {
+		for _, f := range reply {
+			fmt.Println(f)
+		}
+		return
+	}
 	if reply != nil {
 
+		// Tab separated: the full path for the preview and the answer, then
+		// the label that is shown and searched (rule 3 of the pickers).
 		inputChan := make(chan string)
 		go func() {
 			for _, s := range reply {
-				inputChan <- s
+				inputChan <- s + "\t" + commands.FileLabel(dirs, s)
 			}
 			close(inputChan)
 		}()
@@ -128,42 +202,21 @@ func (self *FilesQuery) Exec(core *commands.Core) {
 		outputChan := make(chan string)
 		go func() {
 			for s := range outputChan {
-				//fmt.Println("Got: " + s)
 				output = append(output, s)
 			}
 		}()
 
-		/*
-			exit := func(code int, err error) {
-				if err != nil {
-					fmt.Fprintln(os.Stderr, err.Error())
-				}
-				os.Exit(code)
+		args := []string{"--multi", "--reverse", "--border", "--height=40%",
+			"--delimiter", "\t", "--with-nth", "2",
+			"--preview", "bat --style=numbers --color=always --line-range :500 {1}"}
+		if len(dirs) > 1 {
+			names := []string{}
+			for _, d := range dirs {
+				names = append(names, fmt.Sprintf("%s (%d)", d.Name, d.Files))
 			}
-		*/
-		// Build fzf.Options
-		var options *fzf.Options = nil
-		switch runtime.GOOS {
-		case "windows":
-			options, _ = fzf.ParseOptions(
-				true, // whether to load defaults ($FZF_DEFAULT_OPTS_FILE and $FZF_DEFAULT_OPTS)
-				// I need to make fzf editor something that is configured!
-				//rg --with-filename --vimgrep --context 0 --sort path FilesQuery | fzf --border --reverse --delimiter ':' --with-nth '3..' --preview "bat --style=numbers --color=always --highlight-line {2} {1} -n -H {2}" --preview-window 'border-bottom,+{2}+3/3'
-				[]string{"--multi", "--reverse", "--border", "--height=40%", "--preview", "bat --style=numbers --color=always --line-range :500 {}"},
-			)
-		default:
-			options, _ = fzf.ParseOptions(
-				true, // whether to load defaults ($FZF_DEFAULT_OPTS_FILE and $FZF_DEFAULT_OPTS)
-				// I need to make fzf editor something that is configured!
-				//rg --with-filename --vimgrep --context 0 --sort path FilesQuery | fzf --border --reverse --delimiter ':' --with-nth '3..' --preview "bat --style=numbers --color=always --highlight-line {2} {1} -n -H {2}" --preview-window 'border-bottom,+{2}+3/3'
-				[]string{"--multi", "--reverse", "--border", "--height=40%", "--preview", "bat --style=numbers --color=always --line-range :500 {}"},
-			)
+			args = append(args, "--header", "org directories: "+strings.Join(names, " · "))
 		}
-		/*
-			if err != nil {
-				exit(fzf.ExitError, err)
-			}
-		*/
+		options, _ := fzf.ParseOptions(true, args)
 
 		// Set up input and output channels
 		options.Input = inputChan
@@ -173,8 +226,10 @@ func (self *FilesQuery) Exec(core *commands.Core) {
 		fzf.Run(options)
 
 		for _, o := range output {
+			if i := strings.Index(o, "\t"); i >= 0 {
+				o = o[:i]
+			}
 			core.LaunchEditor(o, 0)
-			//fmt.Println(reply[i])
 		}
 	} else {
 		fmt.Printf("Err")

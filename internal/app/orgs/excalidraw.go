@@ -47,6 +47,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/ihdavids/orgs/internal/common"
 	"github.com/ihdavids/orgs/internal/common/excalidraw"
 )
 
@@ -71,16 +72,16 @@ func registerExcalidrawRoutes(api *mux.Router) {
 // ---------------------------------------------------------------------------
 
 // drawingPath is where a client's name for a drawing is: an absolute path,
-// a path from the first org directory, or the `/images/…` url the html
-// exporter wrote for its picture (worg's click on a rendered drawing). It
-// must be inside the org directories and be a drawing.
+// a path from an org directory (the first that has it, else the first), or
+// the `/images/…` url the html exporter wrote for its picture (worg's click
+// on a rendered drawing; `~N/` at its start names org directory N). It must
+// be inside the org directories and be a drawing.
 func drawingPath(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	name = strings.TrimPrefix(name, "file:")
 	name = strings.TrimPrefix(name, "excalidraw:")
-	if strings.HasPrefix(name, "/images/") {
-		name = strings.TrimPrefix(name, "/images/")
-	}
+	served := strings.HasPrefix(name, "/images/") || strings.HasPrefix(name, "~")
+	name = strings.TrimPrefix(name, "/images/")
 	for _, ext := range []string{".svg", ".png"} {
 		if strings.HasSuffix(strings.ToLower(name), ".excalidraw"+ext) {
 			name = name[:len(name)-len(ext)]
@@ -98,7 +99,14 @@ func drawingPath(name string) (string, error) {
 		if len(dirs) == 0 {
 			return "", fmt.Errorf("this server has no org directories")
 		}
-		p = filepath.Join(dirs[0], p)
+		if served {
+			p = common.MediaFile(dirs, filepath.ToSlash(p))
+		} else {
+			p = common.ResolveFromFile(dirs, "", p)
+		}
+		if p == "" {
+			return "", fmt.Errorf("%s is not inside the org directories", name)
+		}
 	}
 	abs, err := filepath.Abs(p)
 	if err != nil {

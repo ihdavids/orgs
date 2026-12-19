@@ -98,6 +98,12 @@ func dayPageRelPath(now time.Time) (string, bool) {
 		return "", false
 	}
 	filename, _ := getDayPageFilename(now)
+	return relToFirstOrgDir(filename)
+}
+
+// relToFirstOrgDir is a path as a capture target writes it: relative to the
+// first org directory, or absolute when it is not under it.
+func relToFirstOrgDir(filename string) (string, bool) {
 	abs, err := filepath.Abs(filename)
 	if err != nil {
 		return "", false

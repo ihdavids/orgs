@@ -1032,10 +1032,6 @@ func localImagesOrphans() ([]LocalImageOrphan, []string) {
 			return nil
 		})
 	}
-	first := ""
-	if len(Conf().Server.OrgDirs) > 0 {
-		first, _ = filepath.Abs(Conf().Server.OrgDirs[0])
-	}
 	out := []LocalImageOrphan{}
 	dirs := []string{}
 	seen := map[string]bool{}
@@ -1056,16 +1052,15 @@ func localImagesOrphans() ([]LocalImageOrphan, []string) {
 			if err != nil {
 				return nil
 			}
+			// Under its own org directory, named by it when there are
+			// several.
 			rel := p
-			if first != "" {
-				if r, err := filepath.Rel(first, p); err == nil && !strings.HasPrefix(r, "..") {
-					rel = filepath.ToSlash(r)
-				}
+			o := LocalImageOrphan{Path: p, Size: info.Size(), Mod: info.ModTime()}
+			if common.OrgDirIndex(Conf().Server.OrgDirs, p) >= 0 {
+				rel = common.OrgDirLabel(Conf().Server.OrgDirs, p)
+				o.Src = common.MediaPath(Conf().Server.OrgDirs, p)
 			}
-			o := LocalImageOrphan{Path: p, Rel: rel, Size: info.Size(), Mod: info.ModTime()}
-			if rel != p {
-				o.Src = mediaURL(rel, filepath.Join(first, "x.org"))
-			}
+			o.Rel = rel
 			out = append(out, o)
 			return nil
 		})

@@ -160,3 +160,44 @@ func TestTodoDependenciesBlockDone(t *testing.T) {
 		t.Errorf("forced: %v", err)
 	}
 }
+
+// A tick takes server.checkboxMark when the list has no tick yet, and the
+// list's own letter when it has; a parent ticked from its children too.
+// [x] counts as ticked either way.
+func TestTicksUseTheCheckboxMark(t *testing.T) {
+	old := Conf().Server.CheckboxMark
+	defer func() { Conf().Server.CheckboxMark = old }()
+
+	Conf().Server.CheckboxMark = "x"
+	got := scRefresh("* Tasks [0/1]\n- [ ] one [0/2]\n  - [x] a\n  - [x] b", 2)
+	if want := "* Tasks [1/1]\n- [x] one [2/2]\n  - [x] a\n  - [x] b"; got != want {
+		t.Errorf("parent from lower case children:\n%s", got)
+	}
+	Conf().Server.CheckboxMark = ""
+	got = scRefresh("* Tasks [0/1]\n- [ ] one [0/2]\n  - [x] a\n  - [x] b", 2)
+	if !strings.Contains(got, "- [x] one [2/2]") {
+		t.Errorf("the list's own letter should beat the default X:\n%s", got)
+	}
+
+	tick := func(text string, index int, item string) string {
+		paths := loadOrg(t, map[string]string{"k.org": text})
+		p := paths["k.org"]
+		f := GetDb().FindByFile(p)
+		hash := f.Doc.Outline.Children[0].Hash
+		GetDb().RegisterSection(hash, f.Doc.Outline.Children[0], f)
+		body, _ := json.Marshal(ChecklistToggle{Hash: hash, Index: index, Text: item, Done: true})
+		w := httptest.NewRecorder()
+		PostChecklistToggle(w, httptest.NewRequest("POST", "/checklist", bytes.NewReader(body)))
+		if !strings.Contains(w.Body.String(), `"Ok":true`) {
+			t.Fatalf("toggle: %s", w.Body.String())
+		}
+		return readOrg(t, p)
+	}
+	Conf().Server.CheckboxMark = "x"
+	if got := tick("* Card [0/2]\n- [ ] one\n- [ ] two\n", 1, "two"); got != "* Card [1/2]\n- [ ] one\n- [x] two" {
+		t.Errorf("setting x: %q", got)
+	}
+	if got := tick("* Card [1/3]\n- [X] one\n- [ ] two\n- [ ] three\n", 1, "two"); got != "* Card [2/3]\n- [X] one\n- [X] two\n- [ ] three" {
+		t.Errorf("the list's X over the setting: %q", got)
+	}
+}

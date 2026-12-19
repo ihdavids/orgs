@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -82,6 +83,7 @@ func RestApi(router *mux.Router) {
 	// has a keystore file to write - see adduser.go.
 	api.HandleFunc("/users/add", PostAddUser).Methods("POST")
 	api.HandleFunc("/editor/help", RequestEditorHelp).Methods("GET") // worg's file editor: keys and snippets, from docs/editor.org
+	api.HandleFunc("/editor/settings", RequestEditorSettings).Methods("GET")
 	api.HandleFunc("/orgfile", PostOrgFile).Methods("POST") // the files tab's editor saving; before the GET, which takes any method
 	api.HandleFunc("/orgfile", RequestOrgFile)
 	api.HandleFunc("/findfile", RequestFindFileInDb)
@@ -91,6 +93,7 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/file/delete", RequestMayDeleteFiles).Methods("GET")
 	api.HandleFunc("/file/delete", PostDeleteFiles).Methods("POST")
 	api.HandleFunc("/dirs", RequestDirs)
+	api.HandleFunc("/orgdirs", RequestOrgDirs).Methods("GET")
 	api.HandleFunc("/newtemplates", RequestNewTemplates)
 	api.HandleFunc("/newtemplate/list", RequestFileTemplateList).Methods("GET") // filetemplates.go: the template editor
 	api.HandleFunc("/newtemplate/words", RequestFileTemplateWords).Methods("GET")
@@ -157,6 +160,9 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/daypage/increment", RequestDayPageIncrement).Methods("GET")
 	api.HandleFunc("/daypage/{date}", RequestDayPageAt).Methods("GET")
 	api.HandleFunc("/daypage", PostCreateDayPage).Methods("POST")
+	api.HandleFunc("/ext/inbox", RequestInbox).Methods("GET")
+	api.HandleFunc("/ext/inbox", PostInbox).Methods("POST")
+	api.HandleFunc("/ext/inbox/open", PostInboxOpen).Methods("POST")
 	api.HandleFunc("/status/change", PostChangeStatus).Methods("POST")
 	api.HandleFunc("/headline/change", PostRenameHeadline).Methods("POST")
 	api.HandleFunc("/body/change", PostChangeBody).Methods("POST")
@@ -246,6 +252,7 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/table", RequestTable).Methods("GET")
 	api.HandleFunc("/table", PostTable).Methods("POST")
 	api.HandleFunc("/table/eval", PostTableEval).Methods("POST")
+	api.HandleFunc("/table/functions", RequestTableFunctions).Methods("GET") // what a formula may call, for completion (tablefuncs_catalog.go)
 	api.HandleFunc("/table/calc", PostTableCalc).Methods("POST") // run a table sent as text, write nothing (tablecalc.go)
 	api.HandleFunc("/table/import", PostTableImport).Methods("POST")
 	api.HandleFunc("/tangle", RequestTangle)
@@ -356,6 +363,7 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/dnd/generate", RequestDndGenerators).Methods("GET")       // the table's random generator (dndrandom.go)
 	api.HandleFunc("/dnd/generate", PostDndGenerate).Methods("POST")
 	api.HandleFunc("/dnd/generate/save", PostDndGenerateSave).Methods("POST")
+	api.HandleFunc("/dnd/tavern/save", PostDndTavernSave).Methods("POST") // the forge's taverns (dndtavern.go)
 	api.HandleFunc("/dnd/dungeon", RequestDndDungeonFields).Methods("GET") // random dungeons (dnddungeon.go)
 	api.HandleFunc("/dnd/dungeon", PostDndDungeon).Methods("POST")
 	api.HandleFunc("/dnd/dungeon/exits", PostDndDungeonExits).Methods("POST")
@@ -1250,7 +1258,8 @@ func CreateFile(w http.ResponseWriter, r *http.Request) {
 	    *Parameters:* =all= (optional): any value lists every folder under the =orgDirs=,
 	    empty ones included (hidden folders and =node_modules= left out).
 
-	    *Response:* A JSON array of absolute directory paths.
+	    *Response:* A JSON array of absolute directory paths: the =orgDirs= first,
+	    in the order the config gives them, then the rest sorted.
 	    EDOC
 */
 func RequestDirs(w http.ResponseWriter, r *http.Request) {
@@ -1280,13 +1289,28 @@ func RequestDirs(w http.ResponseWriter, r *http.Request) {
 	for _, f := range files {
 		dirSet[filepath.Dir(f)] = true
 	}
-	for _, d := range Conf().Server.OrgDirs {
+	for _, d := range common.AbsOrgDirs(Conf().Server.OrgDirs) {
 		dirSet[d] = true
 	}
+	// The org directories first, in the order the config gives them (the
+	// first is where a new file goes by default), then the rest sorted.
+	roots := common.AbsOrgDirs(Conf().Server.OrgDirs)
 	dirs := make([]string, 0, len(dirSet))
-	for d := range dirSet {
-		dirs = append(dirs, d)
+	seen := map[string]bool{}
+	for _, d := range roots {
+		if !seen[d] {
+			seen[d] = true
+			dirs = append(dirs, d)
+		}
 	}
+	rest := []string{}
+	for d := range dirSet {
+		if !seen[d] {
+			rest = append(rest, d)
+		}
+	}
+	sort.Strings(rest)
+	dirs = append(dirs, rest...)
 	json.NewEncoder(w).Encode(dirs)
 }
 
@@ -1844,6 +1868,10 @@ func RequestByAnyId(w http.ResponseWriter, r *http.Request) {
 func PostCreateDayPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	res, err := CreateDayPage()
+	// Made just now, it may not be read yet: a client opens it next.
+	if err == nil && len(res) > 0 && GetDb().FindByFile(res[0]) == nil {
+		GetDb().ReloadFile(res[0])
+	}
 	if res == nil || err != nil {
 		if err == nil {
 			err = fmt.Errorf("")

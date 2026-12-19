@@ -64,6 +64,9 @@ type PluginManager struct {
 	// The yaml's own link protocols (`jira:` to a url), so an exporter writes
 	// the real url into the page rather than a link nothing can follow.
 	LinkProtocols map[string]LinkProtocol
+	// server.checkboxMark, for a plugin that writes checklists: "x" or "X"
+	// (see CheckboxMarkOf).
+	CheckboxMark string
 	// Org's own state change for a plugin that mirrors something into a file:
 	// keyword, CLOSED stamp, logbook entry, a repeating date moved on - one line
 	// edit of the heading whose headline is at row (0-based) of filename. A

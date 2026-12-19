@@ -143,12 +143,14 @@ func ReloadConfig() (common.ReloadResult, error) {
 	o.Log = n.Log
 	o.Columns = n.Columns
 	o.Babel = n.Babel
+	o.CheckboxMark = n.CheckboxMark
 
 	// The plugin manager holds its own copies, and every plugin holds the
 	// manager, so updating it here reaches them all.
 	if m := cur.PlugManager; m != nil {
 		m.Filters = cur.Filters
 		m.TagGroups = cur.TagGroups
+		m.CheckboxMark = o.CheckboxMark
 		if m.Tempo != nil {
 			m.Tempo.TemplatePath = o.TemplatePath
 			assets.TemplatePath = o.TemplatePath
@@ -162,7 +164,7 @@ func ReloadConfig() (common.ReloadResult, error) {
 		"server.captureTemplates", "server.refileTargets", "server.goLinks*", "server.defaultTodoStates",
 		"server.defaultNextStates", "server.useProjectTag", "server.templatePath", "server.dayPage*",
 		"server.dndPaths", "server.dndSession*", "server.accessControl", "server.log",
-		"server.columns", "server.babel",
+		"server.columns", "server.babel", "server.checkboxMark",
 	}
 	res.Ok = true
 	res.Msg = "configuration reloaded"

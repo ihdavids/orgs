@@ -142,6 +142,9 @@ type UserExt struct {
 	// The org file the initiative tracker keeps this person's party in (see
 	// dndcombat.go). Chosen once, from worg.
 	DndParty string `yaml:"dndParty,omitempty" json:"dndParty,omitempty"`
+	// The org file this person files things into to sort later (inbox.go).
+	// Chosen in worg; capture templates name it as {{inbox}}.
+	Inbox string `yaml:"inbox,omitempty" json:"inbox,omitempty"`
 	// Words per file per day, from the editor's writing mode (writing.go).
 	WritingLog map[string]map[string]WritingDay `yaml:"writingLog,omitempty" json:"writingLog,omitempty"`
 	// Words a day, week and month this person means to write, and what a

@@ -946,3 +946,9 @@ mark, .doc-hit { background: var(--mark); color: var(--mark-ink); border-radius:
   .display-box { padding: 0; }
   :root { --measure: 100%; }
 }
+
+/* Statistics cookies ([2/5], [40%]) in the theme's accent, so they stand out
+   from the text of the item or heading they count. */
+code.statistic {
+	color: var(--accent);
+	font-weight: 600; }

@@ -284,7 +284,6 @@ func StartServer(sets *common.ServerSettings) {
 		if i == 0 {
 			if fpath, err := filepath.Abs(path); err == nil {
 				fmt.Fprintf(os.Stderr, "PREFIX: %s\n", fpath)
-				fs := http.FileServer(http.Dir(fpath))
 				// The configured folders first and the copies built into the
 				// binary behind them, so a server started anywhere has them.
 				tpath, _ := filepath.Abs(Conf().TemplateImagesPath)
@@ -292,7 +291,9 @@ func StartServer(sets *common.ServerSettings) {
 				internalfs := http.FileServer(assets.Overlay(tpath, filepath.Join(assets.Dir("templates"), "html_styles", "images")))
 				tfpath, _ := filepath.Abs(Conf().TemplateFontPath)
 				internalfontfs := http.FileServer(assets.Overlay(tfpath, filepath.Join(assets.Dir("templates"), "fonts")))
-				router.PathPrefix("/images/").Handler(http.StripPrefix("/images", fs))
+				// Every org directory: /images/x from the first that has it,
+				// /images/~N/x from directory N (common.MediaPath).
+				router.PathPrefix("/images/").Handler(orgMediaHandler())
 				router.PathPrefix("/orgimages/").Handler(http.StripPrefix("/orgimages", internalfs))
 				router.PathPrefix("orgimages/").Handler(http.StripPrefix("orgimages", internalfs))
 				router.PathPrefix("/orgfonts/").Handler(http.StripPrefix("/orgfonts", internalfontfs))

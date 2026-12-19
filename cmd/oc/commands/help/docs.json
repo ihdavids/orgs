@@ -431,6 +431,11 @@
    "orgs features                       which are on",
    "orgs features edna on               turn one on (written into the server's yaml)"
   ],
+  "files": [
+   "orgs files               pick files (fzf) and open them in the editor",
+   "orgs files -dirs         list the org directories, with how many files each",
+   "orgs files -dir work     only the files in that org directory"
+  ],
   "find": [
    "orgs find 'migration'",
    "orgs find -i 'jira-\\d+'",

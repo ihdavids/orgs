@@ -594,24 +594,13 @@ func (w *OrgHtmlWriter) writeLinkItself(l org.RegularLink) {
 			fname = url
 			fname = fmt.Sprintf("https://localhost:%d/images/%s", w.Exp.pm.TLSPort, fname)
 		} else if strings.Contains(w.Opts, "filelinks;") {
-			found := false
-			for _, path := range w.Exp.pm.OrgDirs {
-				fname = filepath.Join(path, url)
-				fname, _ = filepath.Abs(fname)
-				if _, err := os.Stat(fname); err != nil {
-					fname = "file://" + fname
-					found = true
-					break
-				}
+			// Beside the page's file, then its own org directory, then the
+			// others.
+			from := ""
+			if w.Document != nil {
+				from = w.Document.Path
 			}
-			if !found {
-				if len(w.Exp.pm.OrgDirs) > 0 {
-					path := w.Exp.pm.OrgDirs[0]
-					fname = filepath.Join(path, url)
-					fname, _ = filepath.Abs(fname)
-					fname = "file://" + fname
-				}
-			}
+			fname = "file://" + filepath.ToSlash(common.ResolveFromFile(w.Exp.pm.OrgDirs, from, url))
 		} else if strings.Contains(w.Opts, "httplinks;") {
 			fname = url
 			fname = fmt.Sprintf("http://localhost:%d/images/%s", w.Exp.pm.Port, fname)

@@ -180,6 +180,18 @@ func (self *Doctor) serverChecks(core *commands.Core, add func(Check)) {
 		}
 		add(Check{"org files", ok, detail, ""})
 	}
+	// Each org directory and what came from it: a directory with no files
+	// is usually a typo in orgDirs:, and with several the count says which
+	// one a missing file was expected in.
+	if dirs := commands.OrgDirs(core); len(dirs) > 1 {
+		for _, d := range dirs {
+			lvl, fix := ok, ""
+			if d.Files == 0 {
+				lvl, fix = warn, "no org files there - check orgDirs: in the server's config"
+			}
+			add(Check{"org dir", lvl, fmt.Sprintf("%s: %d files in %s", d.Name, d.Files, d.Path), fix})
+		}
+	}
 
 	// The event stream, which everything live depends on and which an older
 	// server does not have.

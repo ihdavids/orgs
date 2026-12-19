@@ -134,6 +134,9 @@ package orgs
    | ={{daypage}}=               | =worklog/Mon_2026_09_28.org= - the     |
    |                             | current day page, relative to the      |
    |                             | first org directory                    |
+   | ={{inbox}}=                 | =gtd/inbox.org= - your inbox, chosen   |
+   |                             | in worg's settings menu, relative to   |
+   |                             | the first org directory                |
    | ={{username}}= / ={{user}}= | =ian= - whoever asked                  |
    | ={{hostname}}=              | the machine holding the org files      |
    | ={{date}}=                  | =2026-09-29=                           |
@@ -216,6 +219,11 @@ package orgs
           type: "file+headline"
           filename: "{{daypage}}"
           id: "Inbox"
+      - name: "Inbox"
+        type: "entry"
+        target:
+          type: "file"
+          filename: "{{inbox}}"
       - name: "Scratch"
         type: "entry"
         target:
@@ -226,7 +234,10 @@ package orgs
 
    In a filename every value is made filename safe: brackets dropped, spaces
    to =_=, colons to =-=. So ={{now}}= is =2026-09-29_Tue_14-05= and
-   ={{time}}= is =14-05=. ={{daypage}}= keeps its =/=, being a path. A missing
+   ={{time}}= is =14-05=. ={{daypage}}= and ={{inbox}}= keep their =/=, being
+   paths. With no inbox chosen, ={{inbox}}= has no value, so a template that
+   files into it says so rather than guess; ={{inbox|=inbox.org}}= gives it
+   one. A missing
    folder is created.
 
    A filename that comes out as the current day page, when that page does not

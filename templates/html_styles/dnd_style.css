@@ -549,3 +549,9 @@ table.abilities tr:nth-child(odd) {
 
 .letter.two-col { height: 11in; }
 .legal.two-col { height: 14in; }
+
+/* Statistics cookies ([2/5], [40%]) in the theme's accent, so they stand out
+   from the text of the item or heading they count. */
+code.statistic {
+	color: #7a2b17;
+	font-weight: 600; }

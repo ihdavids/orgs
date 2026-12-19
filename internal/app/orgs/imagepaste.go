@@ -56,15 +56,12 @@ type ImagePasteResult struct {
 	Line     int    `json:"line"`
 }
 
-// The folder pictures go in: `images` under the first org directory, made if
-// it is not there. The same place the html exporter's links resolve against,
+// The folder pictures go in: `images` under the org directory of the file
+// the picture is pasted into (the first org directory for a file in none),
+// made if it is not there. Links resolve against a file's own org directory,
 // so a pasted picture shows in an exported page as well as on the card.
-func imageDir() (string, error) {
-	root := "."
-	if Conf().Server != nil && len(Conf().Server.OrgDirs) > 0 {
-		root = Conf().Server.OrgDirs[0]
-	}
-	p := filepath.Join(root, imageDirName)
+func imageDir(forFile string) (string, error) {
+	p := filepath.Join(homeOrgDir(forFile), imageDirName)
 	if err := os.MkdirAll(p, 0755); err != nil {
 		return "", err
 	}
@@ -213,7 +210,7 @@ func PostImagePaste(w http.ResponseWriter, r *http.Request) {
 		indentLvl = 1
 	}
 
-	dir, err := imageDir()
+	dir, err := imageDir(filename)
 	if err != nil {
 		res.Msg = err.Error()
 		imageJson(w, res)

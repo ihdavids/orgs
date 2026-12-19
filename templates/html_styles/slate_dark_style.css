@@ -264,8 +264,11 @@ code.verbatim, code.statistic {
 	border: 1px solid var(--line-soft);
 	border-radius: calc(var(--radius) / 2.5); }
 
+/* Statistics cookies ([2/5], [40%]) in the theme's accent, so they stand out
+   from the text of the item or heading they count. */
 code.statistic {
-	color: var(--fg-dim);
+	color: var(--accent);
+	font-weight: 600;
 	font-size: 0.78em; }
 
 kbd {

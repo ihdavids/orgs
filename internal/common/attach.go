@@ -118,6 +118,33 @@ type AttachAll struct {
 //
 // Pure functions of their arguments, so both ends reach the same folder.
 
+// AttachRootFor is the attachment root for a heading in orgFile: `attach.dir`
+// under the file's own org directory (the first for a file in none). An
+// absolute `attach.dir` is the one root for every directory.
+func AttachRootFor(orgDirs []string, orgFile string, set AttachSettings) string {
+	if i := OrgDirIndex(orgDirs, orgFile); i > 0 {
+		return AttachRootIn(orgDirs[i:i+1], set)
+	}
+	return AttachRootIn(orgDirs, set)
+}
+
+// AttachRoots is every org directory's attachment root, without repeats.
+func AttachRoots(orgDirs []string, set AttachSettings) []string {
+	out := []string{}
+	seen := map[string]bool{}
+	for i := range orgDirs {
+		r := AttachRootIn(orgDirs[i:i+1], set)
+		if !seen[r] {
+			seen[r] = true
+			out = append(out, r)
+		}
+	}
+	if len(out) == 0 {
+		out = append(out, AttachRootIn(nil, set))
+	}
+	return out
+}
+
 // The attachment root: `attach.dir` under the first org directory, `data` when
 // it is not set - which is what org-attach-id-dir is.
 func AttachRootIn(orgDirs []string, set AttachSettings) string {
@@ -190,7 +217,18 @@ func AttachDirFrom(dirProp, idProp, orgFile string, orgDirs []string, set Attach
 	if id == "" {
 		return "", "", ""
 	}
-	return filepath.Join(AttachRootIn(orgDirs, set), AttachIdPath(id)), "id", id
+	// Under the file's own org directory. Before each org directory had its
+	// own root every id folder was under the first's, so one already there
+	// is still found there.
+	own := filepath.Join(AttachRootFor(orgDirs, orgFile, set), AttachIdPath(id))
+	if first := filepath.Join(AttachRootIn(orgDirs, set), AttachIdPath(id)); first != own {
+		if _, err := os.Stat(own); err != nil {
+			if _, err := os.Stat(first); err == nil {
+				return first, "id", id
+			}
+		}
+	}
+	return own, "id", id
 }
 
 // The `attachment:` link protocol, and what one points at.

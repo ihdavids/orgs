@@ -316,7 +316,7 @@ func mediaSessionOf(f *common.OrgFile, sec *org.Section, lines []string) (MediaS
 	return s, false
 }
 
-var mediaItemRe = regexp.MustCompile(`^(\s*)([-+*]|\d+[.)])\s+(\[[ X-]\]\s+)?`)
+var mediaItemRe = regexp.MustCompile(`^(\s*)([-+*]|\d+[.)])\s+(\[[ xX-]\]\s+)?`)
 var mediaBlockRe = regexp.MustCompile(`(?i)^\s*#\+(begin|end)_(src|example)\b`)
 
 // mediaNoteText is a line's words without its bullet, checkbox and media

@@ -1076,3 +1076,9 @@ mark, .doc-hit { background: var(--mark); color: var(--mark-ink); border-radius:
 @media (prefers-reduced-motion: reduce) {
   .rtd-side { transition: none; }
 }
+
+/* Statistics cookies ([2/5], [40%]) in the theme's accent, so they stand out
+   from the text of the item or heading they count. */
+code.statistic {
+	color: var(--accent);
+	font-weight: 600; }

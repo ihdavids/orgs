@@ -427,6 +427,20 @@ type ServerSettings struct {
 	HttpsOnly bool `yaml:"httpsOnly"`
 	DefaultTodoStates string `yaml:"defaultTodoStates"`
 	/* SDOC: Settings
+	* Checkbox Mark
+		The letter a ticked checkbox is written with: =X= (org's own, the
+		default) or =x=. Both are read as ticked everywhere, in the editors,
+		the exporters and the counts; this only says which one a tick writes.
+		A list that already has a ticked box keeps the letter it uses, so a
+		file written by hand in one style stays in it. worg's editor asks the
+		server (=GET /editor/settings=); VS Code has its own =org.checkboxMark=.
+		#+BEGIN_SRC yaml
+	  server:
+	    checkboxMark: x
+		#+END_SRC
+		EDOC */
+	CheckboxMark string `yaml:"checkboxMark"`
+	/* SDOC: Settings
 	* TODO Dependencies
 		Org's =org-enforce-todo-dependencies= and
 		=org-enforce-todo-checkbox-dependencies=. With the first, a heading

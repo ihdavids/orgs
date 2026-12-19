@@ -159,7 +159,7 @@ func previewFile(target string) (string, bool) {
 }
 
 // previewFrom is the file a link is read relative to: from as given, or a
-// file name the database knows, or a place in the first org directory.
+// file name the database knows, or a place in an org directory.
 func previewFrom(from string) string {
 	from = strings.TrimSpace(from)
 	if from != "" {
@@ -171,11 +171,11 @@ func previewFrom(from string) string {
 		}
 	}
 	if s := Conf().Server; s != nil && len(s.OrgDirs) > 0 {
-		root, _ := filepath.Abs(s.OrgDirs[0])
 		if from != "" {
-			return filepath.Join(root, from)
+			// The org directory that has it, else the first.
+			return common.ResolveFromFile(s.OrgDirs, "", from)
 		}
-		return filepath.Join(root, ".")
+		return filepath.Join(homeOrgDir(""), ".")
 	}
 	return from
 }

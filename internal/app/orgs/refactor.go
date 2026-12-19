@@ -1126,7 +1126,8 @@ func splitDest(src, to, title string) (string, error) {
 	default:
 		cand := to
 		if !filepath.IsAbs(cand) && len(Conf().Server.OrgDirs) > 0 {
-			cand = filepath.Join(Conf().Server.OrgDirs[0], cand)
+			// From the source's own org directory.
+			cand = filepath.Join(homeOrgDir(src), cand)
 		}
 		if st, err := os.Stat(cand); strings.HasSuffix(to, "/") || (err == nil && st.IsDir()) {
 			p = filepath.Join(cand, name)

@@ -370,6 +370,33 @@ func (self *OrgDb) _FindByFile(filename string) *common.OrgFile {
 	if v, ok := self.ByFile[filename]; ok {
 		return v
 	}
+	// A path relative to any org directory, not only the first: with
+	// several, `work/plan.org` may be under the second.
+	if !filepath.IsAbs(filename) {
+		for _, d := range append(append([]string{}, orgDirList()...), common.AbsOrgDirs(orgDirList())...) {
+			if v, ok := self.ByFile[filepath.Join(d, filename)]; ok {
+				return v
+			}
+		}
+		// The end of a path (`projects/plan.org`, or the label a client
+		// showed: `work/projects/plan.org`) before the bare base name, so
+		// two plan.org in different directories can be told apart.
+		if strings.ContainsAny(filename, `/\`) {
+			tail := string(filepath.Separator) + filepath.Clean(filename)
+			for _, f := range self.Filenames {
+				if strings.HasSuffix(f, tail) {
+					return self.ByFile[f]
+				}
+			}
+			if lbl := filepath.ToSlash(filename); lbl != "" {
+				for _, f := range self.Filenames {
+					if common.OrgDirLabel(orgDirList(), f) == lbl {
+						return self.ByFile[f]
+					}
+				}
+			}
+		}
+	}
 	fn := filepath.Base(filename)
 	for _, f := range self.Filenames {
 		ff := filepath.Base(f)
@@ -905,10 +932,20 @@ func (self *OrgDb) GetFilepath(file string) string {
 	if filepath.IsAbs(file) {
 		return file
 	}
-	// This may not be a good choice, but it's probably the best we can do
-	root := Conf().Server.OrgDirs[0]
-	file = filepath.Join(root, file)
-	return file
+	// Relative to an org directory: the first one that has it, else the
+	// first one (where a new file would go). Joined to the directory as
+	// configured, so the path is spelt as the database's keys are.
+	dirs := orgDirList()
+	for _, d := range dirs {
+		cand := filepath.Join(d, file)
+		if _, err := os.Stat(cand); err == nil {
+			return cand
+		}
+	}
+	if len(dirs) == 0 {
+		return file
+	}
+	return filepath.Join(dirs[0], file)
 }
 
 // Read again every file that has changed on disk since it was last read. The

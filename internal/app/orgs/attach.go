@@ -78,11 +78,9 @@ func attachSettings() common.AttachSettings {
 	return Conf().Server.Attach
 }
 
-// The root of the attachment store. The arithmetic is in internal/common so
-// that the exporters, which cannot import this package, reach the same folder.
-func attachRoot() (string, error) {
-	return common.AttachRootIn(orgDirsOf(), attachSettings()), nil
-}
+// The roots of the attachment store (one per org directory:
+// common.AttachRootFor/AttachRoots) are worked out in internal/common so that
+// the exporters, which cannot import this package, reach the same folders.
 
 func orgDirsOf() []string {
 	if Conf().Server == nil {
@@ -145,12 +143,10 @@ func attachDirShown(dir string) string {
 	if Conf().Server == nil || len(Conf().Server.OrgDirs) == 0 {
 		return dir
 	}
-	root, err := filepath.Abs(Conf().Server.OrgDirs[0])
-	if err != nil {
-		return dir
-	}
-	if rel, err := filepath.Rel(root, dir); err == nil && !strings.HasPrefix(rel, "..") {
-		return filepath.ToSlash(rel)
+	// Relative to its own org directory, named by it when there are several
+	// (`work/data/8f/…`).
+	if common.OrgDirIndex(Conf().Server.OrgDirs, dir) >= 0 {
+		return common.OrgDirLabel(Conf().Server.OrgDirs, dir)
 	}
 	return dir
 }
@@ -432,11 +428,8 @@ func ensureAttachDir(hash string) (dir string, newId string, tagged string, file
 		lines, ps, pe, _ := ensurePropertyDrawer(h.Lines, h.From, h.End, ind)
 		lines, _ = setPropIn(lines, ps, pe, ind, "ID", newId)
 		h.Set(lines)
-		root, rerr := attachRoot()
-		if rerr != nil {
-			return "", "", "", filename, rerr
-		}
-		dir = filepath.Join(root, common.AttachIdPath(newId))
+		// Under the heading's own org directory's root.
+		dir = filepath.Join(common.AttachRootFor(orgDirsOf(), filename, attachSettings()), common.AttachIdPath(newId))
 	}
 
 	if wantTag != "" {
@@ -978,10 +971,16 @@ func RequestAllAttachments(w http.ResponseWriter, r *http.Request) {
 // this and is not this to have an opinion about.
 func attachOrphans(claimed map[string]bool) []string {
 	out := []string{}
-	root, err := attachRoot()
-	if err != nil {
-		return out
+	// Every org directory has its own root.
+	for _, root := range common.AttachRoots(orgDirsOf(), attachSettings()) {
+		out = append(out, attachOrphansIn(root, claimed)...)
 	}
+	sort.Strings(out)
+	return out
+}
+
+func attachOrphansIn(root string, claimed map[string]bool) []string {
+	out := []string{}
 	tops, err := os.ReadDir(root)
 	if err != nil {
 		return out

@@ -216,6 +216,8 @@ func (s *scLines) refreshSection(h int, done, active map[string]bool) {
 			items = append(items, it)
 		}
 	}
+	// A parent ticked here takes the letter the section's ticks already use.
+	tick := common.TickMark(s.lines[from:to], checkboxSetting())
 	// Deepest first, so a parent is worked out from children already settled.
 	sortDeepestFirst(items)
 	for _, it := range items {
@@ -237,7 +239,7 @@ func (s *scLines) refreshSection(h int, done, active map[string]bool) {
 		if scBoxOf(s.lines[it.line]) != "" {
 			mark := "-"
 			if n == len(kids) {
-				mark = "X"
+				mark = tick
 			} else if n == 0 {
 				mark = " "
 			}

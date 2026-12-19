@@ -63,6 +63,12 @@ type Item struct {
 	Body    string            `json:"body"`
 	Tags    []string          `json:"tags"`
 	Props   map[string]string `json:"props,omitempty"`
+	// The item's own seed, for a generator whose parts can be rolled again
+	// one at a time (npcstory.go); zero for the rest.
+	Seed uint64 `json:"seed,omitempty"`
+	// The result as a structure, for a client that draws it as more than
+	// org text (the DM screen's forge): a Tavern, a Loot. Never saved.
+	Data any `json:"data,omitempty"`
 }
 
 // Request asks for Count results of generator Type.
@@ -90,6 +96,8 @@ type ctx struct {
 	r    *rand.Rand
 	rs   *dnd.Ruleset
 	opts map[string]string
+	// The rumours told so far this run, so one run does not tell the same one twice.
+	seen map[int]bool
 }
 
 type generator struct {

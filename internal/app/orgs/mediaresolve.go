@@ -87,14 +87,11 @@ func resolveOne(target, fromFile string) mediaResolved {
 		return mediaResolved{Msg: "outside the org folder the server shares, so the browser cannot be sent it"}
 	}
 	if !found {
-		// mediaURL also tries the org root; check where it pointed.
-		rel := strings.TrimPrefix(u, "/images/")
-		dirs := Conf().Server.OrgDirs
-		if len(dirs) > 0 {
-			root, _ := filepath.Abs(dirs[0])
-			if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(rel))); err != nil {
-				return mediaResolved{Msg: "no such file: " + t}
-			}
+		// mediaURL also tries the org roots; check where it pointed.
+		if f := common.MediaFile(Conf().Server.OrgDirs, u); f == "" {
+			return mediaResolved{Msg: "no such file: " + t}
+		} else if _, err := os.Stat(f); err != nil {
+			return mediaResolved{Msg: "no such file: " + t}
 		}
 	}
 	// A path, never a localhost url, so the page works from any host.

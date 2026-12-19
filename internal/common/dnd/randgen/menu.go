@@ -38,6 +38,15 @@ func init() {
 		},
 	}, runTreasure)
 	register(Info{
+		Id: "loot", Name: "Loot", Group: "Treasure", Count: 1,
+		Summary: "By challenge rating: coins, gear, valuables, magic, and a chance of something cursed, special or silly.",
+		Fields: []Field{
+			{Id: "cr", Label: "Challenge", Kind: "number", Default: "3", Min: 0, Max: 30},
+			{Id: "kind", Label: "Kind", Kind: "select", Default: "individual",
+				Choices: choices("individual=On a body", "hoard=A hoard")},
+			{Id: "odd", Label: "Odd chance %", Kind: "number", Default: "10", Min: 0, Max: 100}},
+	}, runLoot)
+	register(Info{
 		Id: "magicitem", Name: "Magic Items", Group: "Treasure",
 		Summary: "From the loaded ruleset, homebrew included.",
 		Fields: []Field{
@@ -83,6 +92,30 @@ func init() {
 		Id: "tavern", Name: "Taverns", Group: "People", Count: 2,
 		Summary: "Somewhere to drink, with a keeper and two rumours.",
 	}, runTavern)
+	theme := Field{Id: "theme", Label: "Theme", Kind: "select", Default: "any", Choices: storyThemeChoices()}
+	register(Info{
+		Id: "npcstory", Name: "NPCs with a story", Group: "People", Count: 1,
+		Summary: "Someone with a past, a present trouble, a quirk, a voice and a secret.",
+		Fields: []Field{theme, race,
+			{Id: "gender", Label: "Who", Kind: "select", Default: "any",
+				Choices: choices("any=Anyone", "woman=A woman", "man=A man", "person=Neither (they)")}},
+	}, runNpcStory)
+	register(Info{
+		Id: "tavernstory", Name: "Taverns with people in them", Group: "People", Count: 1,
+		Summary: "A tavern, its bartender and patrons with stories, gossip true and false, and what is going wrong today.",
+		Fields: []Field{theme,
+			{Id: "quality", Label: "Quality", Kind: "select", Default: "any",
+				Choices: choices("any=Any quality", "squalid", "poor", "modest", "comfortable", "wealthy")},
+			{Id: "patrons", Label: "Patrons", Kind: "number", Default: "6", Min: 2, Max: 12},
+			{Id: "npcs", Label: "With stories", Kind: "number", Default: "2", Min: 0, Max: 5}},
+	}, runTavernStory)
+	register(Info{
+		Id: "rumour", Name: "Rumour mill", Group: "Story", Count: 6,
+		Summary: "Rumours as heard, each true, false or dangerously half-true, with what is really so.",
+		Fields: []Field{theme,
+			{Id: "truth", Label: "Truth", Kind: "select", Default: "any",
+				Choices: choices("any=True, false or half", "true=Only true", "false=Only false", "half=Only half-true")}},
+	}, runRumour)
 
 	register(Info{Id: "hook", Name: "Adventure Hooks", Group: "Story", Count: 3}, runHook)
 	register(Info{Id: "trinket", Name: "Trinkets", Group: "Oddities", Count: 6}, listGen("trinket", trinkets))

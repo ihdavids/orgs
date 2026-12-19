@@ -109,27 +109,20 @@ func MediaURL(doc *org.Document, pm *common.PluginManager, opts, target string) 
 		return target
 	}
 
-	root := ""
-	if pm != nil && len(pm.OrgDirs) > 0 {
-		root, _ = filepath.Abs(pm.OrgDirs[0])
+	var dirs []string
+	if pm != nil {
+		dirs = pm.OrgDirs
 	}
 
-	// Resolve against the file that names it, and fall back to the org root.
+	// Resolve against the file that names it, then its own org directory,
+	// then the others (common.ResolveFromFile).
 	abs := ""
-	switch {
-	case filepath.IsAbs(target):
-		abs = filepath.FromSlash(target)
-	case doc != nil && doc.Path != "":
-		abs, _ = filepath.Abs(filepath.Join(filepath.Dir(doc.Path), filepath.FromSlash(target)))
-		if _, err := os.Stat(abs); err != nil && root != "" {
-			if alt, aerr := filepath.Abs(filepath.Join(root, filepath.FromSlash(target))); aerr == nil {
-				if _, err := os.Stat(alt); err == nil {
-					abs = alt
-				}
-			}
-		}
-	case root != "":
-		abs, _ = filepath.Abs(filepath.Join(root, filepath.FromSlash(target)))
+	from := ""
+	if doc != nil {
+		from = doc.Path
+	}
+	if filepath.IsAbs(filepath.FromSlash(target)) || from != "" || len(dirs) > 0 {
+		abs = common.ResolveFromFile(dirs, from, target)
 	}
 	if abs == "" {
 		return target
@@ -147,18 +140,15 @@ func MediaURL(doc *org.Document, pm *common.PluginManager, opts, target string) 
 		return "file://" + filepath.ToSlash(abs)
 	}
 
-	// Under the file server, which is rooted at the first org directory. A file
-	// outside it cannot be served, and is offered as a file:// link rather than
-	// as a url that would answer 404.
-	rel := ""
-	if root != "" {
-		if r, err := filepath.Rel(root, abs); err == nil && !strings.HasPrefix(r, "..") {
-			rel = filepath.ToSlash(r)
-		}
-	}
-	if rel == "" {
+	// Under the file server, which serves every org directory
+	// (common.MediaPath: /images/x for the first, /images/~N/x for the
+	// others). A file outside them cannot be served, and is offered as a
+	// file:// link rather than as a url that would answer 404.
+	served := common.MediaPath(dirs, abs)
+	if served == "" {
 		return "file://" + filepath.ToSlash(abs)
 	}
+	rel := strings.TrimPrefix(served, "/images/")
 	if strings.Contains(opts, "httpslinks;") && pm != nil {
 		return fmt.Sprintf("https://localhost:%d/images/%s", pm.TLSPort, rel)
 	}
