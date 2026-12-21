@@ -233,6 +233,7 @@ func tableData(ref *tableRef, lines []string) *common.TableData {
 		Params:       ref.Table.Params,
 		Indent:       indent,
 		Plot:         plotLineAbove(lines, ref.Table.Pos.Row),
+		Keywords:     tableKeywordsAbove(lines, ref.Table.Pos.Row),
 	}
 }
 
@@ -362,6 +363,11 @@ func spliceTable(lines []string, start, end int, text string) (string, error) {
 
 // Write one table back into its file and reload the file in the database.
 func saveTableText(ref *tableRef, tbl *org.Table, name string, setName bool) error {
+	return saveTableTextWith(ref, tbl, name, setName, nil)
+}
+
+// saveTableTextWith also writes the keyword lines in keywords (nil: none).
+func saveTableTextWith(ref *tableRef, tbl *org.Table, name string, setName bool, keywords map[string]string) error {
 	filename := ref.File.Filename
 	lines, err := readFileLines(filename)
 	if err != nil {
@@ -387,6 +393,12 @@ func saveTableText(ref *tableRef, tbl *org.Table, name string, setName bool) err
 			start += 1
 			end += 1
 		}
+	}
+	if len(keywords) > 0 {
+		var moved int
+		lines, moved = setTableKeywords(lines, start, indent, keywords)
+		end += moved - start
+		start = moved
 	}
 	content, err := spliceTable(lines, start, end, renderTable(tbl, indent))
 	if err != nil {
@@ -530,7 +542,9 @@ func RequestTables(w http.ResponseWriter, r *http.Request) {
 	*Response:* A =TableResult= JSON object. =Table.Data= holds one entry per
 	line of the table, each either a ="data"= row with its cells or a ="sep"=
 	row standing for a =|---+---|= rule. =Table.CellFormulas= is keyed by
-	="row,col"=, both zero based, indexing into =Table.Data=.
+	="row,col"=, both zero based, indexing into =Table.Data=. =Table.Keywords=
+	holds every =#+KEY:= line directly above the table (=COLFMT=, =TBLVALID=,
+	=TBLSOURCE=, =PLOT=, =CAPTION=...), keys upper-cased.
 	EDOC */
 func RequestTable(w http.ResponseWriter, r *http.Request) {
 	filename := strings.TrimSpace(r.URL.Query().Get("filename"))
@@ -565,6 +579,8 @@ func RequestTable(w http.ResponseWriter, r *http.Request) {
 	| =Name=     | string     | no       | New =#+NAME:= for the table, empty removes it.       |
 	| =SetName=  | bool       | no       | Only touch the =#+NAME:= line when this is set.      |
 	| =Eval=     | bool       | no       | Run the tables formulas after saving.                |
+	| =Keywords= | map        | no       | =#+KEY:= lines above the table, e.g. =COLFMT=; "" removes one. |
+	| =SetKeywords= | bool    | no       | Only touch keyword lines when this is set.           |
 
 	*Response:* A =TableResult= JSON object holding the table as it now reads
 	back from disk.
@@ -591,7 +607,11 @@ func PostTable(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(common.TableResult{Ok: false, Msg: err.Error()})
 		return
 	}
-	if err = saveTableText(ref, tbl, args.Name, args.SetName); err != nil {
+	var keywords map[string]string
+	if args.SetKeywords {
+		keywords = args.Keywords
+	}
+	if err = saveTableTextWith(ref, tbl, args.Name, args.SetName, keywords); err != nil {
 		json.NewEncoder(w).Encode(common.TableResult{Ok: false, Msg: err.Error()})
 		return
 	}

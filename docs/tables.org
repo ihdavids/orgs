@@ -397,6 +397,34 @@
 
   Ann and Dee share 4th place, and nobody is 5th: as in a spreadsheet.
 
+** Fitting a line
+
+  | Function                     | Gives                                                                            |
+  |------------------------------+----------------------------------------------------------------------------------|
+  | =slope(ys, xs)=              | the slope of the least-squares line through the pairs, like SLOPE                |
+  | =intercept(ys, xs)=          | where that line crosses x = 0                                                    |
+  | =rsq(ys, xs)=                | R²: how much of the spread of ys the line explains, 0 to 1                       |
+  | =forecast(x, ys, xs)=        | the line's value at x                                                            |
+  | =correl(a, b)=               | Pearson's r, from -1 to 1                                                        |
+  | =covar(a, b)=                | the sample covariance (divides by n-1), like COVARIANCE.S                        |
+  | =spark(range)=               | the range as a sparkline, ▁ to █, with a blank for a cell that is not a number   |
+
+  The y range comes first, as in a spreadsheet. Only rows where both cells
+  are numbers count. The table view's scatter chart draws the same line.
+
+  #+BEGIN_SRC org
+  |   dose | response |
+  |--------+----------|
+  |      1 |      2.1 |
+  |      2 |      3.9 |
+  |      3 |      6.2 |
+  |      4 |      7.8 |
+  |--------+----------|
+  |   1.94 |     0.15 |
+  | 0.9957 |     ▂▄▆█ |
+  #+TBLFM: @6$1=slope(@I$2..@II$2,@I$1..@II$1);%.2f::@6$2=intercept(@I$2..@II$2,@I$1..@II$1);%.2f::@7$1=rsq(@I$2..@II$2,@I$1..@II$1);%.4f::@7$2=spark(@I$2..@II$2)
+  #+END_SRC
+
   #+BEGIN_SRC org
   | x     |      |
   |-------+------|
@@ -699,6 +727,70 @@
   The colours are not written into the file - org has nowhere to keep them.
   =POST /table/calc= answers with them beside the table, and an editor (the
   vscode plugin) shows them until the table is next changed.
+
+* Formats, colours and allowed values
+
+  A table can say how its columns look and what they may hold, in keyword
+  lines above it. The cells keep their text: these change what worg's table
+  view shows, never what the file holds, so org and every other tool read
+  the table as before. The paint-roller button in the table view writes them.
+
+  #+BEGIN_EXAMPLE
+  #+COLFMT: $2=money($) :: $3=percent(1) if(<0,red) :: $Due=date(D MMM) :: $5=number(0) bar(blue) :: $6=scale(red,yellow,green)
+  #+TBLVALID: $1=list(Food,Rent,Fun) :: $Cat=from(categories,$1) :: $4=number(0,100) :: $5=date
+  #+NAME: spending
+  | ... |
+  #+END_EXAMPLE
+
+  | In =#+COLFMT:=      | Shows                                                                 |
+  |---------------------+-----------------------------------------------------------------------|
+  | =number(d)=         | thousands separators, =d= decimals                                    |
+  | =fixed(d)=          | =d= decimals                                                          |
+  | =money(sym, d)=     | a currency: =$=, =€=, or a code like =EUR=                            |
+  | =percent(d)=        | the value times 100 with a =%=                                        |
+  | =date(pattern)=     | =YYYY YY MMMM MMM MM M DD D dddd ddd HH mm=                           |
+  | =if(cond, colour)=  | colour the cell when =cond= holds: =<0=, =>=100=, ==done=, =~late=, =empty= |
+  | =bar(colour)=       | a data bar, the cell's share of the column                            |
+  | =scale(a, b, c)=    | a colour from the smallest value (=a=) to the largest                 |
+
+  | In =#+TBLVALID:=        | Allows                                                    |
+  |-------------------------+-----------------------------------------------------------|
+  | =list(a, b, c)=         | one of these, offered as you type                         |
+  | =from(name, $col)=      | one of the values in that column of the table named =name= |
+  | =number(min, max)=      | a number, within the bounds when given                    |
+  | =date=                  | a date                                                    |
+  | =text(min, max)=        | text of that many characters                              |
+
+  A cell that does not fit gets a red corner saying why; empty cells always
+  fit. The header and a total under the last rule are formatted but not
+  coloured, and do not count for bars and scales.
+
+* Charts and finding things out
+
+  Ctrl+G in the table view charts the selection, or the whole table as its
+  =#+PLOT:= line says. Besides lines, bars and pies there are histograms
+  (with a density curve), waterfalls, candlesticks (open, high, low, close)
+  and treemaps. Line and scatter charts can add a fitted line or curve with
+  its equation and R² (and a 95% band for a straight line), error bars from
+  another column, a log scale, a second axis on the right, and a moving
+  average.
+
+  The =#+PLOT:= line can ask for these too, for the chart worg draws (gnuplot
+  draws the error bars when the line has a =file:=):
+
+  #+BEGIN_EXAMPLE
+  #+PLOT: ind:1 deps:(2±3) with:points fit:linear logy:t
+  #+END_EXAMPLE
+
+  =deps:(2±3)= (or =2+-3=) draws column 3 as column 2's error. A table with a
+  =#+PLOT:= line and no =file:= is drawn live above the table in worg's
+  rendered view, and so are the results of a source block run with
+  =:results table chart=.
+
+  The insights button opens Explore: a summary of every numeric column (n,
+  mean ± sd, quartiles, blanks), how each pair of columns correlates (click a
+  square to see the pair with its line), and every pair at once as a scatter
+  matrix.
 
 * Spreadsheet names
 

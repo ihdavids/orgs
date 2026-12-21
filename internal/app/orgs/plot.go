@@ -31,6 +31,8 @@ import (
 
 var plotLineRe = regexp.MustCompile(`(?i)^\s*#\+PLOT:\s*(.*)$`)
 
+var plotErrRe = regexp.MustCompile(`^(\d+)(?:±|\+-)(\d+)$`)
+
 // plotLineAbove is the options of a #+PLOT: line among the keywords right
 // above row (a table's first line).
 func plotLineAbove(lines []string, row int) string {
@@ -170,8 +172,16 @@ func plotScript(opts map[string][]string, data, out string, names []string, rows
 	}
 	ind, _ := strconv.Atoi(first("ind", "0"))
 	deps := []int{}
+	// deps:(2±3) or deps:(2+-3): column 3 is column 2's ± error, drawn as
+	// error bars (worg's chart reads the same, orgplot.ts).
+	errs := map[int]int{}
 	for _, d := range plotList(first("deps", "")) {
-		if n, err := strconv.Atoi(d); err == nil {
+		if m := plotErrRe.FindStringSubmatch(d); m != nil {
+			n, _ := strconv.Atoi(m[1])
+			e, _ := strconv.Atoi(m[2])
+			deps = append(deps, n)
+			errs[n] = e
+		} else if n, err := strconv.Atoi(d); err == nil {
 			deps = append(deps, n)
 		}
 	}
@@ -196,6 +206,9 @@ func plotScript(opts map[string][]string, data, out string, names []string, rows
 	}
 	if with == "histograms" {
 		b.WriteString("set style data histograms\nset style fill solid border -1\n")
+		if len(errs) > 0 {
+			b.WriteString("set style histogram errorbars gap 1 lw 1\n")
+		}
 	}
 	parts := []string{}
 	for _, d := range deps {
@@ -213,11 +226,26 @@ func plotScript(opts map[string][]string, data, out string, names []string, rows
 		case ind > 0:
 			using = fmt.Sprintf("%d:%d", ind, d)
 		}
+		e, hasErr := errs[d]
+		if hasErr && with == "histograms" {
+			// errorbars histograms read the value then its error.
+			using = fmt.Sprintf("%d:%d", d, e)
+			if ind > 0 {
+				using += fmt.Sprintf(":xtic(%d)", ind)
+			}
+		}
 		part := fmt.Sprintf("%s using %s", quoteDouble(data), using)
 		if with != "histograms" {
 			part += " with " + with
 		}
 		parts = append(parts, part+" title "+quoteDouble(title))
+		if hasErr && with != "histograms" {
+			x := "0"
+			if ind > 0 && !textInd {
+				x = strconv.Itoa(ind)
+			}
+			parts = append(parts, fmt.Sprintf("%s using %s:%d:%d with yerrorbars title ''", quoteDouble(data), x, d, e))
+		}
 	}
 	b.WriteString("plot " + strings.Join(parts, ", ") + "\n")
 	return b.String()

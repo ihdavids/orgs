@@ -58,3 +58,16 @@ func TestPlotIsDrawnOnExport(t *testing.T) {
 		t.Errorf("the file was written")
 	}
 }
+
+func TestPlotErrorBars(t *testing.T) {
+	rows := [][]string{{"1", "2.0", "0.1"}, {"2", "3.9", "0.3"}}
+	names := []string{"dose", "response", "sd"}
+	s := plotScript(plotOptions(`ind:1 deps:(2±3) with:points`), "/d.tsv", "/o/p.svg", names, rows)
+	if !strings.Contains(s, `plot "/d.tsv" using 1:2 with points title "response", "/d.tsv" using 1:2:3 with yerrorbars title ''`) {
+		t.Errorf("points with error bars:\n%s", s)
+	}
+	s = plotScript(plotOptions(`ind:1 deps:(2+-3) with:histograms`), "/d.tsv", "/o/p.svg", names, rows)
+	if !strings.Contains(s, "set style histogram errorbars") || !strings.Contains(s, `using 2:3:xtic(1) title "response"`) {
+		t.Errorf("histogram with error bars:\n%s", s)
+	}
+}

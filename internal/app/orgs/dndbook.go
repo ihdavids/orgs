@@ -259,7 +259,10 @@ func RequestPdfView(w http.ResponseWriter, r *http.Request) {
 	// The file's own state keys the cache; what it is exported as (its
 	// dynamic blocks refreshed, its transclusions drawn) can change without
 	// it, so that joins the key.
-	_, stamp := exportFileStamped(path)
+	// The export dialog's options (exportoverride.go) are in the copy's text,
+	// so the stamp covers them.
+	ov := exportOverrideFrom(r.URL.Query(), true)
+	_, stamp := exportFileWithOverride(path, Conf().Server.Refresh.ExportRefresh(), "", ov)
 	if stamp != "" {
 		if len(stamp) > 16 {
 			stamp = stamp[:16]
@@ -284,7 +287,7 @@ func RequestPdfView(w http.ResponseWriter, r *http.Request) {
 			Filename: cache,
 			Props:    map[string]string{},
 		}
-		res, _ := ExportToFile(exportViewFor(db, path, Conf().Server.Refresh.ExportRefresh(), "pdf"), &opts)
+		res, _ := ExportToFile(exportViewWithOverride(db, path, Conf().Server.Refresh.ExportRefresh(), "pdf", ov), &opts)
 		if !res.Ok {
 			os.Remove(cache)
 			http.Error(w, res.Msg, http.StatusInternalServerError)

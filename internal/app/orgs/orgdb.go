@@ -645,6 +645,7 @@ func (self *OrgDb) LoadFile(filename string, allowOutsideFiles ...bool) {
 		}
 		d := GetConfig().Parse(r, filename)
 		r.Close()
+		repairTableNames(d) // tablekeywords.go: #+NAME: above a #+PLOT: line
 		ofile := new(common.OrgFile)
 		ofile.Filename = filename
 		ofile.Doc = d

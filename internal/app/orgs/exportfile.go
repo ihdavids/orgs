@@ -17,6 +17,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/ihdavids/orgs/internal/common"
+	"github.com/ihdavids/go-org/org"
 )
 
 // registerExportFileRoutes adds /export/formats and /export/file. Called from RestApi.
@@ -42,7 +43,11 @@ type ExportFormat struct {
 	Ext   string
 	Mime  string
 	Print bool // a browser can show it to print: a page, a pdf or text
-	how   int
+	// Options are what /export/file takes for this format beyond the file
+	// itself (exportFormatOptions), with the file's own values as defaults
+	// when /export/formats was asked about one.
+	Options []ExportOption `json:",omitempty"`
+	how     int
 	book  string
 	query bool // the exporter takes a heading query, not a file name
 }
@@ -136,13 +141,30 @@ func inFileQuery(path string) string {
 	printed (a page, a pdf or text). Only the exporters this server has are
 	listed, as with =/exporters=; the pdf, ebook and manuscript formats are
 	there too.
+
+	=Options= are the settings =/export/file= takes for that format (worg's
+	export dialog draws them): ={"Name": "toc", "Label": "Table of contents",
+	"Default": "t"}= is a switch, =t= or =nil=; one with =Choices= (each
+	={"Value", "Label"}=, =""= being the file's own) is a choice. With
+	=?filename== the defaults are what that file does (its =#+OPTIONS:=), so
+	a client sends only what was changed.
 EDOC */
 func RequestExportFormats(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+	var doc *org.Document
+	if fname := r.URL.Query().Get("filename"); fname != "" {
+		if path, err := FindFileInDb(fname); err == nil {
+			doc = db.FindByFile(path)
+		}
+	}
+	formats := AvailableExportFormats()
+	for i := range formats {
+		formats[i].Options = exportFormatOptions(formats[i].Name, doc)
+	}
 	json.NewEncoder(w).Encode(struct {
 		Ok      bool
 		Formats []ExportFormat
-	}{Ok: true, Formats: AvailableExportFormats()})
+	}{Ok: true, Formats: formats})
 }
 
 /* SDOC: API
@@ -162,6 +184,14 @@ func RequestExportFormats(w http.ResponseWriter, r *http.Request) {
 	| =theme=     | a theme for the formats that take one                         |
 	| =printable= | =t= for the exporter's printer friendly variant, where it has one |
 	| =inline=    | =f= leaves a page's =/images/...= links as links rather than putting the pictures in it |
+	| =title=, =toc=, =num= | =t= or =nil= (=toc=/=num= also a depth), over the file's =#+OPTIONS:= |
+	| =todo=, =tags=, =planning=, =drawers=, =clocks= | =t= or =nil=: keywords and priorities, tags, SCHEDULED/DEADLINE lines, drawers and properties, CLOCK lines |
+	| =class=     | LaTeX only: =article= (top headings as sections), =report= or =book= |
+	| =paper=, =size= | LaTeX: =a4=, =letter=, =a5= and =10=, =11=, =12= (pt); Typst and the manuscript read =paper= themselves |
+	| =columns=, =flavor=, =frontmatter=, =style= | Typst's columns, markdown's flavor and front matter (=yaml=, =toml=, =none=), the manuscript's style |
+
+	These are for the one export: they are written into the export's copy of
+	the file (an =#+OPTIONS:= line and the keywords), never into the file.
 
 	A file the exporter cannot make answers 422 with its reason; an unknown
 	format 400.
@@ -193,10 +223,15 @@ func RequestExportFile(w http.ResponseWriter, r *http.Request) {
 	// take it, and answer with their own headers; only the name is made an
 	// attachment's.
 	pass := func(h http.HandlerFunc, extra url.Values) {
-		vs := url.Values{"filename": {path}}
-		if t := q.Get("theme"); t != "" {
-			vs.Set("theme", t)
+		// Everything asked for goes along (the dialog's options); only the
+		// file and the format are this endpoint's.
+		vs := url.Values{}
+		for k, v := range q {
+			vs[k] = v
 		}
+		vs.Del("format")
+		vs.Del("query")
+		vs.Set("filename", path)
 		for k, v := range extra {
 			vs[k] = v
 		}
@@ -225,6 +260,13 @@ func RequestExportFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	props := map[string]string{"theme": q.Get("theme"), "printable": q.Get("printable")}
+	// The exporters' own settings the dialog offers (typst's paper and
+	// columns, markdown's flavor); the document options go in the copy.
+	for _, k := range []string{"paper", "columns", "flavor", "template"} {
+		if v := q.Get(k); v != "" && !(k == "paper" && f.Name == "latex") {
+			props[k] = v
+		}
+	}
 	query := path
 	if f.query {
 		query = inFileQuery(path)
@@ -232,7 +274,7 @@ func RequestExportFile(w http.ResponseWriter, r *http.Request) {
 	opts := common.ExportToFile{Name: f.Name, Query: query, Props: props}
 	var from common.ODb = db
 	if !f.query {
-		from = exportViewFor(db, path, Conf().Server.Refresh.ExportRefresh(), f.Name)
+		from = exportViewWithOverride(db, path, Conf().Server.Refresh.ExportRefresh(), f.Name, exportOverrideFrom(q, f.Name == "latex"))
 	}
 	var body []byte
 	if f.how == viaFile {

@@ -1,6 +1,7 @@
 package orgs
 
 import (
+	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/ihdavids/orgs/internal/common"
+	"github.com/ihdavids/orgs/internal/common/xlsx"
 )
 
 // The separator a delimited file uses, judged from its first line: the one of
@@ -57,8 +59,22 @@ func csvRows(text, sep string) ([][]string, error) {
 // ImportTable is the whole of POST /table/import.
 func ImportTable(req *common.TableImport) (common.ResultMsg, error) {
 	res := common.ResultMsg{}
-	rows, err := csvRows(req.Text, req.Separator)
-	if err != nil {
+	var rows [][]string
+	var err error
+	if req.Xlsx != "" {
+		data, derr := base64.StdEncoding.DecodeString(req.Xlsx)
+		if derr != nil {
+			return res, fmt.Errorf("the workbook did not come through: %v", derr)
+		}
+		if rows, err = xlsx.Read(data, req.Sheet); err != nil {
+			return res, err
+		}
+		for _, row := range rows {
+			for i, c := range row {
+				row[i] = cellText(strings.ReplaceAll(strings.ReplaceAll(c, "\r", ""), "\n", " "))
+			}
+		}
+	} else if rows, err = csvRows(req.Text, req.Separator); err != nil {
 		return res, fmt.Errorf("could not read that as delimited text: %v", err)
 	}
 	if len(rows) == 0 {
@@ -137,7 +153,8 @@ func ImportTable(req *common.TableImport) (common.ResultMsg, error) {
 	#+END_EXAMPLE
 
 	Reads csv, tsv or semicolon separated text (guessed from the first line
-	when =Separator= is empty) and writes it as an aligned org table: under a
+	when =Separator= is empty), or an .xlsx workbook given base64 in =Xlsx=
+	(sheet =Sheet=, the first when empty), and writes it as an aligned org table: under a
 	heading by =Hash=, after line =AfterLine= (zero based), or at the end of
 	the file. =Header= draws a rule under the first row; =Name= writes a
 	=#+NAME:= above it. Only the lines added change.

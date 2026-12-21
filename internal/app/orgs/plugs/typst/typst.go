@@ -280,10 +280,21 @@ func (e *Exporter) showRule(doc *org.Document, set settings, w *Writer) string {
 		args = append(args, "title: "+content("TITLE"))
 	}
 	args = append(args, "title-text: "+str(plainOf(doc, title)))
-	args = append(args, "subtitle: "+content("SUBTITLE"))
+	// title:nil is no title block (no title page in report): the templates
+	// draw one only for a title, an author or a date. title-text stays, as
+	// the pdf's own metadata.
+	noTitle := option(doc, "title") == "nil"
+	if noTitle {
+		args[len(args)-2] = "title: none"
+		args = append(args, "subtitle: none")
+	} else {
+		args = append(args, "subtitle: "+content("SUBTITLE"))
+	}
 	authors := []string{}
 	for _, a := range splitAuthors(doc.Get("AUTHOR")) {
-		authors = append(authors, str(a))
+		if !noTitle && option(doc, "author") != "nil" {
+			authors = append(authors, str(a))
+		}
 	}
 	args = append(args, "authors: ("+strings.Join(authors, ", ")+func() string {
 		if len(authors) == 1 {
@@ -292,12 +303,19 @@ func (e *Exporter) showRule(doc *org.Document, set settings, w *Writer) string {
 		return ""
 	}()+")")
 	date := strings.Trim(strings.TrimSpace(doc.Get("DATE")), "<>[]")
+	if noTitle || option(doc, "date") == "nil" {
+		date = ""
+	}
 	if date == "" {
 		args = append(args, "date: none")
 	} else {
 		args = append(args, "date: ["+escapeMarkup(date, true)+"]")
 	}
-	args = append(args, "email: "+strOrNone(doc.Get("EMAIL")))
+	if noTitle || option(doc, "email") == "nil" || option(doc, "author") == "nil" {
+		args = append(args, "email: none")
+	} else {
+		args = append(args, "email: "+strOrNone(doc.Get("EMAIL")))
+	}
 	lang := strings.ToLower(strings.TrimSpace(doc.Get("LANGUAGE")))
 	if len(lang) < 2 {
 		lang = "en"

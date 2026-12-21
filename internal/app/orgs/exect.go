@@ -762,6 +762,13 @@ func ExecuteFormulaColors(db common.ODb, sec *org.Section, ofile *common.OrgFile
 			} else {
 				return colors, err
 			}
+			// @I, @-II, @I+1: rule references as plain row numbers.
+			if hexpr, err := resolveHlineRefs(frml.Expr, tbl, tgt.Row); err == nil {
+				frml.Expr = hexpr
+			} else {
+				frml.Expr = oldexpr
+				return colors, err
+			}
 			// Replace other ranges with RangeIters
 			//fmt.Fprintf(os.Stderr, "XXXXXXXXXXXXXXXXXXXXXXx\n")
 			//fmt.Fprintf(os.Stderr, "%v\n", ms)
@@ -774,7 +781,8 @@ func ExecuteFormulaColors(db common.ODb, sec *org.Section, ofile *common.OrgFile
 			frml.Expr = string(RE_TARGET_A.ReplaceAllFunc([]byte(frml.Expr), func(in []byte) []byte {
 				name := fmt.Sprintf("rng_%d", rngCnt)
 				rngCnt += 1
-				txt := string(in)
+				// @2..@-1 is those rows of this column, as in org.
+				txt := rowOnlyRangeInColumn(string(in), tgt.Col)
 				r := &RangeIter{}
 				r.Mode = calcState
 				r.Tbl = tbl

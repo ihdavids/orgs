@@ -326,6 +326,7 @@ func StartServer(sets *common.ServerSettings) {
 	StartWhisper()
 	startHooks() // hooks.go
 	startExpiry() // expiry.go: features.expiry and features.autoArchive
+	startTableSources() // tablesource.go: #+TBLSOURCE: tables refilled when their file changes
 	// LanguageTool for writing mode's checker, when languageTool: asks orgs
 	// to run one (languagetool.go).
 	StartLanguageTool()

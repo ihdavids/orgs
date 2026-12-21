@@ -39,6 +39,10 @@ type TableData struct {
 	Params       map[string]string // Parameters declared by a "$" row
 	Indent       string            // Leading whitespace the table is written with
 	Plot         string            // The options of a #+PLOT: line above the table (org-plot), empty when none
+	// Every #+KEY: line directly above the table, keys upper-cased: COLFMT
+	// (display formats), TBLVALID (allowed values), TBLSOURCE (a linked
+	// file), PLOT, CAPTION... NAME is here too, as Name.
+	Keywords map[string]string `json:",omitempty"`
 }
 
 // Response for the table list.
@@ -64,6 +68,11 @@ type TableEdit struct {
 	Name     string     // New #+NAME: for the table, empty removes it
 	SetName  bool       // Only touch the #+NAME: line when this is set
 	Eval     bool       // Run the tables formulas after saving
+	// With SetKeywords, each key is written as a #+KEY: line above the table
+	// (replaced where it is, else added just above the table); an empty value
+	// removes the line. NAME and TBLFM are not written this way.
+	Keywords    map[string]string `json:",omitempty"`
+	SetKeywords bool              `json:",omitempty"`
 }
 
 // POST /table/import: delimited text written into a file as an org table.
@@ -82,4 +91,8 @@ type TableImport struct {
 	Header bool
 	// A #+NAME: for the table, so a formula or a source block can use it.
 	Name string
+	// An .xlsx workbook instead of Text, base64 (what a browser's file
+	// picker reads); Sheet names the sheet, the first when empty.
+	Xlsx  string `json:",omitempty"`
+	Sheet string `json:",omitempty"`
 }

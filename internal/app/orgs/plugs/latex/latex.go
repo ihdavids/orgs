@@ -482,7 +482,9 @@ func (self *OrgLatexExporter) ExportToString(db common.ODb, query string, opts s
 			self.Props["theme"] = theme
 		}
 		classOpts := ""
-		clsOpts := f.Get("LATEX_CLASS_OPTIONS")
+		// Org writes them in brackets (#+LATEX_CLASS_OPTIONS: [a4paper]);
+		// without is read too.
+		clsOpts := strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(f.Get("LATEX_CLASS_OPTIONS")), "["), "]")
 		if clsOpts != "" {
 			classOpts = fmt.Sprintf("[%s]", clsOpts)
 		}
@@ -689,7 +691,7 @@ func (w *OrgLatexWriter) Before(d *org.Document) {
 			auth = w.WriteNodesAsString(doc.Nodes...)
 		}
 	}
-	(*tp)["title"] = auth
+	(*tp)["author"] = auth
 	if tmp, ok := w.templateRegistry.HeadingTemplate("AUTHOR"); ok {
 		res := w.render(tmp.Template, *tp)
 		w.WriteString(res)

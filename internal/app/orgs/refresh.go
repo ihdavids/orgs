@@ -717,8 +717,14 @@ func exportFileWith(filename string, refresh bool) (*common.OrgFile, string) {
 // exportFileFor is exportFileWith for one exporter (its name: html, latex,
 // beamer...), which decides how citations are written (cite.go); "" is any.
 func exportFileFor(filename string, refresh bool, backend string) (*common.OrgFile, string) {
+	return exportFileWithOverride(filename, refresh, backend, nil)
+}
+
+// exportFileWithOverride is exportFileFor with a request's options over the
+// file's (exportoverride.go). The stamp covers them: they are in the text.
+func exportFileWithOverride(filename string, refresh bool, backend string, ov *exportOverride) (*common.OrgFile, string) {
 	f := GetDb().FindByFile(filename)
-	out, changed, refreshed := exportLinesFor(filename, refresh, backend)
+	out, changed, refreshed := exportLinesWith(filename, refresh, backend, ov)
 	if !changed {
 		return f, ""
 	}
@@ -753,6 +759,12 @@ func exportTextFor(filename string, refresh bool, backend string) (string, bool)
 // :exports, citations and #+OPTIONS: written in. changed is false when it is
 // the file as it stands; refreshed when the refresh pass ran.
 func exportLinesFor(filename string, refresh bool, backend string) (out []string, changed, refreshed bool) {
+	return exportLinesWith(filename, refresh, backend, nil)
+}
+
+// exportLinesWith is exportLinesFor with a request's options written in
+// first, so the passes below read them as the file's.
+func exportLinesWith(filename string, refresh bool, backend string, ov *exportOverride) (out []string, changed, refreshed bool) {
 	f := GetDb().FindByFile(filename)
 	if f == nil || f.Doc == nil {
 		return nil, false, false
@@ -760,6 +772,10 @@ func exportLinesFor(filename string, refresh bool, backend string) (out []string
 	b, err := os.ReadFile(f.Filename)
 	if err != nil {
 		return nil, false, false
+	}
+	over := !ov.empty()
+	if over {
+		b = []byte(strings.Join(ov.apply(strings.Split(strings.TrimSuffix(string(b), "\n"), "\n")), "\n") + "\n")
 	}
 	tx := transclusionOn() && hasTransclude(string(b))
 	ex := babelExportsMayInherit(string(b))
@@ -771,13 +787,14 @@ func exportLinesFor(filename string, refresh bool, backend string) (out []string
 	bl := backlinkExportMayApply(backend)
 	xd := excalidrawMayApply(string(b)) // excalidraw.go: drawings as their pictures
 	mv := mapMayApply(string(b))       // mapstatic.go: #+MAP: lines as maps
+	pf := plotLiveMayApply(string(b), backend) // plotlive.go: worg draws #+PLOT: tables
 	var lines []string
 	if refresh && refreshableRe.Match(b) {
 		if r, err := refreshFile(f.Filename, false); err == nil && r.doc != nil && r.changed {
-			lines = r.lines
+			lines = ov.apply(r.lines)
 		}
 	}
-	if lines == nil && !tx && !ex && !ct && !op && !pl && !bl && !tk && !tl && !xd && !mv {
+	if lines == nil && !over && !tx && !ex && !ct && !op && !pl && !bl && !tk && !tl && !xd && !mv && !pf {
 		return nil, false, false
 	}
 	refreshed = lines != nil
@@ -824,7 +841,11 @@ func exportLinesFor(filename string, refresh bool, backend string) (out []string
 	if mv {
 		out, mapChanged = mapExportLines(f.Filename, out, backend)
 	}
-	return out, refreshed || tx || exChanged || citeChanged || optChanged || plotChanged || blChanged || trackChanged || tlChanged || drawChanged || mapChanged, refreshed
+	pfChanged := false
+	if pf {
+		out, pfChanged = plotFigureLines(out)
+	}
+	return out, over || refreshed || tx || exChanged || citeChanged || optChanged || plotChanged || blChanged || trackChanged || tlChanged || drawChanged || mapChanged || pfChanged, refreshed
 }
 
 // exportView is the database with query's file read as exportFile reads it.
@@ -838,11 +859,16 @@ func exportViewWith(base common.ODb, query string, refresh bool) common.ODb {
 
 // exportViewFor is exportViewWith for one exporter (exportFileFor).
 func exportViewFor(base common.ODb, query string, refresh bool, backend string) common.ODb {
+	return exportViewWithOverride(base, query, refresh, backend, nil)
+}
+
+// exportViewWithOverride is exportViewFor with a request's options.
+func exportViewWithOverride(base common.ODb, query string, refresh bool, backend string, ov *exportOverride) common.ODb {
 	f := GetDb().FindByFile(query)
 	if f == nil {
 		return base
 	}
-	ef, _ := exportFileFor(query, refresh, backend)
+	ef, _ := exportFileWithOverride(query, refresh, backend, ov)
 	if ef == nil || ef == f {
 		return base
 	}

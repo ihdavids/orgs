@@ -10,8 +10,8 @@
   set text(font: "New Computer Modern", size: 11pt, lang: lang)
   set par(justify: true, leading: 0.6em, spacing: 1em, first-line-indent: 1.2em)
 
-  // The title page.
-  page(numbering: none, margin: (x: 3cm, y: 3cm), {
+  // The title page, unless there is nothing to put on it (#+OPTIONS: title:nil).
+  if title != none or authors.len() > 0 or date != none { page(numbering: none, margin: (x: 3cm, y: 3cm), {
     set par(justify: false, first-line-indent: 0pt)
     v(22%)
     line(length: 100%, stroke: 1.2pt + org-accent)
@@ -25,7 +25,7 @@
     if email != none { linebreak(); text(size: 0.95em, fill: luma(90), raw(email)) }
     if date != none { v(0.8em); text(size: 1.05em, fill: luma(80), date) }
     if description != none { v(1.5em); block(width: 80%, text(size: 0.95em, style: "italic", fill: luma(60), description)) }
-  })
+  }) }
 
   set heading(numbering: if numbered {
     (..n) => if num-depth == none or n.pos().len() <= num-depth { numbering("1.1", ..n.pos()) }
