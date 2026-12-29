@@ -9,12 +9,15 @@
 //  - While open, the same question every 30 seconds, and at once on an edit.
 //  - Every answer is kept (IndexedDB) and shown first, so opening the app
 //    draws at once from the phone, online or not.
+//
+// Forms (add, money) are never redrawn under the person typing in them.
 
 import { get, put } from './db.js';
 import { getJSON, getAuth, OfflineError, AuthError } from './api.js';
 import { flush, ops, onChange } from './outbox.js';
 import { closeSheet } from './ui.js';
 import { todayView, inboxView, addView, searchView, headingView, moreView, nearView, pairView } from './views.js';
+import { moneyView } from './moneyview.js';
 
 const state = { index: 0, config: {}, seq: 0, nodes: new Map(), timer: null, route: '' };
 const view = document.getElementById('view');
@@ -53,6 +56,7 @@ async function peek(path) {
 let soon;
 const ctx = {
   get config() { return state.config; },
+  get index() { return state.index; },
   title(t) { document.getElementById('title').textContent = t; },
   show(node) { view.replaceChildren(node); },
   go(r) { location.hash = '#' + r; },
@@ -62,7 +66,7 @@ const ctx = {
   // An edit was queued: show it, then send it.
   changed() {
     badge();
-    if (!/^(add|pair)/.test(state.route)) redraw();
+    if (!/^(add|pair|money)/.test(state.route)) redraw();
     clearTimeout(soon);
     soon = setTimeout(() => sync(), 250);
   },
@@ -82,7 +86,7 @@ async function route(again) {
   const params = new URLSearchParams(qs || '');
   if (!again) window.scrollTo(0, 0);
   state.route = name;
-  for (const a of document.querySelectorAll('#tabs a')) a.classList.toggle('on', a.dataset.tab === name);
+  for (const a of document.querySelectorAll('#tabs a')) a.classList.toggle('on', a.dataset.tab === (name === 'money' ? 'add' : name));
   document.body.dataset.route = name.split('=')[0];
   if (name.startsWith('pair')) return pairView(ctx, name.split('=')[1] || '');
   if (!(await getAuth())) return pairView(ctx, '');
@@ -93,6 +97,7 @@ async function route(again) {
     case 'search': return searchView(ctx, params);
     case 'more': return moreView(ctx);
     case 'near': return nearView(ctx);
+    case 'money': return moneyView(ctx, params);
     default: return todayView(ctx);
   }
 }
@@ -130,7 +135,7 @@ async function doSync(force) {
     await put('kv', ch.Index, 'index');
     await put('kv', Date.now(), 'lastSync');
     if (moved) await config();
-    if (moved || force || (f && f.sent)) { if (!/^(add|pair)/.test(state.route)) await redraw(); }
+    if (moved || force || (f && f.sent)) { if (!/^(add|pair|money)/.test(state.route)) await redraw(); }
     setSync('ok');
   } catch (e) {
     setSync(e instanceof AuthError ? 'auth' : 'offline');

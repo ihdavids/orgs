@@ -126,6 +126,10 @@ func (j *Journal) each(f Filter, fn func(t *Transaction, p *Posting)) error {
 	return nil
 }
 
+// Each is each for a caller outside the package: the postings a filter
+// takes, in date order.
+func (j *Journal) Each(f Filter, fn func(t *Transaction, p *Posting)) error { return j.each(f, fn) }
+
 // ---------------------------------------------------------------------------
 // Balance
 // ---------------------------------------------------------------------------

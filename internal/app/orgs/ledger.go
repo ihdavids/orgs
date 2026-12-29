@@ -40,6 +40,11 @@ func registerLedgerRoutes(api *mux.Router) {
 	api.HandleFunc("/ledger/monthly", RequestLedgerMonthly).Methods("GET")
 	api.HandleFunc("/ledger/check", RequestLedgerCheck).Methods("GET")
 	api.HandleFunc("/ledger/check", PostLedgerCheck).Methods("POST")
+	registerLedgerEntryRoutes(api)
+	registerLedgerImportRoutes(api)
+	registerLedgerQueryRoutes(api)
+	registerLedgerReportRoutes(api)
+	registerLedgerInvoiceRoutes(api)
 }
 
 func init() {
@@ -67,6 +72,7 @@ type LedgerSource struct {
 	Name         string // relative to its org directory
 	File         string
 	Kind         string // "org" or "journal"
+	Dialect      string // "ledger", "hledger" or "beancount": what most of it is written in
 	Blocks       []LedgerBlock `json:",omitempty"`
 	Transactions int
 	Errors       int
@@ -77,7 +83,7 @@ type LedgerSource struct {
 	IncludedBy string `json:",omitempty"`
 }
 
-var journalExts = map[string]bool{".ledger": true, ".journal": true, ".hledger": true, ".dat": true}
+var journalExts = map[string]bool{".ledger": true, ".journal": true, ".hledger": true, ".dat": true, ".beancount": true, ".bean": true}
 
 type ledgerEntry struct {
 	mod    time.Time
@@ -228,7 +234,7 @@ func ledgerSources() []LedgerSource {
 		if strings.EqualFold(filepath.Ext(f), ".dat") && (len(e.j.Transactions) == 0 || e.j.Errors() > 0) {
 			continue
 		}
-		s := LedgerSource{Name: relToOrgDir(f), File: f, Kind: kind, Transactions: len(e.j.Transactions)}
+		s := LedgerSource{Name: relToOrgDir(f), File: f, Kind: kind, Dialect: e.j.Dialect, Transactions: len(e.j.Transactions)}
 		for _, b := range e.blocks {
 			s.Blocks = append(s.Blocks, LedgerBlock{Index: b.Index, Name: b.Name, Lang: b.Lang, Line: b.Begin})
 		}
@@ -267,7 +273,8 @@ func loadLedger(source, block string) (*ledger.Journal, string, error) {
 		if block != "" {
 			return nil, "", fmt.Errorf("block= needs a source=")
 		}
-		all := &ledger.Journal{Styles: ledger.Styles{}, Problems: []ledger.Problem{}}
+		all := ledger.NewJournal()
+		all.Dialect = ""
 		srcs := ledgerSources()
 		if len(srcs) == 0 {
 			return nil, "", fmt.Errorf("no ledger sources: no org file has a ledger block and no .ledger or .journal file is under the org directories")
@@ -350,6 +357,36 @@ func mergeJournal(into, from *ledger.Journal) {
 	into.Accounts = append(into.Accounts, from.Accounts...)
 	into.Problems = append(into.Problems, from.Problems...)
 	into.Included = append(into.Included, from.Included...)
+	into.Directives = append(into.Directives, from.Directives...)
+	if into.Dialect == "" {
+		into.Dialect = from.Dialect
+	}
+	for k, v := range from.Opens {
+		into.Opens[k] = v
+	}
+	for k, v := range from.Closes {
+		into.Closes[k] = v
+	}
+	for k, v := range from.Currencies {
+		into.Currencies[k] = v
+	}
+	if into.AccountMeta == nil {
+		into.AccountMeta = map[string]map[string]string{}
+	}
+	for k, v := range from.AccountMeta {
+		into.AccountMeta[k] = v
+	}
+	if into.CommodityMeta == nil {
+		into.CommodityMeta = map[string]map[string]string{}
+	}
+	for k, v := range from.CommodityMeta {
+		into.CommodityMeta[k] = v
+	}
+	for k, v := range from.Options {
+		if _, ok := into.Options[k]; !ok {
+			into.Options[k] = v
+		}
+	}
 	// One journal's $20 and another's $1,000.00 are one commodity: written
 	// the declared way when either declares it, else with the most places.
 	for c, st := range from.Styles {
@@ -715,8 +752,49 @@ func dynLedger(c *dynCtx) ([]string, error) {
 		if len(j.Problems) == 0 {
 			return []string{fmt.Sprintf("%d transactions, no problems.", len(j.Transactions))}, nil
 		}
+	case "query", "bql", "select":
+		// :query "SELECT …", or :saved NAME.
+		text := strings.TrimSpace(params["query"])
+		if name := strings.TrimSpace(params["saved"]); name != "" && text == "" {
+			for _, q := range savedQueries(j) {
+				if q.Name == name {
+					text = q.Query
+				}
+			}
+			if text == "" {
+				return nil, fmt.Errorf(":saved %s - no saved query of that name (GET /ledger/queries lists them)", name)
+			}
+		}
+		if text == "" {
+			return nil, fmt.Errorf(":report query needs :query \"SELECT …\" (or :saved NAME)")
+		}
+		qr, err := runQuery(j, text)
+		if err != nil {
+			return nil, err
+		}
+		return qr.OrgLines(j), nil
 	default:
-		return nil, fmt.Errorf(":report %s - it is balance, register, monthly or check", c.param("report", ""))
+		kind := ledger.NormReport(c.param("report", ""))
+		if kind == "" {
+			kinds := []string{}
+			for _, r := range ledger.Reports {
+				kinds = append(kinds, r.Kind)
+			}
+			return nil, fmt.Errorf(":report %s - it is balance, register, monthly, check, query, or a report: %s", c.param("report", ""), strings.Join(kinds, ", "))
+		}
+		o, err := reportOptions(f, func(k string) string { return params[k] })
+		if err != nil {
+			return nil, err
+		}
+		in, notes := reportInputs(j, func(k string) string { return params[k] })
+		_, lines, err := j.Report(kind, o, in)
+		if err != nil {
+			return nil, err
+		}
+		for _, n := range notes {
+			lines = append(lines, "# "+n)
+		}
+		return lines, nil
 	}
 	if err != nil {
 		return nil, err
@@ -835,14 +913,30 @@ func monthlyTable(j *ledger.Journal, f ledger.Filter) ([][]string, error) {
 // runs it) with :cmdline read as ledger's words. ok is false when the block
 // should run the program as usual.
 func nativeLedgerRun(key string, r runner, program string, j *babelJob, extra []string) (babelOutcome, bool) {
-	if (key != "ledger" && key != "hledger") || !featureOn("ledger") || len(r.cmd) == 0 {
-		return babelOutcome{}, false
-	}
-	if _, err := exec.LookPath(r.cmd[0]); err == nil {
+	if (key != "ledger" && key != "hledger" && key != "beancount" && key != "bql") || !featureOn("ledger") || len(r.cmd) == 0 {
 		return babelOutcome{}, false
 	}
 	start := time.Now()
 	res := babelOutcome{}
+	if key == "bql" {
+		// The block is the query; the books are every source, or :ledger's.
+		source, _ := j.arg("ledger")
+		jr, _, err := loadLedger(source, "")
+		if err == nil {
+			var qr *ledger.QueryResult
+			if qr, err = runQuery(jr, program); err == nil {
+				res.stdout = qr.CSV()
+			}
+		}
+		if err != nil {
+			res.code, res.stderr = 1, err.Error()+"\n"
+		}
+		res.took = time.Since(start)
+		return res, true
+	}
+	if _, err := exec.LookPath(r.cmd[0]); err == nil {
+		return babelOutcome{}, false
+	}
 	file, line := j.OrgPath, 1
 	if at := strings.LastIndex(j.Where, ":"); at >= 0 {
 		if n, err := strconv.Atoi(j.Where[at+1:]); err == nil {
@@ -852,7 +946,10 @@ func nativeLedgerRun(key string, r runner, program string, j *babelJob, extra []
 	if file == "" {
 		file = "block.ledger"
 	}
-	jr := ledger.Parse([]ledger.Chunk{{File: file, Line: line, Text: program}}, ledgerOptions())
+	jr := ledger.Parse([]ledger.Chunk{{File: file, Line: line, Text: program, Dialect: ledger.LangDialect(key)}}, ledgerOptions())
+	if key == "beancount" && len(extra) == 0 {
+		extra = []string{"bal"}
+	}
 	notes := []string{}
 	for _, p := range jr.Problems {
 		notes = append(notes, fmt.Sprintf("%s:%d: %s: %s", filepath.Base(p.File), p.Line, p.Severity, p.Msg))
@@ -862,7 +959,21 @@ func nativeLedgerRun(key string, r runner, program string, j *babelJob, extra []
 		res.took = time.Since(start)
 		return res, true
 	}
+	if key == "beancount" && len(extra) > 0 && ledger.LooksLikeQuery(strings.Join(extra, " ")) {
+		// bean-query's own words, answered by orgs' query language.
+		qr, err := jr.Query(strings.Join(extra, " "), ledgerNow())
+		if err != nil {
+			res.code, res.stderr = 1, strings.Join(append(notes, err.Error()), "\n")+"\n"
+		} else {
+			res.stdout = qr.CSV()
+		}
+		res.took = time.Since(start)
+		return res, true
+	}
 	q, err := ledger.ParseCmdline(extra, ledgerNow())
+	if err != nil && key == "beancount" {
+		err = fmt.Errorf("bean-query is not installed, and the built in reader answers ledger's bal, reg and accounts (:cmdline bal Expenses), not a query: %v", err)
+	}
 	if err == nil {
 		res.stdout, err = jr.Run(q)
 	}

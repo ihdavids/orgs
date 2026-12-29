@@ -344,7 +344,8 @@ func PostDndDungeonSave(w http.ResponseWriter, r *http.Request) {
 	| =path=    | string | yes      | The picture, relative to it (=maps/x-map.jpg=). |
 
 	A path starting =@shared/= is in the shared folder (=dndSharedPath=) instead: its =tokens=,
-	=tiles= or =images=, pictures or (tokens, tiles) videos.
+	=tiles= or =images=, pictures or (tokens, tiles) videos. With several shared folders, the
+	first that has it.
 
 	A path may go up out of the map's folder (=../npcs/tokens/bram.png=, an NPC's token kept
 	beside the NPC), as long as it stays inside the org directories.
@@ -733,7 +734,15 @@ func writeDungeonState(fname string, st dungeonState) error {
 	}
 	from, to, ok := dungeonMapHeading(lines)
 	if !ok {
-		return fmt.Errorf("%s has no Map heading to keep the fog under", filepath.Base(fname))
+		// A map whose org file was written by hand (a module's map with a
+		// .dungeon.json beside it) may have no Map heading. Refusing lost
+		// every token, pin and step of fog put on it, so one is added at the
+		// end of the file, where it disturbs nothing above.
+		for len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) == "" {
+			lines = lines[:len(lines)-1]
+		}
+		lines = append(lines, "", "* Map")
+		from, to = len(lines)-1, len(lines)-1
 	}
 	lines, ps, pe, _ := ensurePropertyDrawer(lines, from, to, "  ")
 	onOff := func(b bool) string {
@@ -792,7 +801,7 @@ var cameraRe = regexp.MustCompile(`^([-0-9.]+(,[-0-9.]+){3})?$`)
 	the players' screen shows, =x,y,w,h= in the picture's pixels) and =DND_FX= (the weather and recent spell
 	effects, worg's base64 JSON) =DND_TOKENS= (tokens standing on the map), =DND_PINS= (the GM's pins) and =DND_TILES= (tiles laid on it), all worg's base64 JSON, and
 	=DND_SIGHT= (how many squares the party sees when its sight radius is on; absent when off), on
-	the dungeon's =Map= heading. =GET /dnd/dungeon/load= answers them back as =state=.
+	the dungeon's =Map= heading (added at the end of the file when it has none). =GET /dnd/dungeon/load= answers them back as =state=.
 
 	*Method:* =POST=
 

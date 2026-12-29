@@ -38,6 +38,13 @@ type Posting struct {
 	// What the amount cost, in total, when it was bought with @ or @@ (or a
 	// {lot price}): the commodity the transaction balances in.
 	Cost *Amount
+	// What an @ or @@ said, as a total signed like the quantity: for a
+	// sale out of a lot, what it was sold for (Cost is then the lot's).
+	Price *Amount
+	// The {lot price} as written in ledger/hledger, kept when an @ follows
+	// it (Cost then balances at the @, as hledger does): which lot a sale
+	// names.
+	LotCost *Amount `json:",omitempty"`
 	// A balance assertion: the account's balance after this posting.
 	Assert *Amount
 	// == rather than =: no other commodity may be in the account either.
@@ -48,6 +55,8 @@ type Posting struct {
 	Tags       map[string]string
 
 	assign bool // a balance assignment: no amount, only = $100
+	// A beancount cost spec, booked against what the account holds.
+	lot *lotSpec
 }
 
 // Transaction is a dated entry.
@@ -64,6 +73,27 @@ type Transaction struct {
 	Postings []*Posting
 	// The lines it was written on, for a report that links back to them.
 	EndLine int
+	// The syntax it was written in: "ledger", "hledger" or "beancount".
+	Dialect string
+	// Beancount's narration, or hledger's note after `payee |`. Payee is
+	// what a report shows: the payee, or the narration when beancount gives
+	// none.
+	Narration string
+	// The payee as written, "" when a beancount transaction has only a
+	// narration.
+	RawPayee string
+	// Beancount's ^links.
+	Links []string
+	// Made by orgs, not written: a beancount pad.
+	Synthetic bool
+}
+
+// Description is the payee and narration as one line.
+func (t *Transaction) Description() string {
+	if t.RawPayee != "" && t.Narration != "" && t.Narration != t.RawPayee {
+		return t.RawPayee + " | " + t.Narration
+	}
+	return t.Payee
 }
 
 // Price is a P directive (or what an @ said a commodity cost that day).
@@ -84,6 +114,39 @@ type Journal struct {
 	Problems     []Problem
 	// Files read through include, for knowing when to read again.
 	Included []string
+	// The syntax most of it is written in.
+	Dialect string
+	// Beancount's open and close directives, and the currencies an open
+	// allows (none: any).
+	Opens      map[string]time.Time
+	Closes     map[string]time.Time
+	Currencies map[string][]string
+	// Beancount's options ("operating_currency" may be given more than
+	// once: the values are joined with commas).
+	Options map[string]string
+	// The dated directives no report reads yet: note, document, event,
+	// query, custom; and the periodic transactions of ledger/hledger.
+	Directives []Directive
+	// Metadata on account declarations: ledger's `account X` with
+	// `; number: 1234` beside or under it, beancount's open with meta.
+	AccountMeta map[string]map[string]string
+	// Metadata on commodity declarations, the same way (`commodity VTI`
+	// with `; price: yahoo:VTI` under it; beancount's commodity meta).
+	CommodityMeta map[string]map[string]string
+}
+
+// Directive is a dated line besides a transaction or a price: beancount's
+// note, document, event, query and custom, or a ledger periodic
+// transaction (Kind "periodic", Args[0] its period, Postings its lines).
+type Directive struct {
+	File     string
+	Line     int
+	Date     time.Time
+	Kind     string
+	Account  string   `json:",omitempty"`
+	Args     []string `json:",omitempty"`
+	Meta     map[string]string `json:",omitempty"`
+	Postings []*Posting `json:",omitempty"`
 }
 
 // Errors is how many of the problems are errors rather than warnings.
@@ -104,6 +167,8 @@ type Chunk struct {
 	File string
 	Line int
 	Text string
+	// "ledger", "hledger" or "beancount"; "" is from the file's extension.
+	Dialect string
 }
 
 // Options say how to read.
@@ -123,13 +188,28 @@ func Parse(chunks []Chunk, opt Options) *Journal {
 		opt.Now = time.Now()
 	}
 	p := &parser{
-		j:   &Journal{Styles: Styles{}, Problems: []Problem{}, Transactions: []*Transaction{}, Prices: []Price{}, Accounts: []string{}},
+		j:   NewJournal(),
 		opt: opt, bal: map[string]Mixed{}, seenAcct: map[string]bool{},
+		lots: map[string][]lot{}, dialects: map[string]int{},
 	}
 	for _, c := range chunks {
 		p.chunk(c, 0)
 	}
+	p.beanPost()
+	p.j.Dialect = "ledger"
+	best := 0
+	for _, d := range []string{"ledger", "hledger", "beancount"} {
+		if p.dialects[d] > best {
+			best, p.j.Dialect = p.dialects[d], d
+		}
+	}
 	return p.j
+}
+
+// NewJournal is an empty journal, ready to merge others into.
+func NewJournal() *Journal {
+	return &Journal{Styles: Styles{}, Problems: []Problem{}, Transactions: []*Transaction{}, Prices: []Price{}, Accounts: []string{},
+		Opens: map[string]time.Time{}, Closes: map[string]time.Time{}, Currencies: map[string][]string{}, Options: map[string]string{}, AccountMeta: map[string]map[string]string{}, CommodityMeta: map[string]map[string]string{}}
 }
 
 // ParseText reads one text as a journal written in file from line 1.
@@ -158,8 +238,22 @@ type parser struct {
 	cur    *Transaction
 	last   *Posting
 	skip   string // what indented lines belong to when there is no transaction
+	// The account an `account` directive is declaring, for its metadata.
+	acctDecl string
+	comDecl  string // the commodity a `commodity` directive declares
 	comCtx string // the commodity a `commodity` directive's sub-lines are about
 	block  string // "comment" or "test": everything until its end line
+
+	dialect  string
+	dialects map[string]int // transactions read in each, for Journal.Dialect
+	periodic *Directive     // a ~ transaction being read
+	// beancount
+	tags      []string          // pushtag
+	meta      map[string]string // pushmeta
+	lots      map[string][]lot  // account + "\x00" + commodity: what is held, at what cost
+	asserts   []beanAssert
+	pads      []beanPad
+	curDir    *Directive // what a metadata line belongs to
 }
 
 func (p *parser) problem(line int, sev, format string, args ...interface{}) {
@@ -167,9 +261,13 @@ func (p *parser) problem(line int, sev, format string, args ...interface{}) {
 }
 
 func (p *parser) chunk(c Chunk, depth int) {
-	saveFile := p.file
+	saveFile, saveDialect := p.file, p.dialect
 	p.file = c.File
-	defer func() { p.file = saveFile }()
+	p.dialect = c.Dialect
+	if p.dialect == "" {
+		p.dialect = DialectOf(c.File)
+	}
+	defer func() { p.file, p.dialect = saveFile, saveDialect }()
 	lines := strings.Split(strings.ReplaceAll(c.Text, "\r\n", "\n"), "\n")
 	for i, raw := range lines {
 		p.line(raw, c.Line+i, depth)
@@ -183,6 +281,10 @@ func indented(s string) bool { return s != "" && (s[0] == ' ' || s[0] == '\t') }
 func (p *parser) line(raw string, ln int, depth int) {
 	line := strings.TrimRight(raw, " \t\r")
 	trim := strings.TrimSpace(line)
+	if p.dialect == "beancount" {
+		p.beanLine(line, trim, ln, depth)
+		return
+	}
 	if p.block != "" {
 		if strings.EqualFold(trim, "end "+p.block) {
 			p.block = ""
@@ -198,10 +300,22 @@ func (p *parser) line(raw string, ln int, depth int) {
 		switch {
 		case p.cur != nil:
 			p.indentedInTxn(trim, ln)
+		case p.periodic != nil:
+			if !strings.HasPrefix(trim, ";") {
+				if po, err := p.posting(trim, ln); err == nil {
+					p.periodic.Postings = append(p.periodic.Postings, po)
+				} else {
+					p.problem(ln, "error", "%v", err)
+				}
+			}
 		case p.skip == "commodity":
 			if w, rest := firstWord(trim); w == "format" {
 				p.commodityFormat(rest, ln)
+			} else if strings.HasPrefix(trim, ";") {
+				p.commodityMeta(trim[1:])
 			}
+		case p.skip == "account" && strings.HasPrefix(trim, ";"):
+			p.accountMeta(trim[1:])
 		case p.skip != "":
 		default:
 			if !strings.HasPrefix(trim, ";") {
@@ -220,7 +334,9 @@ func (p *parser) line(raw string, ln int, depth int) {
 		p.skip = "auto"
 		return
 	case '~':
-		p.problem(ln, "warning", "periodic transactions (~) are not read; it is skipped")
+		// A periodic transaction: a budget (ledger --budget, hledger bal
+		// --budget) and a forecast. Kept for the budget report.
+		p.periodic = &Directive{File: p.file, Line: ln, Kind: "periodic", Args: []string{strings.TrimSpace(stripComment(line[1:]))}}
 		p.skip = "periodic"
 		return
 	}
@@ -253,10 +369,23 @@ func (p *parser) directive(line string, ln int, depth int) {
 			p.j.Accounts = append(p.j.Accounts, acct)
 		}
 		p.skip = "account"
+		p.acctDecl = acct
+		if i := strings.IndexAny(rest, ";#"); i >= 0 {
+			p.accountMeta(rest[i+1:])
+		}
 	case "commodity":
 		p.skip = "commodity"
 		body := stripComment(rest)
 		p.comCtx = body
+		p.comDecl = body
+		if strings.ContainsAny(body, "0123456789") {
+			if a, _, _, err := parseAmount(body, "", p.comma); err == nil {
+				p.comDecl = a.Commodity
+			}
+		}
+		if i := strings.IndexAny(rest, ";#"); i >= 0 {
+			p.commodityMeta(rest[i+1:])
+		}
 		if strings.ContainsAny(body, "0123456789") {
 			p.commodityFormat(body, ln)
 		} else if _, ok := p.j.Styles[body]; !ok && body != "" {
@@ -480,6 +609,33 @@ func (p *parser) date(s string) (time.Time, error) {
 var tagListRe = regexp.MustCompile(`(?:^|\s):((?:[^\s:]+:)+)`)
 var metaRe = regexp.MustCompile(`^\s*([^\s:]+):\s+(.*)$`)
 
+// accountMeta keeps a `key: value` comment on the account being declared.
+func (p *parser) accountMeta(comment string) {
+	if p.acctDecl == "" {
+		return
+	}
+	m := metaRe.FindStringSubmatch(strings.TrimSpace(comment))
+	if m == nil {
+		return
+	}
+	if p.j.AccountMeta[p.acctDecl] == nil {
+		p.j.AccountMeta[p.acctDecl] = map[string]string{}
+	}
+	p.j.AccountMeta[p.acctDecl][strings.ToLower(m[1])] = strings.TrimSpace(m[2])
+}
+
+// commodityMeta keeps a `key: value` comment on the commodity declared.
+func (p *parser) commodityMeta(comment string) {
+	m := metaRe.FindStringSubmatch(strings.TrimSpace(comment))
+	if p.comDecl == "" || m == nil {
+		return
+	}
+	if p.j.CommodityMeta[p.comDecl] == nil {
+		p.j.CommodityMeta[p.comDecl] = map[string]string{}
+	}
+	p.j.CommodityMeta[p.comDecl][strings.ToLower(m[1])] = strings.TrimSpace(m[2])
+}
+
 // readTags adds a comment's :tags: and key: value to tags.
 func readTags(comment string, tags map[string]string) {
 	if m := metaRe.FindStringSubmatch(comment); m != nil {
@@ -532,8 +688,11 @@ func (p *parser) header(line string, ln int) {
 	t.Payee = strings.TrimSpace(rest)
 	// hledger's payee | note.
 	if bar := strings.Index(t.Payee, "|"); bar >= 0 {
+		t.Narration = strings.TrimSpace(t.Payee[bar+1:])
 		t.Payee = strings.TrimSpace(t.Payee[:bar])
 	}
+	t.RawPayee = t.Payee
+	t.Dialect = p.dialect
 	if note != "" {
 		t.Note = note
 		readTags(note, t.Tags)
@@ -677,6 +836,7 @@ func (p *parser) posting(s string, ln int) (*Posting, error) {
 				}
 				p.j.Styles.learnSide(c.Commodity, cst)
 				po.Cost = costOf(a, c, total)
+				po.LotCost = po.Cost
 			}
 			rest = strings.TrimSpace(rest[end+len(closer):])
 		}
@@ -689,7 +849,8 @@ func (p *parser) posting(s string, ln int) (*Posting, error) {
 			}
 			p.j.Styles.learnSide(c.Commodity, cst)
 			po.Cost = costOf(a, c, total)
-			if a.Q.Sign() != 0 {
+			po.Price = po.Cost
+			if a.Q.Sign() != 0 && p.cur != nil {
 				unit := new(big.Rat).Quo(new(big.Rat).Abs(po.Cost.Q), new(big.Rat).Abs(a.Q))
 				p.j.Prices = append(p.j.Prices, Price{File: p.file, Line: ln, Date: p.cur.Date, Commodity: a.Commodity, Price: Amount{c.Commodity, unit}})
 			}
@@ -759,6 +920,11 @@ func (p *parser) balanceOf(acct string, tree bool, extra Mixed) Mixed {
 }
 
 func (p *parser) finish() {
+	if p.periodic != nil {
+		p.j.Directives = append(p.j.Directives, *p.periodic)
+		p.periodic = nil
+	}
+	p.curDir = nil
 	t := p.cur
 	if t == nil {
 		return
@@ -782,6 +948,9 @@ func (p *parser) finish() {
 			}
 			pending[po.Account].AddAmount(po.Amount)
 		}
+	}
+	if t.Dialect == "beancount" {
+		p.book(t)
 	}
 	// What the balancing postings come to, in the commodity each one
 	// balances in: its cost when it has one.
@@ -884,5 +1053,6 @@ func (p *parser) finish() {
 			}
 		}
 	}
+	p.dialects[t.Dialect]++
 	p.j.Transactions = append(p.j.Transactions, t)
 }

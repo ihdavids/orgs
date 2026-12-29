@@ -538,8 +538,22 @@ type ServerSettings struct {
 
 		A relative path is taken relative to your first orgDir; =~= is your home.
 		Left out, there is no shared folder.
+
+		It may also be a list of folders, all of them shared:
+
+		#+BEGIN_SRC yaml
+	  dndSharedPath:
+	    - "/Users/me/dev/gtd/dnd/common"
+	    - "/Users/me/dev/gtd/dnd"
+		#+END_SRC
+
+		Their tokens, tiles and pictures are listed in that order, all with
+		paths starting =@shared/=; a path found in two of them is the first's.
+		A token made for every map goes into the first, and so do the sound
+		board's and the music's folders when =dndSoundPath= and =dndMusicPath=
+		are left out.
 		EDOC */
-	DndSharedPath string `yaml:"dndSharedPath"`
+	DndSharedPath PathList `yaml:"dndSharedPath"`
 	/* SDOC: Settings
 	* Dnd Sound Path
 		Where the DM screen's sound board finds sounds (subfolders are
@@ -1569,6 +1583,46 @@ EDOC */
 	EDOC */
 	Invoice InvoiceSettings `yaml:"invoice"`
 	/* SDOC: Settings
+	* Finances: Investments, Tax And Prices
+
+		How the lots, gains and investment income reports work out tax, and
+		where prices may be fetched from. Every key may be left out; a
+		report's own words (=method=, =yearstart=…) win over these.
+
+		#+BEGIN_SRC yaml
+		ledger:
+		  lots:
+		    method: fifo          # fifo, lifo, hifo, average (Canada's ACB), specific
+		    methodFor:            # per account (a regular expression)
+		      "Assets:TFSA": average
+		    pool: true            # average cost pooled across accounts (the CRA's rule)
+		    longTermDays: 365     # 0: no short/long split
+		    yearStart: "01-01"    # the UK's is "04-06"
+		    washDays: 30          # -1: no wash-sale flags
+		  currencies: [CAD, USD]  # the currencies report, at once
+		  prices:
+		    file: prices.ledger   # where fetched prices are written (the main journal's folder)
+		    quote: CAD            # what prices are in (the journal's main commodity)
+		    sources:              # nothing is fetched unless a source is named
+		      - name: ecb                       # exchange rates, no key
+		      - name: yahoo
+		      - name: alphavantage
+		        apiKey: keyring:alphavantage    # or env:AV_KEY
+		      - name: coingecko
+		    symbols:              # commodity → where its price comes from
+		      VTI: yahoo:VTI
+		      XEQT: yahoo:XEQT.TO
+		      EUR: ecb:EUR
+		      BTC: coingecko:bitcoin
+		#+END_SRC
+
+		A commodity can name its own source in the journal instead:
+		=commodity VTI= with =; price: yahoo:VTI= under it (beancount:
+		=price: "USD:yahoo/VTI"= metadata). A fetch sends the source only
+		the symbol and the days asked for: no account, amount or holding.
+	EDOC */
+	Ledger LedgerSettings `yaml:"ledger"`
+	/* SDOC: Settings
 	* Default Author
 		Default author parameter to use when generating new templates
 		#+BEGIN_SRC yaml
@@ -2053,3 +2107,59 @@ func (r RefreshSettings) ExportRefresh() bool { return r.OnExport == nil || *r.O
 
 // RunScheduled says whether :schedule blocks are run.
 func (r RefreshSettings) RunScheduled() bool { return r.Scheduled == nil || *r.Scheduled }
+
+// LedgerSettings is the finance mode's own settings (features.ledger).
+type LedgerSettings struct {
+	Lots       LedgerLotSettings   `yaml:"lots" json:"lots"`
+	Currencies []string            `yaml:"currencies" json:"currencies"`
+	Prices     LedgerPriceSettings `yaml:"prices" json:"prices"`
+}
+
+type LedgerLotSettings struct {
+	Method       string            `yaml:"method" json:"method"`
+	MethodFor    map[string]string `yaml:"methodFor" json:"methodFor"`
+	Pool         bool              `yaml:"pool" json:"pool"`
+	LongTermDays *int              `yaml:"longTermDays" json:"longTermDays"`
+	YearStart    string            `yaml:"yearStart" json:"yearStart"`
+	WashDays     int               `yaml:"washDays" json:"washDays"`
+}
+
+type LedgerPriceSettings struct {
+	File    string              `yaml:"file" json:"file"`
+	Quote   string              `yaml:"quote" json:"quote"`
+	Sources []LedgerPriceSource `yaml:"sources" json:"sources"`
+	Symbols map[string]string   `yaml:"symbols" json:"symbols"`
+}
+
+type LedgerPriceSource struct {
+	Name    string `yaml:"name" json:"name"`
+	BaseUrl string `yaml:"baseUrl" json:"baseUrl"`
+	// A literal, env:NAME or keyring:NAME. Never answered to a client.
+	ApiKey string `yaml:"apiKey" json:"-"`
+}
+
+// PathList is a setting naming one folder or several: a yaml string or a
+// list of strings. Empty entries are dropped.
+type PathList []string
+
+func (l *PathList) UnmarshalYAML(unmarshal func(interface{}) error) error {
+	var one string
+	if err := unmarshal(&one); err == nil {
+		*l = nil
+		if strings.TrimSpace(one) != "" {
+			*l = PathList{strings.TrimSpace(one)}
+		}
+		return nil
+	}
+	var many []string
+	if err := unmarshal(&many); err != nil {
+		return err
+	}
+	*l = nil
+	for _, p := range many {
+		if p = strings.TrimSpace(p); p != "" {
+			*l = append(*l, p)
+		}
+	}
+	return nil
+}

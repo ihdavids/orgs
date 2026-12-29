@@ -250,7 +250,6 @@ func TestErrorsHaveLines(t *testing.T) {
 		{"assertion", "2026/01/01 x\n  A  $10 = $11\n  B\n", "t.ledger:2: error: balance assertion failed: A is $10, not $11"},
 		{"bad amount", "2026/01/01 x\n  A  $10 junk\n  B\n", `t.ledger:2: error: could not read "junk" after the amount`},
 		{"expression", "2026/01/01 x\n  A  ($10 * 2)\n  B\n", "t.ledger:2: error: value expressions like ($10 * 2) are not read; write the amount"},
-		{"periodic", "~ monthly\n  A  $10\n  B\n", "t.ledger:1: warning: periodic transactions (~) are not read; it is skipped"},
 		{"automated", "= expr true\n  A  1\n", "t.ledger:1: warning: automated transactions (=) are not read; it is skipped"},
 		{"only ==", "2026/01/01 x\n  A  $10\n  A  5 EUR\n  B  $-10\n  B  -5 EUR\n2026/01/02 y\n  A  $0 == $10\n", "t.ledger:7: error: balance assertion failed: A also holds 5 EUR"},
 		{"unknown", "frobnicate x\n", `t.ledger:1: error: "frobnicate" is not a transaction or a directive this reader knows`},

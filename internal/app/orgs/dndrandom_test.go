@@ -241,3 +241,39 @@ func TestDungeonStateLeft(t *testing.T) {
 		t.Fatalf("back, but still away:\n%s", text)
 	}
 }
+
+// A map whose org file was written by hand, with no Map heading (a module's
+// map with its .dungeon.json beside it), still keeps its tokens: the heading
+// is added at the end, and nothing above it changes. It used to refuse, and
+// every token put on the map was gone the next time it opened.
+func TestDungeonStateNoMapHeading(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "bakery.org")
+	head := "#+TITLE: Bakery\n\nA two-hour adventure.\n\n- The map: [[file:maps/bakery.jpg]]\n"
+	if err := os.WriteFile(f, []byte(head+"\n\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	want := dungeonState{Fog: "AP8=", Tokens: "W10="}
+	if err := writeDungeonState(f, want); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(f)
+	text := string(b)
+	if !strings.HasPrefix(text, head+"\n* Map\n") {
+		t.Errorf("the file above the new heading changed:\n%s", text)
+	}
+	if got := readDungeonState(strings.Split(text, "\n")); got.Fog != want.Fog || got.Tokens != want.Tokens {
+		t.Errorf("read back %+v", got)
+	}
+	// Written again, into the heading it made: still one of it.
+	want.Tokens = "W3t9XQ=="
+	if err := writeDungeonState(f, want); err != nil {
+		t.Fatal(err)
+	}
+	b, _ = os.ReadFile(f)
+	if n := strings.Count(string(b), "* Map"); n != 1 {
+		t.Errorf("%d Map headings:\n%s", n, b)
+	}
+	if got := readDungeonState(strings.Split(string(b), "\n")); got.Tokens != want.Tokens {
+		t.Errorf("second write read back %+v", got)
+	}
+}

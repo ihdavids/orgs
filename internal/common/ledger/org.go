@@ -9,7 +9,7 @@ import (
 type OrgBlock struct {
 	Index  int    // among the file's ledger blocks, from 0
 	Name   string // its #+NAME:
-	Lang   string // "ledger" or "hledger"
+	Lang   string // "ledger", "hledger", "beancount" or "bean"
 	Begin  int    // the #+BEGIN_SRC line, from 1
 	End    int    // the #+END_SRC line
 	Header string // what follows the language
@@ -25,7 +25,7 @@ var affiliatedRe = regexp.MustCompile(`(?i)^\s*#\+(header|headers|attr_\w+|capti
 // IsLedgerLang is whether a source block's language is a ledger journal.
 func IsLedgerLang(l string) bool {
 	l = strings.ToLower(l)
-	return l == "ledger" || l == "hledger"
+	return l == "ledger" || l == "hledger" || l == "beancount" || l == "bean"
 }
 
 // OrgBlocks finds every ledger and hledger source block in an org file's
@@ -92,7 +92,7 @@ func OrgBlocks(text string) []OrgBlock {
 func Chunks(file string, blocks []OrgBlock) []Chunk {
 	out := []Chunk{}
 	for _, b := range blocks {
-		out = append(out, Chunk{File: file, Line: b.Begin + 1, Text: b.Text})
+		out = append(out, Chunk{File: file, Line: b.Begin + 1, Text: b.Text, Dialect: LangDialect(b.Lang)})
 	}
 	return out
 }

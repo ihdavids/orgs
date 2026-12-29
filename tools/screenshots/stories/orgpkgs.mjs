@@ -307,6 +307,14 @@ export default {
         { find: '-------', title: 'Balanced',
           text: 'Every transaction sums to zero, so the total does. <code>orgs ledger check</code> reports the ones that don\'t, at their line.' },
       ] },
+    { name: 'cli-ledger-reports',
+      cli: { title: 'orgs ledger is -i month', args: ['ledger', 'is', '-i', 'month'], opts: { cols: 120, rows: 24, side: true } },
+      notes: [
+        { find: 'Net income', title: 'Income statement',
+          text: 'hledger\'s <code>is</code>, a column a month with a total and an average. <code>bs</code>, <code>cf</code>, <code>networth</code>, <code>holdings</code>, <code>budget</code>, <code>recurring</code> and more answer the same way.' },
+        { find: 'Average', word: true, title: 'Org underneath',
+          text: 'It is an org table: <code>-org</code> prints it to paste, and <code>#+BEGIN: ledger :report income</code> keeps it in a file.' },
+      ] },
     // ----------------------------------------------------- org-clock-budget
     { name: 'cli-budget',
       cli: { title: 'orgs budget', args: ['budget'], opts: { cols: 92, rows: 11 } },

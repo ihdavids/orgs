@@ -280,7 +280,13 @@ func quoteCommodity(c string) string {
 // `$-1,234.50`, `-10 AAPL`, `1.000,00 EUR`.
 func (ss Styles) Format(c string, q *big.Rat) string {
 	st := ss.style(c)
-	n := numberText(q, st.Precision, st)
+	prec := st.Precision
+	if _, known := ss[c]; !known {
+		// A commodity the journal has never written: as many places as the
+		// quantity needs, not none (18.40 EUR was written 18 EUR).
+		prec = decimalsOf(q)
+	}
+	n := numberText(q, prec, st)
 	if c == "" {
 		return n
 	}

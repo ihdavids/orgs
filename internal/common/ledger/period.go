@@ -99,6 +99,44 @@ func ParsePeriod(s string, now time.Time) (Period, error) {
 		return Period{b, b.AddDate(0, 3, 0)}
 	}
 	words := strings.Fields(s)
+	// Rolling windows ending today: last 12 months, past 30 days.
+	if len(words) == 3 && (words[0] == "last" || words[0] == "past") {
+		if n, err := strconv.Atoi(words[1]); err == nil && n > 0 {
+			end := today.AddDate(0, 0, 1)
+			switch strings.TrimSuffix(words[2], "s") {
+			case "day":
+				return Period{end.AddDate(0, 0, -n), end}, nil
+			case "week":
+				return Period{end.AddDate(0, 0, -7*n), end}, nil
+			case "month":
+				return Period{end.AddDate(0, -n, 0), end}, nil
+			case "year":
+				return Period{end.AddDate(-n, 0, 0), end}, nil
+			}
+		}
+	}
+	// Rolling windows starting tomorrow: next 6 months, coming 30 days.
+	if len(words) == 3 && (words[0] == "next" || words[0] == "coming") {
+		if n, err := strconv.Atoi(words[1]); err == nil && n > 0 {
+			b := today.AddDate(0, 0, 1)
+			switch strings.TrimSuffix(words[2], "s") {
+			case "day":
+				return Period{b, b.AddDate(0, 0, n)}, nil
+			case "week":
+				return Period{b, b.AddDate(0, 0, 7*n)}, nil
+			case "month":
+				return Period{b, b.AddDate(0, n, 0)}, nil
+			case "year":
+				return Period{b, b.AddDate(n, 0, 0)}, nil
+			}
+		}
+	}
+	switch s {
+	case "ytd", "year to date":
+		return Period{day(today.Year(), 1, 1), today.AddDate(0, 0, 1)}, nil
+	case "mtd", "month to date":
+		return Period{day(today.Year(), today.Month(), 1), today.AddDate(0, 0, 1)}, nil
+	}
 	if len(words) == 2 && (words[0] == "this" || words[0] == "last" || words[0] == "next" || words[0] == "current") {
 		step := map[string]int{"this": 0, "current": 0, "last": -1, "next": 1}[words[0]]
 		switch words[1] {

@@ -13,9 +13,13 @@
 // pictures' blob ids (Images) and a voice op its recording (Voice). They are
 // uploaded just before the op is sent, and the op remembers what each upload
 // answered, so a flush cut off half way does not upload twice.
+//
+// Money entries (Kind 'ledger') wait here too but go their own way, through
+// POST /ledger/add in the order made, each with its id (ledgerq.js).
 
 import { all, put, del, get } from './db.js';
-import { call, postJSON, OfflineError, AuthError, wallClock } from './api.js';
+import { call, postJSON, getJSON, OfflineError, AuthError, wallClock } from './api.js';
+import { sendLedger, historyWith } from './ledgerq.js';
 
 let seq = 0;
 
@@ -47,6 +51,16 @@ export async function enqueue(op) {
 export const ops = () => all('outbox');
 
 export async function drop(id) { await del('outbox', id); changed(); }
+
+// amend puts an edited op back to be sent again, in its old place.
+export async function amend(op) {
+  op.state = 'pending';
+  op.msg = '';
+  op.inflight = false;
+  await put('outbox', op);
+  changed();
+  return op;
+}
 
 export async function retry(id) {
   const op = await get('outbox', id);
@@ -129,12 +143,48 @@ let flushing = null;
 // flush sends everything waiting. One at a time: a second call while one runs
 // gets the running one.
 export function flush() {
-  if (!flushing) flushing = doFlush().finally(() => { flushing = null; changed(); });
+  if (!flushing) flushing = locked(doFlush).finally(() => { flushing = null; changed(); });
   return flushing;
 }
 
+// locked runs fn holding a lock the page and the service worker share: both
+// flush (the page on an edit, the worker on Background Sync), and two
+// flushes at once sent the same op twice - harmless for /mobile/batch, which
+// remembers op ids, but a money entry was written twice.
+function locked(fn) {
+  const locks = globalThis.navigator && globalThis.navigator.locks;
+  return locks ? locks.request('orgs-outbox', () => fn()) : fn();
+}
+
+// recordMoney keeps the phone's list of money entries up to date (ledgerq.js).
+export async function recordMoney(op, state, extra) {
+  const h = (await get('kv', 'ledgerHistory')) || [];
+  await put('kv', historyWith(h, op, state, extra), 'ledgerHistory');
+}
+
+const transient = (e) => e instanceof OfflineError || e instanceof AuthError;
+
+// Money entries go one at a time through POST /ledger/add (ledgerq.js).
+function flushLedger(waiting) {
+  return sendLedger(waiting, {
+    post: (body) => postJSON('/ledger/add', body),
+    save: (op) => put('outbox', op),
+    remove: (op) => del('outbox', op.Id),
+    record: recordMoney,
+    isTransient: transient,
+  });
+}
+
 async function doFlush() {
-  const waiting = (await all('outbox')).filter((o) => o.state === 'pending');
+  const pending = (await all('outbox')).filter((o) => o.state === 'pending');
+  const money = pending.filter((o) => o.Kind === 'ledger');
+  const res = await flushHeadings(pending.filter((o) => o.Kind !== 'ledger'));
+  if (!money.length || res.offline) return res;
+  const m = await flushLedger(money);
+  return { ...res, sent: (res.sent || 0) + m.written, money: m, offline: m.offline || undefined };
+}
+
+async function flushHeadings(waiting) {
   if (!waiting.length) return { sent: 0 };
   const ready = [];
   for (const op of waiting) {

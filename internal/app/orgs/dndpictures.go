@@ -46,28 +46,46 @@ var videoExts = map[string]bool{".webm": true, ".mp4": true, ".m4v": true}
 // relative to the map's org file: @shared/tokens/goblin.png.
 const sharedPrefix = "@shared/"
 
-// The shared folder (dndSharedPath), if one is set: relative to the first org
-// directory, ~ for home.
-func sharedDir() (string, bool) {
+// The shared folders (dndSharedPath, one or a list), in order: relative to
+// the first org directory, ~ for home. Paths in any of them start @shared/,
+// and one found in two is the first's.
+func sharedDirs() []string {
 	if Conf().Server == nil {
-		return "", false
+		return nil
 	}
-	p := strings.TrimSpace(Conf().Server.DndSharedPath)
-	if p == "" {
-		return "", false
-	}
-	if strings.HasPrefix(p, "~") {
-		if home, err := os.UserHomeDir(); err == nil {
-			p = filepath.Join(home, strings.TrimPrefix(strings.TrimPrefix(p, "~"), "/"))
+	out := []string{}
+	seen := map[string]bool{}
+	for _, p := range Conf().Server.DndSharedPath {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		if strings.HasPrefix(p, "~") {
+			if home, err := os.UserHomeDir(); err == nil {
+				p = filepath.Join(home, strings.TrimPrefix(strings.TrimPrefix(p, "~"), "/"))
+			}
+		}
+		if !filepath.IsAbs(p) && len(Conf().Server.OrgDirs) > 0 {
+			p = filepath.Join(Conf().Server.OrgDirs[0], p)
+		}
+		if abs, err := filepath.Abs(p); err == nil {
+			p = abs
+		}
+		if p = filepath.Clean(p); !seen[p] {
+			seen[p] = true
+			out = append(out, p)
 		}
 	}
-	if !filepath.IsAbs(p) && len(Conf().Server.OrgDirs) > 0 {
-		p = filepath.Join(Conf().Server.OrgDirs[0], p)
+	return out
+}
+
+// The first shared folder, if one is set: where a token made for every map
+// goes, and the sound board's and music's folders when they are not set.
+func sharedDir() (string, bool) {
+	if dirs := sharedDirs(); len(dirs) > 0 {
+		return dirs[0], true
 	}
-	if abs, err := filepath.Abs(p); err == nil {
-		p = abs
-	}
-	return p, true
+	return "", false
 }
 
 // walkShow lists one tokens, tiles or images folder: `top` the folder, `as`
@@ -155,19 +173,43 @@ func resolveShow(fname, folder, rel string) (string, string, bool) {
 		return "", "", false
 	}
 	if strings.HasPrefix(rel, sharedPrefix) {
-		dir, ok := sharedDir()
-		if !ok {
+		// The first shared folder that has it; with none, the first's
+		// (so the caller answers "no picture at").
+		first, firstTop := "", ""
+		for _, dir := range sharedDirs() {
+			top := filepath.Join(dir, folder)
+			p := filepath.Clean(filepath.Join(dir, filepath.FromSlash(strings.TrimPrefix(rel, sharedPrefix))))
+			in, err := filepath.Rel(top, p)
+			if err != nil || in == "." || strings.HasPrefix(in, "..") {
+				return "", "", false
+			}
+			if showExists(p) {
+				return p, top, true
+			}
+			if first == "" {
+				first, firstTop = p, top
+			}
+		}
+		if first == "" {
 			return "", "", false
 		}
-		top := filepath.Join(dir, folder)
-		p := filepath.Clean(filepath.Join(dir, filepath.FromSlash(strings.TrimPrefix(rel, sharedPrefix))))
-		in, err := filepath.Rel(top, p)
-		if err != nil || in == "." || strings.HasPrefix(in, "..") {
-			return "", "", false
-		}
-		return p, top, true
+		return first, firstTop, true
 	}
 	return showPath(fname, folder, rel)
+}
+
+// showExists says whether a picture is there: the file, or for one inside
+// an archive (tokens/Pack.zip/Pack/x.png), the archive.
+func showExists(p string) bool {
+	if _, err := os.Stat(p); err == nil {
+		return true
+	}
+	if zip, inZip, ok := splitArchive(p); ok && inZip != "" {
+		if _, err := os.Stat(zip); err == nil {
+			return true
+		}
+	}
+	return false
 }
 
 // Which folder beside the map: the pictures to show, the tokens, or the
@@ -298,8 +340,8 @@ var tileSizeValue = regexp.MustCompile(`^\d{1,3}(\.\d{1,3})?x\d{1,3}(\.\d{1,3})?
 
 	*Response:* ={Ok, Dir, Pictures: [{path, name, category, size, still, shared}], Categories, Shared}=;
 	no folder is an empty list, not an error. A token's =size= is =large= when its folder's
-	=tokens.json= says so. The shared folder's (=dndSharedPath=) come after the map's own, their
-	paths starting =@shared/=; =Shared= says whether there is one. A token may be a video (=.webm=,
+	=tokens.json= says so. The shared folders' (=dndSharedPath=, one or several, in order) come
+	after the map's own, their paths starting =@shared/=; =Shared= says whether there is one. A token may be a video (=.webm=,
 	=.mp4=), with =still= the picture of the same name beside it. A tile's =size= is its squares
 	(=3x2=), as remembered or as its file's name says (=Room_3x2.png=), else empty. =tags= are
 	the GM's words for it, kept in the folder's json (=tokens.json=, =tiles.json=, =images.json=).
@@ -326,20 +368,31 @@ func RequestDndDungeonPictures(w http.ResponseWriter, r *http.Request) {
 		}
 		return strings.ToLower(pics[i].Name) < strings.ToLower(pics[j].Name)
 	})
-	// The shared folder's after the map's own (unless they are the same).
-	shared, hasShared := sharedDir()
-	if hasShared {
-		if top := filepath.Join(shared, folder); filepath.Clean(top) != filepath.Clean(dir) {
-			more := walkShow(top, sharedPrefix+folder+"/", folder, true, cats)
-			sort.Slice(more, func(i, j int) bool {
-				if more[i].Category != more[j].Category {
-					return more[i].Category < more[j].Category
-				}
-				return strings.ToLower(more[i].Name) < strings.ToLower(more[j].Name)
-			})
-			pics = append(pics, more...)
+	// The shared folders' after the map's own (unless one is the map's own),
+	// each in turn; a path already listed by an earlier one is that one's.
+	shareds := sharedDirs()
+	hasShared := len(shareds) > 0
+	more := []showPicture{}
+	listed := map[string]bool{}
+	for _, shared := range shareds {
+		top := filepath.Join(shared, folder)
+		if filepath.Clean(top) == filepath.Clean(dir) {
+			continue
+		}
+		for _, pic := range walkShow(top, sharedPrefix+folder+"/", folder, true, cats) {
+			if !listed[pic.Path] {
+				listed[pic.Path] = true
+				more = append(more, pic)
+			}
 		}
 	}
+	sort.SliceStable(more, func(i, j int) bool {
+		if more[i].Category != more[j].Category {
+			return more[i].Category < more[j].Category
+		}
+		return strings.ToLower(more[i].Name) < strings.ToLower(more[j].Name)
+	})
+	pics = append(pics, more...)
 	list := []string{}
 	for c := range cats {
 		list = append(list, c)

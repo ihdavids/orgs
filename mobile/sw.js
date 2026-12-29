@@ -11,10 +11,11 @@
 import { flush } from './js/outbox.js';
 import { put } from './js/db.js';
 
-const CACHE = 'orgs-m-2';
+const CACHE = 'orgs-m-3';
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'js/app.js', 'js/api.js', 'js/db.js', 'js/outbox.js', 'js/views.js', 'js/ui.js',
+  'js/money.js', 'js/moneyview.js', 'js/ledgerq.js',
 ];
 
 self.addEventListener('install', (e) => {

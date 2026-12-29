@@ -190,7 +190,7 @@ func RequestMobileConfig(w http.ResponseWriter, r *http.Request) {
 	active, done := ParseTodoStates(Conf().Server.DefaultTodoStates)
 	cfg := common.MobileConfig{Ok: true, User: user, Version: common.Version, Index: GetDb().ReloadIndex,
 		Capture: t.Name, Templates: names, Inbox: mobileInbox(t), TodoKeys: active, DoneKeys: done,
-		Map: featureOn(mapFeature), Voice: whisperManaged() || strings.TrimSpace(voiceSettings().Url) != ""}
+		Map: featureOn(mapFeature), Voice: whisperManaged() || strings.TrimSpace(voiceSettings().Url) != "", Ledger: featureOn("ledger")}
 	if pushOn() {
 		if k, err := pushKeys(); err == nil {
 			cfg.PushKey = k.Public

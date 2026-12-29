@@ -1,4 +1,4 @@
-#+TITLE: Optional org packages: checklists, edna, noter, remark, expiry, recur, budgets, contents, review, recipes, ledgers
+#+TITLE: Optional org packages: checklists, edna, noter, remark, expiry, recur, budgets, contents, review, recipes, finances
 #+DOC_SECTION: Editing
 
 * Turning them on
@@ -654,13 +654,16 @@
       noPictures: false      # keep the picture's url instead of saving it
   #+END_SRC
 
-* Ledger journals (ledger-mode, ob-ledger)
+* Finances: ledger, hledger and beancount (ledger-mode, ob-ledger, beancount-mode)
 
-  Money kept the way ledger and hledger keep it - plain-text transactions -
-  in source blocks of an org file, or in =.ledger=, =.journal=, =.hledger= and
-  =.dat= files under the org directories. With =features: ledger:= on, orgs
-  reads them itself: balances, registers, monthly totals and checks work
-  without ledger or hledger installed.
+  Money kept the way ledger, hledger and beancount keep it - plain-text
+  transactions - in source blocks of an org file (=ledger=, =hledger=,
+  =beancount=), or in =.ledger=, =.journal=, =.hledger=, =.dat=, =.beancount=
+  and =.bean= files under the org directories. With =features: ledger:= on,
+  orgs reads them itself: balances, registers, monthly totals and checks work
+  without ledger, hledger or beancount installed, and transactions are
+  written for you - typed in a line, asked for, imported from a bank's CSV -
+  in the syntax and layout of the file they go into.
 
   #+BEGIN_SRC org
   ,* Accounts
@@ -705,11 +708,178 @@
    | Assertions     | =Assets:Bank  $-50 = $950= checked; =Assets:Bank  = $950= with no amount is an assignment; ===, =*= as hledger has them |
    | Metadata       | =; :tag1:tag2:= and =; Key: value= on a transaction or a posting |
    | Directives     | =account=, =commodity= (and its =format=), =include= (only inside the org directories), =alias a=b= and =alias /re/=b=, =apply account=, =D=, =P= prices, =Y=/=year=, =comment= ... =end comment= |
-   | Skipped, with a warning | periodic =~= and automated === transactions, value expressions, directives it does not know |
+   | Periodic       | =~ monthly= transactions are kept as budgets (not counted in balances) |
+   | Skipped, with a warning | automated === transactions, value expressions, directives it does not know |
 
    An unbalanced transaction, a failed assertion, a date that is not a day
    and an amount that does not read are errors, each at the line it is on -
    the org file's own line for a block.
+
+** Beancount
+
+   A =.beancount= file (or =.bean=, or a =beancount= source block) is read
+   into the same journal, so every report, chart and check works on it:
+
+   | Transactions | =2026-12-20 * "Safeway" "weekly shop" #food ^receipt-12=, flags =*=, =!=, =txn= and the letters; a lone narration; metadata lines =key: "value"= on the transaction and on postings |
+   | Amounts      | =45.10 CAD=, expressions =(40 + 5.10) CAD= |
+   | Costs        | ={100.00 CAD}=, ={{1000 CAD}}=, ={100 # 5 CAD}=, a lot's date and label; ={}= on a sale takes the lots it holds, oldest first, and costs what they cost (so the gain balances itself) |
+   | Directives   | =open= (with currencies), =close=, =commodity=, =balance= (at the start of its day, subaccounts included, =~ tolerance=), =pad=, =price=, =option=, =include=, =pushtag=/=poptag=, =pushmeta=/=popmeta=; =note=, =document=, =event=, =query= and =custom= are kept for reports |
+   | Checks       | an account used before it is opened, after it is closed, or in a currency its =open= does not allow; a failed =balance=; a =pad= nothing uses. The =auto_accounts= plugin turns the open check off; other plugins are noted, not run |
+
+   Unlike bean-check, lots are booked in the order the file is written, FIFO
+   whatever the account's booking method. One org file may hold ledger and
+   beancount blocks together: they are read in order as one journal.
+
+** Writing transactions
+
+   Every write goes into a file's own syntax and layout - its date
+   separator, indent and the column its amounts line up on (left or right
+   edge) - after the last transaction of its day, and touches no other line.
+   An entry the journal would read with an error (it does not balance, a
+   balance assertion fails) is refused with the reason and nothing is
+   written. In beancount, an account the journal never opened is opened on
+   the transaction's day.
+
+   #+BEGIN_SRC sh
+   orgs ledger add Safeway 45.10 groceries          # payee, amount, what it was for
+   orgs ledger add Safeway 40+5.10 groc from visa   # sums work; accounts by a word or two
+   orgs ledger add Safeway                          # the payee's last transaction again, today
+   orgs ledger add -date yesterday Acme 3000 salary to chequing
+   orgs ledger add                                  # asked for each part, as hledger add asks
+   orgs ledger add -source home -create -dialect beancount Cafe 4.50 CAD coffee
+   orgs ledger tx safeway -period 'this year'       # transactions, newest first, file:line each
+   orgs ledger accounts gro                         # what an account query finds, with balances
+   orgs ledger payees
+   #+END_SRC
+
+   An account is found by its parts' beginnings: =ex:gro=, =ex gro= and
+   =groc= all find =Expenses:Food:Groceries=; one written in full that
+   matches nothing starts a new account. With no account, a known payee's
+   usual one is used, and with no =from= the money comes from the account
+   it came from last time (else the most used bank or card). An income
+   account takes the amount as income. =-status=, =-note=, =-tags= and
+   =-date= (=today=, =yesterday=, =fri=, =-2d=, =2026-12-20=) set the rest;
+   in a terminal the lines are shown before they are written (=-yes= skips
+   the question).
+
+   With no =-source= it goes to the journal with the most transactions; an
+   org file's last ledger block, or =-block NAME=. =-create= makes a file
+   that is not there, ledger's syntax unless =-dialect hledger= or
+   =beancount= says otherwise.
+
+   On the phone (=orgs pair=), *Add* › *Money* (or *More* › *Money*) is the
+   same entry for one thumb: a keypad that adds up =40+4.10=, the payee
+   picked from the journal's (its usual account filled in, its last amount
+   a tap away), the account it was paid from remembered, and the lines
+   shown before they are written. With no signal it is kept on the phone
+   and written when the server is back, in the order entered; an entry the
+   journal refuses stays there, marked, until it is fixed.
+
+** Importing from the bank
+
+   #+BEGIN_SRC sh
+   orgs ledger import december.csv -account chequing
+   orgs ledger import december.ofx                 # OFX, QFX, QBO
+   orgs ledger import statement.xml                # ISO 20022 CAMT .052/.053/.054
+   orgs ledger import december.csv -rules chequing.csv.rules -yes
+   orgs ledger import december.ofx -sort           # categorise as you go
+   #+END_SRC
+
+   A bank's CSV export, its OFX or QFX download (Quicken's and QuickBooks'
+   files are OFX too) and a European bank's CAMT statement are all read the
+   same way, told apart by what is in them. Each line becomes a transaction
+   to review:
+
+   - the account a rule names (=rule=);
+   - else the one the journal teaches (=learned=). Every earlier
+     transaction is an example: the words of its payee and of the bank's
+     description, whether money came in or went out and roughly how much,
+     and where that payee's lines went before. So a $4 coffee and a $1,850
+     rent at the same place read apart. Correcting a guess is just writing
+     the right account: the next import learns from it, nothing to train;
+   - else =Expenses:Unknown= / =Income:Unknown=, with the likeliest
+     accounts shown beside it.
+
+   A line already written is marked and left out unless =-all=: first by
+   the bank's own id for it (an OFX =FITID=, a CAMT reference), which every
+   imported transaction keeps as =ref:= metadata, so an overlapping download
+   next month adds nothing twice; then by the same amount on the account
+   within three days, which catches what was typed in by hand. A line the
+   bank marks pending is written =!= (pending). The bank's description is
+   kept as =desc:= metadata.
+
+   An OFX or CAMT file names its account by number. Say once which account
+   that is, and every file finds it by itself:
+
+   #+BEGIN_SRC ledger
+   account Assets:Bank:Chequing
+       ; number: 12345678
+   account Liabilities:Visa
+       ; card: ****4111
+   #+END_SRC
+
+   (beancount: =number: "12345678"= under the =open=; =iban:= works too, and
+   the last four digits are enough.) When the file carries the bank's
+   closing balance, the import says whether the books will agree with it
+   once the new lines are written, or by how much they won't.
+
+   =-sort= (or yes to "Sort the uncategorised now?") asks for each unknown
+   line in turn: a number picks a suggestion, a few words find an account,
+   =s= skips the line. Answer yes to "always for lines like this?" and a
+   rule is written to the rules file (=FILE.rules= beside the bank file
+   unless =-rules= names one) and applied to the rest of the file at once.
+   =orgs ledger rules learn 'SAFEWAY #4533' groceries -rules bank.rules
+   -payee Safeway= writes one by hand; =orgs ledger rules= lists the rules
+   files under the org directories and =rules show FILE= prints one. Rules are hledger's CSV rules (=skip=,
+   =fields=, =date-format=, =currency=, =account1=, =account2=,
+   =description=, =comment=, =if= blocks with =skip=), so a rules file made
+   for hledger works as it is; =FILE.csv.rules= beside the CSV is used
+   without being named. With no rules, the header row says which column is
+   which.
+
+   #+BEGIN_SRC conf
+   account1 Assets:Bank:Chequing
+   date-format %m/%d/%Y
+
+   if PAYROLL ACME
+     account2 Income:Salary
+     description Acme payroll
+
+   if MONTHLY FEE
+     skip
+   #+END_SRC
+
+** Receipts and statements
+
+   #+BEGIN_SRC sh
+   orgs ledger attach IMG_2041.jpg -to home.ledger:212 -key receipt
+   orgs ledger attach dec.pdf -account chequing -date 2026-12-31
+   orgs ledger docs chequing
+   #+END_SRC
+
+   A receipt or statement is filed the way Fava files them, in a documents
+   folder under its account and day
+   (=documents/Expenses/Food/Groceries/2026-12-03.IMG_2041.jpg=), and with
+   =-to= linked from the transaction by one added line, =; receipt:
+   documents/…= (=document:= or =statement:= with =-key=). The folder is
+   beancount's =option "documents"=, else =documents/= beside the main
+   journal. =docs= lists every document the books know of: those lines,
+   beancount =document= directives, and any file in the folder named
+   =DAY.name= under an account the journal has, with the ones that have gone
+   missing marked.
+
+** Reconciling
+
+   #+BEGIN_SRC sh
+   orgs ledger reconcile chequing -statement 3669.90   # tick postings off a statement
+   orgs ledger clear home.ledger:212                   # one line cleared (-status '!' or none)
+   #+END_SRC
+
+   =reconcile= lists the account's uncleared postings numbered, with the
+   running balance, and clears the ones picked (=1-3,5=, =a=), saying
+   whether the cleared balance then matches the statement. The mark goes on
+   the posting's line when the posting has its own, else on the
+   transaction's, keeping the amount on its column.
 
 ** Reports
 
@@ -730,7 +900,8 @@
    Words after the report are account regular expressions, any of which may
    match, as ledger's are; =not= leaves the next ones out. Periods are said in
    words: =this month=, =last year=, =2026=, =2026-11=, =nov=, =q3=, =from
-   2026-01-01 to 2026-04-01=, =jan..mar=, =since last month= - the end is not
+   2026-01-01 to 2026-04-01=, =jan..mar=, =since last month=, =ytd=, =last 12
+   months= - the end is not
    included. =-json= gives the rows.
 
    A dynamic block writes a report into the file as an org table, refreshed
@@ -748,16 +919,394 @@
    ,#+END:
    #+END_SRC
 
-   =:report= is =balance=, =register=, =monthly= or =check=; =:source= is
+   =:report= is =balance=, =register=, =monthly=, =check= or any of the
+   reports below (=:report income :interval quarterly=); =:source= is
    another journal (the file the block is in when it has ledger blocks,
    every journal otherwise); =:block=, =:account=, =:period=, =:begin=,
-   =:end=, =:depth= and =:real= as above.
+   =:end=, =:depth= and =:real= as above, and =:interval=, =:value=,
+   =:commodity= and =:limit= for the reports that take them.
+
+** Statements and the rest of the reports
+
+   Everything hledger, Fava and Paisa answer, worked out by orgs:
+
+   | Report                 | Also                     | What it is                                                     |
+   |------------------------+--------------------------+----------------------------------------------------------------|
+   | =income=               | =is=, =pnl=              | income and expenses by interval, with net income (=hledger is=) |
+   | =balancesheet=         | =bs=                     | assets and liabilities at each interval's end, net worth        |
+   | =balancesheet-equity=  | =bse=                    | the same with equity                                           |
+   | =cashflow=             | =cf=                     | how the cash accounts moved                                    |
+   | =trial=                | =tb=                     | every account at cost; totals zero when the books balance       |
+   | =networth=             | =nw=                     | month ends: assets, liabilities, invested, gain, savings rate  |
+   | =holdings=             | =investments=            | units, average cost, price, gain, realised gain, XIRR, weight  |
+   | =allocation=           |                          | what the assets are held in, by commodity                      |
+   | =budget=               |                          | budget against actual by account and interval                  |
+   | =flow=                 | =sankey=                 | income into spending and savings                               |
+   | =calendar=             | =daily=                  | spending day by day                                            |
+   | =payees=               | =top=                    | who the money went to                                          |
+   | =recurring=            | =subscriptions=, =bills= | what repeats, what it costs a month, when it is next due        |
+   | =goals=                |                          | savings goals, pace and when they arrive                       |
+   | =commodities=          | =prices=                 | the latest price of each, its change, what is held             |
+   | =events=               |                          | the journal's =event= directives                               |
+   | =stats=                |                          | the journal in numbers                                         |
+
+   #+BEGIN_SRC sh
+   orgs ledger is -p 2026 -i quarter       # a column a quarter, a total and an average
+   orgs ledger bs -i month -value cost     # at cost, not at the day's prices
+   orgs ledger holdings -commodity EUR
+   orgs ledger recurring                   # subscriptions and bills, and when each is due
+   orgs ledger report                      # every report and its other names
+   orgs ledger dashboard                   # net worth, this month, budget, bills, goals
+   orgs ledger is -org >> finance.org      # the org table itself
+   orgs ledger -f books.ledger bs -i year  # a file here, no server
+   #+END_SRC
+
+   [[file:images/cli-ledger-reports.png]]
+
+   *Values.* With =P= prices (or beancount =price= directives, or the
+   =@= of a purchase) reports value at the day's price (=market=); =-value
+   cost= values at what was paid, =-value units= shows the commodities
+   themselves. hledger's =-V=, =-B=, =-X EUR= and =-M=/=-Q=/=-Y= say the
+   same in a =:cmdline=. Prices are used directly, inverted, or through one
+   other commodity; the price of a day is the latest on or before it. A
+   sale written =-4 AAPL {$190.00} @ $210.00= balances at the =@= price as
+   hledger does; ledger itself balances it at the ={}= cost and wants the
+   gain posted.
+
+   *Intervals.* =-interval= (=-i=) is =day=, =week=, =month=, =quarter=,
+   =year= or =none= (one column for the whole period). Statements have one
+   column when none is asked for; net worth is monthly.
+
+** Budgets
+
+   A budget can be written three ways, and every report reads all three:
+
+   - the journal's own periodic transactions (=~ monthly=, ledger and
+     hledger), each posting to a non-asset account a budget line;
+   - beancount's =custom "budget" Expenses:Food "monthly" 400.00 USD=
+     (Fava's);
+   - an org table named =budget= (or =budget-anything=) in any org file:
+     =Account= (or =Category=), an amount column (=Monthly=, =Yearly=,
+     =Weekly= or =Amount=), and if you like =Period= and =From=.
+
+   An account budgeted in more than one place goes by the strongest: an org
+   table over =custom= lines over =~= entries. Two table rows for one
+   account and the same =From= keep the later one, so a budget copied into
+   a second file counts once. A =From= dates a change: a row from
+   2026-07-01 replaces an earlier one from then on.
+
+   #+BEGIN_SRC org
+   ,#+NAME: budget
+   | Account                 | Monthly | Notes        |
+   |-------------------------+---------+--------------|
+   | Expenses:Housing        |    2100 |              |
+   | Expenses:Food:Groceries |     450 |              |
+   | Expenses:Food:Dining    |     150 | eat out less |
+   |-------------------------+---------+--------------|
+   | Total                   |    2700 |              |
+   ,#+TBLFM: @>$2=vsum(@I..@II)
+   #+END_SRC
+
+   =orgs ledger budget= shows this month with a bar an account (red past
+   the budget); =-p 2026= the whole year in one column, =-p 2026 -i month=
+   a column a month. Spending nothing budgets is said as /unbudgeted/.
+
+   =orgs ledger budget -new finance/budget.org= writes a budget file to
+   start from: what is already budgeted, then the average month of the last
+   =-months= (6) for spending nothing covers, rounded up; then this month's
+   budget, the year by month and where the money went as dynamic blocks,
+   and a goals table. =-dry-run= prints it instead.
+
+** Goals
+
+   An org table named =goals=: =Goal=, =Target=, =Accounts= (patterns, as
+   reports take them) and, if there is a date to reach it by, =By=.
+
+   #+BEGIN_SRC org
+   ,#+NAME: goals
+   | Goal           | Target | Accounts            | By         |
+   |----------------+--------+---------------------+------------|
+   | Emergency fund |  40000 | Assets:Bank:Savings | 2027-06-30 |
+   | House deposit  |  80000 | Assets:Invest       | 2029-12-31 |
+
+   ,#+BEGIN: ledger :report goals
+   ,#+END:
+   #+END_SRC
+
+   The report says how far each has come, what it takes a month to make the
+   date, the pace of the last six months and when that pace arrives.
+
+** The year ahead
+
+   #+BEGIN_SRC sh
+   orgs ledger forecast -low 500
+   orgs ledger forecast -until 'next 6 months' -low 'Liabilities:Visa $3000'
+   orgs ledger forecast -whatif 'scale Expenses:Food -10% from 2027-01; once Expenses:Car $5000 on 2027-03-01'
+   orgs ledger forecast -new forecast.org     # a what-if table and both forecasts, to keep
+   #+END_SRC
+
+   A forecast runs the cash accounts forward a year (=-until= says how
+   far), from three things:
+
+   - the journal's =~= periodic entries;
+   - payments that come round on their own: rent, pay, bills (the
+     =recurring= report's);
+   - the typical month of everything else: groceries, eating out, fuel,
+     averaged over the last six complete months. Only accounts used in at
+     least three of those months count, so a one-off purchase is left out.
+
+   An account any of the first two already covers is not counted again.
+   You get month by month money in and out, each account's balance, net
+   worth, each account's lowest point and when, the next 30 days' payments,
+   and your goals: when each is reached, and what it needs a month to be
+   reached in time. =-low 500= warns before any bank account goes below
+   $500, and an account going below zero is always flagged as an
+   overdraft. A card is named on its own (=-low 'Liabilities:Visa $3000'=)
+   and then warns when it owes more.
+
+   *What if.* Each change is one line:
+   - =scale Expenses:Food -10% from 2027-01=
+   - =monthly Expenses:Daycare $800 from 2027-09 until 2029-06=
+   - =once Expenses:Car $5000 on 2027-03-01=
+   - =stop Netflix from 2027-01= (or =stop account Expenses:Gym=)
+
+   Give the lines to =-whatif= (=;= between them), or keep them in a table
+   whose first column holds them and name it with =:scenario=. The report
+   then shows both paths, side by side where it matters.
+
+   #+BEGIN_SRC org
+   ,#+NAME: whatif
+   | Change                                   | Why          |
+   |------------------------------------------+--------------|
+   | scale Expenses:Food -10% from 2027-01    | eat out less |
+
+   ,#+BEGIN: ledger :report forecast :low 500 :scenario whatif
+   ,#+END:
+   #+END_SRC
+
+   A name with a space, or with one of the words =from=, =on=, =until=,
+   =to= or =cash= in it, goes in quotes: =stop "Work From Home Co"=,
+   =monthly "Expenses:Day care" $900=.
+
+   A regular transfer to savings (the same amount in three of the last six
+   months) carries on in the forecast too.
+   A card you pay from the bank every month (three of the last six) is
+   paid off in the forecast too: in full, on the day you usually pay it,
+   from the account you usually pay it from, including whatever a what-if
+   puts on it. A =~= entry for the payment replaces that guess;
+   =:payoffs no= (=payoffs=no= on the endpoint) leaves cards unpaid.
+
+** Envelopes
+
+   #+BEGIN_SRC sh
+   orgs ledger envelopes -new envelopes.org   # started from the budget
+   orgs ledger envelopes                      # this month
+   orgs ledger envelopes -p 2027 -reset       # overspending starts each month at zero
+   #+END_SRC
+
+   Envelope budgeting, as YNAB does it, from an org table named
+   =envelopes=: one row an envelope (an account and everything under it),
+   one column a month, holding what you gave it that month.
+
+   #+BEGIN_SRC org
+   ,#+NAME: envelopes
+   | Envelope                | 2026-12 | 2027-01 |
+   |-------------------------+---------+---------|
+   | Expenses:Food:Groceries |  450.00 |  450.00 |
+   | Dining                  |  150.00 |  120.00 |
+   #+END_SRC
+
+   The report shows each envelope's month: given, spent, and what is left,
+   which carries into next month. Overspending carries over too, as a
+   negative, unless =-reset= (=:reset t=). /To be assigned/ is the income
+   received since the first month less everything given out: bring it to
+   zero. Spending no envelope covers is shown on its own row. A short name
+   (=Dining=) finds the one account ending that way.
+
+** Investments and tax
+
+   #+BEGIN_SRC sh
+   orgs ledger lots                             # every lot held: bought when, cost, value, gain
+   orgs ledger gains -p 2026                    # what was sold this year, lot by lot
+   orgs ledger gains -p 2026 -method average    # Canada's adjusted cost base
+   orgs ledger gains -yearstart 04-06           # a UK tax year
+   orgs ledger investment-income -p 2026        # dividends, interest, tax withheld
+   orgs ledger currencies -currencies CAD,USD   # everything in two currencies at once
+   #+END_SRC
+
+   A purchase is a lot: =10 VTI @ $240= (or ={$240}=, beancount's way).
+   A sale takes lots in the order =-method= says: =fifo= (the default),
+   =lifo=, =hifo= (the dearest first, the smallest gain), =average= (one
+   pool a commodity and account; with =pool: true= in the settings, one
+   pool across accounts, the CRA's rule), or =specific=, the lot a sale
+   names: =-5 VTI {$250} @ $280= sells from the $250 lot at $280, in
+   ledger, hledger and beancount alike. A lot held longer than a year
+   (=-longterm=) is long term. A loss with the same thing bought within 30
+   days either side (=-wash=) is flagged as a wash sale (a superficial
+   loss, in Canada). Gains are added up by tax year, short and long term
+   apart, which is what Schedule D and form 8949 ask for.
+
+   Investment income is what =Income= accounts named dividend, interest,
+   distribution or coupon received, with what =Expenses= accounts named
+   tax or withholding took from it, by tax year. Every one of these is a
+   dynamic block too (=:report gains :method average=).
+
+   The rules can live in the settings instead of on every command:
+
+   #+BEGIN_SRC yaml
+   ledger:
+     lots:
+       method: fifo
+       methodFor: {"Assets:TFSA": average}
+       yearStart: "01-01"
+     currencies: [CAD, USD]
+   #+END_SRC
+
+** Prices
+
+   #+BEGIN_SRC sh
+   orgs ledger prices fetch -dry-run      # what it would write
+   orgs ledger prices fetch               # the last 30 days, into prices.ledger
+   orgs ledger prices fetch -from 2026-01-01
+   #+END_SRC
+
+   Market values need prices: =P 2026-12-22 VTI $281.00= lines (beancount:
+   =price=). orgs can fetch them for what the books hold, but *only from
+   sources you name*; with none in the settings nothing is ever fetched.
+   A source is sent the symbol and the days and nothing else: no account,
+   amount or holding leaves the machine.
+
+   #+BEGIN_SRC yaml
+   ledger:
+     prices:
+       file: prices.ledger      # beside the main journal; include it from there
+       sources:
+         - name: ecb            # exchange rates, no key
+         - name: yahoo
+         - name: alphavantage
+           apiKey: keyring:alphavantage
+       symbols:
+         VTI: yahoo:VTI
+         EUR: ecb:EUR
+   #+END_SRC
+
+   A commodity can say where its price comes from in the journal itself,
+   =commodity VTI= with =; price: yahoo:VTI= under it, or beancount's
+   =price: "USD:yahoo/VTI"= metadata. Days the books already price are
+   skipped, so fetching twice adds nothing.
+
+** Queries
+
+   #+BEGIN_SRC sh
+   orgs ledger query "SELECT account, sum(position) WHERE account ~ 'Expenses' AND year = 2026 GROUP BY 1 ORDER BY 2 DESC"
+   orgs ledger query "BALANCES FROM year = 2026"
+   orgs ledger query "JOURNAL 'Visa'"
+   orgs ledger query "SELECT account, month, sum(number) WHERE account ~ 'Food' GROUP BY 1, 2 PIVOT BY account, month" -org
+   orgs ledger query "..." -save food        # keep it; query ls lists them, -saved food runs one
+   #+END_SRC
+
+   Questions the reports do not answer, in a query language modelled on
+   beancount's BQL. It works over ledger, hledger and beancount books
+   alike, and needs no beancount installed. A row is a posting:
+   =date=, =payee=, =narration=, =account=, =position=, =number=,
+   =currency=, =tags=, =links=, =meta('key')= and more; =sum=, =count=,
+   =first=, =last=, =min=, =max=; =units()=, =cost()= and =value()= of a
+   position; =FROM= picks transactions (=FROM year = 2026 CLOSE ON
+   2026-07-01=), =WHERE= postings. A mistake says where it is and what was
+   probably meant: =unknown column 'acount' at 1:8 (did you mean
+   account?)=.
+
+   In org a query is a source block, run where it is:
+
+   #+BEGIN_SRC org
+   ,#+NAME: food-by-month
+   ,#+BEGIN_SRC bql
+   SELECT month, sum(position) WHERE account ~ 'Food' AND year = 2026 GROUP BY month
+   ,#+END_SRC
+   #+END_SRC
+
+   A named =bql= block is a saved query: =RUN food-by-month= runs it, and
+   worg, VS Code and =orgs ledger query ls= list it. A =beancount= block
+   whose =:cmdline= is a query is answered the same way when =bean-query=
+   is not installed. As a dynamic block, kept with the report it belongs
+   to:
+
+   #+BEGIN_SRC org
+   ,#+BEGIN: ledger :report query :query "SELECT payee, sum(position) WHERE account ~ 'Dining' GROUP BY payee ORDER BY 2 DESC LIMIT 10"
+   ,#+END:
+   #+END_SRC
+
+** A finance file: reports kept as org
+
+   =orgs ledger save finance/2026.org -p 2026= writes an org file of
+   reports: a summary, then a heading a report, each a dynamic block
+   already filled in (and a =#+PLOT:= on net worth). It is plain org: it
+   exports to html, pdf, LaTeX or anything else orgs exports to, lives in
+   git beside the journal, and =orgs dblock= (or opening it in worg)
+   brings it up to date. =-kinds income,balancesheet,networth,budget= picks
+   the reports; =-force= replaces a file that exists.
+
+** Invoices
+
+   An invoice is an org heading with an =:INVOICE:= property and a table of
+   lines; the rest are properties:
+
+   #+BEGIN_SRC org
+   ,* INV-2026-004 Acme Corp
+   :PROPERTIES:
+   :INVOICE:  INV-2026-004
+   :CLIENT:   Acme Corp
+   :DATE:     2026-12-22
+   :DUE:      2027-01-21
+   :CURRENCY: $
+   :TAX:      HST 13%
+   :END:
+   | Description   |  Qty | Rate |  Amount |
+   |---------------+------+------+---------|
+   | Design review | 5.75 |  140 |  805.00 |
+   ,#+TBLFM: $4=$2*$3;%.2f
+   #+END_SRC
+
+   #+BEGIN_SRC sh
+   orgs ledger invoices                                   # every invoice, what is owed and overdue
+   orgs ledger invoice new acme -timesheet lastmonth      # the client's clocked time, priced
+   orgs ledger invoice new 'Globex' -clock work.org:12 -rate 120
+   orgs ledger invoice post INV-2026-004                  # the sale into the journal
+   orgs ledger invoice paid INV-2026-004 -account Assets:Bank:Chequing
+   orgs ledger invoice show INV-2026-004 -html acme.html  # the printable page
+   orgs ledger invoice open INV-2026-004                  # the page in a browser: print it to PDF
+   #+END_SRC
+
+   =-timesheet= bills the client's time as =orgs timesheet= counts it: its
+   rates, rounding and billable rules from =invoice:= in the settings,
+   which also give the sender, payment lines, accent and logo, and each
+   client's name, currency, tax and days to pay. =-clock FILE:LINE= bills
+   the time clocked under one heading, =-tag= on headings with a tag.
+
+   /post/ writes the sale - the receivable, the income
+   (=Income:Consulting= unless =:INCOME_ACCOUNT:= says) and each tax
+   (=Liabilities:Tax:HST=) - tagged =invoice: INV-…=; /paid/ moves it from
+   the receivable to the bank, posting the sale first when it never was.
+   The status follows: draft, sent, overdue, paid (or void). =orgs
+   invoice=, the clock-time invoice printed from the timesheet, is
+   unchanged and still there; these are invoices kept in org.
+
+** ledger, hledger and bean-query themselves
+
+   =orgs ledger tools= says which are installed where the server runs, and
+   =orgs ledger run hledger bs -M --depth 2= runs one over a journal - its
+   reports only, read from standard input, with flags that name another
+   file, write one or start a pager refused, and 30 seconds to answer. Flags
+   for orgs go before =run=: =orgs ledger -source books.journal run hledger
+   roi=.
 
 ** Running a block
 
-   Running a =ledger= block runs =ledger -f= as before, and an =hledger=
-   block now runs =hledger -f= (it used to run ledger). When the program is
-   not installed and the feature is on, orgs answers the block itself for a
+   Running a =ledger= block runs =ledger -f= as before, an =hledger= block
+   =hledger -f=, and a =beancount= block =bean-query= with the =:cmdline=
+   as its query. When the program is not installed and the feature is on,
+   orgs answers the block itself (a beancount block with no =:cmdline= gives
+   its balance) for a
    =:cmdline= of =bal=, =reg= or =accounts= with =-p=, =-b=, =-e=,
    =--depth=, =--real=, =--flat= and account patterns; anything else says to
    install ledger. A journal with an error answers with the error, as

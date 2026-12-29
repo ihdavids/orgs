@@ -254,3 +254,103 @@ main { max-width: 720px; margin: 0 auto; }
 .pair p { color: var(--dim); margin: 0; }
 .pair .code { text-align: center; font-size: 22px; letter-spacing: .15em; font-family: ui-monospace, Menlo, monospace; text-transform: uppercase; }
 .pair .primary { margin: 0; width: 100%; padding: 14px; }
+
+/* Money (moneyview.js): the amount, chips to pick from, and a keypad for one thumb. */
+.money { padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.m-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px 6px; }
+.m-top { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.m-sign {
+  border: 1px solid var(--line); background: var(--raised); color: var(--text); border-radius: 16px;
+  padding: 5px 14px; font-size: 14px; font-weight: 650; min-height: 32px;
+}
+.m-sign::before { content: "−  "; color: var(--bad); }
+.m-sign.m-in::before { content: "+  "; color: var(--done); }
+.m-from {
+  margin-left: auto; border: 0; background: none; padding: 6px 2px 6px 10px; min-height: 36px; font-size: 15px;
+  color: var(--text); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.m-from small { color: var(--dim); font-size: 13px; }
+.m-from b { font-weight: 650; }
+.m-from b.bad { color: var(--bad); }
+.m-last { color: var(--dim); }
+.m-last b { color: var(--text); font-weight: 650; }
+.m-payrow { display: flex; gap: 8px; align-items: center; }
+.m-payrow .m-payee { flex: 1; min-width: 0; }
+.m-notebtn { width: 46px; height: 46px; border-radius: 23px; font-size: 18px; color: var(--dim); flex: none; }
+.m-notebtn.on { color: var(--accent); border-color: var(--accent); }
+.m-dates { flex-wrap: wrap; overflow: visible; }
+.m-amountwrap { position: relative; }
+.m-amount { text-align: right; }
+.m-amount-input {
+  position: absolute; inset: 0; width: 100%; opacity: 0; border: 0; padding: 0; background: none;
+  text-align: right; font-size: 40px; font-weight: 300; font-variant-numeric: tabular-nums; outline: none; caret-color: var(--accent);
+}
+.m-amountwrap.editing .m-amount-input { opacity: 1; top: auto; height: 50px; }
+.m-amountwrap.editing .m-total { visibility: hidden; }
+.m-expr { font-size: 14px; color: var(--dim); min-height: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.m-total { font-size: 40px; line-height: 1.1; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.m-total.m-zero { color: var(--dim); }
+.m-total.m-in { color: var(--done); }
+.m-signch { font-size: 28px; margin-right: 6px; color: var(--dim); vertical-align: .18em; font-weight: 400; }
+.m-none { align-self: center; }
+.m-sec { display: flex; flex-direction: column; gap: 6px; }
+.m-label { font-size: 12px; font-weight: 650; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+.m-payee { font-size: 17px; padding: 10px 12px; }
+.m-chips {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px;
+  scroll-padding: 0 16px; -webkit-overflow-scrolling: touch;
+}
+.m-chips::-webkit-scrollbar { display: none; }
+.m-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 13px;
+  border: 1px solid var(--line); border-radius: 19px; background: var(--surface); color: var(--text);
+  font-size: 15px; white-space: nowrap;
+}
+.m-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.m-more { color: var(--dim); }
+.m-pick small { color: var(--dim); font-size: 13px; }
+.m-pick b { font-weight: 600; }
+.m-pick b.bad { color: var(--bad); }
+.m-status .m-mark { font-weight: 800; }
+.m-stc .m-mark { color: var(--done); }
+.m-stp .m-mark { color: var(--warn); }
+.m-stu .m-mark { color: var(--dim); }
+.m-date-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.m-note { font-size: 15px; padding: 9px 12px; }
+.m-lines { min-height: 20px; font-size: 13px; }
+.m-pre {
+  margin: 2px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--raised); color: var(--text);
+  font: 12px/1.45 ui-monospace, Menlo, monospace; overflow-x: auto; white-space: pre;
+}
+.m-where { color: var(--dim); font-size: 12px; }
+.m-where b { color: var(--text); font-weight: 600; }
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.key {
+  min-height: 50px; border: 0; border-radius: 12px; background: var(--surface); color: var(--text);
+  font-size: 24px; font-weight: 400; font-variant-numeric: tabular-nums; box-shadow: 0 1px 0 var(--line);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.key.op { background: var(--raised); color: var(--accent); font-weight: 600; }
+.key:active { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.m-savebar { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.m-savebar .primary { margin: 0; min-height: 50px; font-size: 17px; border-radius: 12px; }
+.m-another {
+  min-height: 50px; border-radius: 12px; border: 1px solid var(--accent); background: none; color: var(--accent);
+  font-weight: 650; font-size: 15px;
+}
+.m-another.danger { border-color: var(--bad); color: var(--bad); }
+.m-savebar button:disabled { opacity: .45; }
+.money.typing .keypad { display: none; }
+.m-history { margin: 4px -16px 0; }
+.m-rowbtn { width: 100%; border: 0; text-align: left; align-items: center; }
+.m-amt { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
+.m-amt.m-in { color: var(--done); }
+.m-msg { flex-basis: 100%; }
+.badge.m-b-ok { color: var(--done); }
+.badge.m-b-q { color: var(--pending); }
+.badge.m-b-bad { color: var(--bad); }
+.row.stuck .inner { background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.m-refused { font-size: 14px; background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.m-offline span { color: var(--dim); font-size: 14px; }
+.m-offline code { font-size: 12px; }
+@media (max-height: 700px) { .key { min-height: 44px; font-size: 22px; } .m-total { font-size: 34px; } }

@@ -35,6 +35,8 @@ type MobileConfig struct {
 	// Whether the map (features.mapView) and voice (voice:) are there.
 	Map   bool
 	Voice bool
+	// Whether money entry (features.ledger) is on.
+	Ledger bool
 }
 
 // MobileQuick is POST /mobile/quick: a quick add line read the way it would

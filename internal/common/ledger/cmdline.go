@@ -11,9 +11,13 @@ import (
 // Query is a report asked for in ledger's command line words: `bal`, `reg
 // Expenses -p "this month"`, `balance --depth 2 ^Assets`.
 type Query struct {
-	Report string // "balance", "register", "accounts"
+	Report string // "balance", "register", "accounts", or a Reports kind
 	Filter Filter
 	Flat   bool
+	// For the statements: -M/-Q/-Y/-W/-D, -V/-X COM, -B.
+	Interval  string
+	Value     string
+	Commodity string
 }
 
 // ParseCmdline reads ledger's command line words, the ones a babel block's
@@ -49,7 +53,11 @@ func ParseCmdline(words []string, now time.Time) (Query, error) {
 			case "accounts", "acc":
 				q.Report = "accounts"
 			default:
-				return q, fmt.Errorf("the built in reader answers bal, reg and accounts, not %q - install ledger for the rest", w)
+				if k := NormReport(w); k != "" {
+					q.Report = k
+					break
+				}
+				return q, fmt.Errorf("the built in reader answers bal, reg, accounts and the reports (is, bs, cf, budget, holdings, networth...), not %q - install ledger for the rest", w)
 			}
 		case name == "-p" || name == "--period":
 			v, err := value(&i, w)
@@ -82,6 +90,28 @@ func ParseCmdline(words []string, now time.Time) (Query, error) {
 		case len(w) == 2 && w[0] == '-' && w[1] >= '1' && w[1] <= '9':
 			// hledger's -2 for --depth 2.
 			q.Filter.Depth = int(w[1] - '0')
+		case name == "-M" || name == "--monthly":
+			q.Interval = "monthly"
+		case name == "-Q" || name == "--quarterly":
+			q.Interval = "quarterly"
+		case name == "-Y" || name == "--yearly":
+			q.Interval = "yearly"
+		case name == "-W" || name == "--weekly":
+			q.Interval = "weekly"
+		case name == "-D" || name == "--daily":
+			q.Interval = "daily"
+		case name == "-V" || name == "--market" || name == "--value":
+			q.Value = "market"
+		case name == "-B" || name == "--basis" || name == "--cost":
+			q.Value = "cost"
+		case name == "-X" || name == "--exchange":
+			v, err := value(&i, w)
+			if err != nil {
+				return q, err
+			}
+			q.Value, q.Commodity = "market", v
+		case name == "--budget":
+			q.Report = "budget"
 		case name == "-R" || name == "--real":
 			q.Filter.Real = true
 		case name == "--flat":
@@ -103,6 +133,9 @@ func ParseCmdline(words []string, now time.Time) (Query, error) {
 	if q.Report == "" {
 		q.Report = "balance"
 	}
+	if (q.Report == "balance" || q.Report == "register" || q.Report == "accounts") && (q.Interval != "" || q.Value != "") {
+		return q, fmt.Errorf("the built in reader's %s takes no -M/-V/-B - use is, bs or cf, or install ledger", q.Report)
+	}
 	p, err := Within(period, begin, end, now)
 	if err != nil {
 		return q, err
@@ -114,6 +147,13 @@ func ParseCmdline(words []string, now time.Time) (Query, error) {
 
 // Run answers a query as ledger would print it.
 func (j *Journal) Run(q Query) (string, error) {
+	if k := NormReport(q.Report); k != "" && q.Report != "balance" && q.Report != "register" && q.Report != "accounts" {
+		_, lines, err := j.Report(k, ReportOptions{Filter: q.Filter, Interval: q.Interval, Value: q.Value, Commodity: q.Commodity}, ReportInputs{})
+		if err != nil {
+			return "", err
+		}
+		return strings.Join(lines, "\n") + "\n", nil
+	}
 	switch q.Report {
 	case "register":
 		rows, err := j.Register(q.Filter)

@@ -5,8 +5,9 @@
 
 import { h, set, icon, toast, sheet, swipe, empty, debounce } from './ui.js';
 import { getJSON, postJSON, call, getAuth, setAuth, hashPath, wallClock, today, OfflineError } from './api.js';
-import { enqueue, ops, drop, retry, flush, firstWords } from './outbox.js';
+import { enqueue, ops, drop, retry, flush, firstWords, recordMoney } from './outbox.js';
 import { get, put, del, all, clear } from './db.js';
+import { ledgerState, moneyEntry, describeMoney } from './moneyview.js';
 
 // ---------------------------------------------------------------------------
 // Rows, and what a row can do.
@@ -277,6 +278,12 @@ export async function addView(ctx, params) {
   const seg = h('div', { class: 'seg' },
     h('button', { class: task ? 'on' : '', onclick: (e) => setTask(true, e) }, 'Task'),
     h('button', { class: task ? '' : 'on', onclick: (e) => setTask(false, e) }, 'Note'));
+  // Money is a third kind of thing to add, there only when the server keeps books.
+  ledgerState(ctx).then((st) => {
+    if (st.state === 'on' && seg.isConnected) {
+      seg.append(h('button', { onclick: () => location.replace('#money') }, 'Money'));
+    }
+  });
   function setTask(v) {
     task = v;
     put('kv', v, 'task');
@@ -607,10 +614,12 @@ export async function moreView(ctx) {
   const pushOn = !!(await get('kv', 'pushEndpoint'));
   const last = await get('kv', 'lastSync');
   const describe = (o) => o.Kind === 'state' ? `${o.To} ${o.Title}` : o.Kind === 'date' ? `${o.Name.toLowerCase()} ${o.When || 'cleared'}: ${o.Title}`
-    : o.Kind === 'capture' ? `add ${o.Text}` : o.Kind === 'refile' ? `refile ${o.Title} → ${o.TargetTitle}` : o.Kind === 'voice' ? 'voice note' : o.Kind;
+    : o.Kind === 'capture' ? `add ${o.Text}` : o.Kind === 'ledger' ? describeMoney(o) : o.Kind === 'refile' ? `refile ${o.Title} → ${o.TargetTitle}` : o.Kind === 'voice' ? 'voice note' : o.Kind;
 
+  const money = await moneyEntry(ctx);
   ctx.show(h('div', { class: 'more' },
     ctx.config.Map ? h('button', { class: 'tile', onclick: () => ctx.go('near') }, icon('pin'), h('span', {}, 'Tasks near me')) : null,
+    money.tile,
     section('Sync', [
       h('li', { class: 'kv' }, h('span', {}, 'Last synced'), h('b', {}, last ? new Date(last).toLocaleTimeString() : 'never')),
       h('li', { class: 'kv' }, h('span', {}, 'Waiting to send'), h('b', {}, String(waiting.length))),
@@ -620,8 +629,9 @@ export async function moreView(ctx) {
     stuck.length ? section('Needs a look', stuck.map((o) => h('li', { class: 'row stuck' }, h('div', { class: 'inner' },
       h('div', { class: 'text' }, h('div', { class: 'title' }, describe(o)), h('div', { class: 'meta' }, h('span', { class: 'bad' }, o.msg || o.state))),
       h('div', { class: 'rowbtns' },
+        o.Kind === 'ledger' ? h('button', { onclick: () => ctx.go('money?edit=' + encodeURIComponent(o.Id)) }, 'Edit') : null,
         h('button', { onclick: async () => { await retry(o.Id); await ctx.sync(true); moreView(ctx); } }, 'Retry'),
-        h('button', { onclick: async () => { await drop(o.Id); moreView(ctx); } }, 'Drop')))))) : null,
+        h('button', { onclick: async () => { await drop(o.Id); if (o.Kind === 'ledger') await recordMoney(o, 'gone'); moreView(ctx); } }, 'Drop')))))) : null,
     section('Notifications', [
       h('li', { class: 'kv' }, h('span', {}, ctx.config.PushKey ? (pushOn ? 'On for this phone' : 'Off') : 'Off on the server (mobile.push)'),
         ctx.config.PushKey ? h('button', { onclick: async () => {
@@ -635,6 +645,7 @@ export async function moreView(ctx) {
       h('li', { class: 'kv' }, h('span', {}, 'Logged in as'), h('b', {}, a ? a.user : '')),
       h('li', { class: 'kv' }, h('span', {}, 'Server'), h('b', {}, location.host)),
       h('li', { class: 'kv' }, h('span', {}, 'Version'), h('b', {}, ctx.config.Version || '')),
+      money.line,
       h('li', { class: 'kv' }, h('a', { href: '/', target: '_blank', rel: 'noopener' }, 'Open worg'),
         h('button', { class: 'danger', onclick: async () => {
           if (!confirm('Unpair this phone? Edits not sent yet are lost.')) return;

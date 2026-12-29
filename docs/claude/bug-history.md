@@ -241,3 +241,10 @@ The user found putting out domes and pillars "inconsistent": a second click some
 - A third cause of "my click did nothing": the DM screen's rail and header tooltips are long and opened over the map, and a click landing on an open tooltip went to it, not the map. They are `disableInteractive` now. The first fix also put `sx={{ pointerEvents: 'none' }}` on the `Tooltip`, which Joy applies to the child: every header and rail button went dead ("the players' screen button doesn't bring anything up"). Found with a check that `elementFromPoint` at each labelled button's middle is inside it.
 
 Found by: counting lit pixels on both screens' canvases after placing, clicking on the body, and "Put out all" (scratchpad `auratest.mjs`), which a screenshot would not show reliably.
+
+## Tokens gone from a hand-written map (2026-12-29)
+
+- A token put on a DM screen map was gone after switching away and back (first noticed while a session was recording, which had nothing to do with it). The map was a module's: a hand-written org file with a `.dungeon.json` beside it and no `* Map` heading. `writeDungeonState` refused every save ("has no Map heading to keep the fog under"), so tokens, fog, pins and fights lived only in the screen. The refusal showed as a small amber line, and the save made when the screen goes away ignored its answer entirely.
+- Fixed in both halves: the server adds `* Map` at the end of the file when there is none (`TestDungeonStateNoMapHeading`); worg's `useDungeonPlay` keeps a refused state in a module-level `unsaved` map by file, the next DM screen on that map takes it over the file's copy and sends it again, and `saveError` is a red line under the header until a save is kept.
+
+Found by: reproducing on the demo dungeon (tokens survived there), then reading the live server's log for the user's map - two `/dnd/dungeon/state` requests, and a file unchanged since Dec 11.

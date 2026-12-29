@@ -184,6 +184,9 @@ var runners = map[string]runner{
 	"beancount": {cmd: []string{"bean-query", "-f", "csv"}, ext: ".beancount", defaultCollect: "output",
 		defaultCmdline: "BALANCES", csvOut: true},
 	"ledger": {cmd: []string{"ledger", "-f"}, ext: ".ledger", defaultCollect: "output", defaultCmdline: "bal"},
+	// A query (BQL, orgs' own) over the books: every source, or :ledger
+	// NAME's. Answered by orgs itself (ledger.go), never a program.
+	"bql": {cmd: []string{"orgs-bql"}, defaultCollect: "output", csvOut: true},
 	"gnuplot": {cmd: []string{"gnuplot"}, bind: bindGnuplot, tableFile: ".dat", defaultCollect: "output", picture: &picture{
 		prepare: func(code, out string) string {
 			term := map[string]string{"svg": "svg", "pdf": "pdfcairo", "eps": "postscript eps", "jpg": "jpeg", "jpeg": "jpeg", "gif": "gif"}[pictureFormat(out)]
@@ -205,7 +208,7 @@ var runnerAliases = map[string]string{
 	"rscript": "r",
 	"pwsh": "powershell", "ps1": "powershell", "posh": "powershell",
 	"graphviz": "dot", "mmd": "mermaid", "puml": "plantuml",
-	"bean": "beancount", "hledger": "ledger",
+	"bean": "beancount", "hledger": "ledger", "beancount-query": "bql", "bean-query": "bql",
 }
 
 func runnerFor(lang string) (runner, string, bool) {
