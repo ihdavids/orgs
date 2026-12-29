@@ -30,3 +30,5 @@ tools/screenshots/package-lock.json
 .orgs-index
 keystore.yaml
 orgs_extensions.yaml
+*.yaml.before-*
+latexcache-*
