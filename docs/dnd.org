@@ -57,9 +57,9 @@
 * Creating a character
 
   #+BEGIN_SRC bash
-  orgs dnd new                              # the guided flow
-  orgs dnd new -level 3 -name Lyra -open    # skip the first questions
-  orgs dnd random -level 5 -out npc.org     # roll a complete character
+  orgs rpg new                              # the guided flow
+  orgs rpg new -level 3 -name Lyra -open    # skip the first questions
+  orgs rpg random -level 5 -out npc.org     # roll a complete character
   #+END_SRC
 
   Every prompt lists the valid options with a one line summary. A star marks
@@ -110,13 +110,13 @@
 
   A sheet written before ids existed does not need editing: the id is derived
   from the character's name until it is written down, so it is the same id
-  either way, and the next =orgs dnd refresh= stores it.
+  either way, and the next =orgs rpg refresh= stores it.
 
   Because nothing derived is stored, levelling up is an edit and a refresh:
 
   #+BEGIN_SRC bash
   # change DND_CLASSES to wizard:evocation:4, then
-  orgs dnd refresh -file lyra.org
+  orgs rpg refresh -file lyra.org
   #+END_SRC
 
   Hit points recompute, the proficiency bonus moves to +2, new spell slots
@@ -243,9 +243,9 @@
 * Rendering a sheet
 
   #+BEGIN_SRC bash
-  orgs dnd show  -file lyra.org                          # in the terminal
-  orgs dnd sheet -file lyra.org -format html -out l.html
-  orgs dnd sheet -file lyra.org -format pdf  -out l.pdf
+  orgs rpg show  -file lyra.org                          # in the terminal
+  orgs rpg sheet -file lyra.org -format html -out l.html
+  orgs rpg sheet -file lyra.org -format pdf  -out l.pdf
   #+END_SRC
 
   [[file:images/cli-dnd-show.png]]
@@ -255,16 +255,16 @@
   file, a folder or a url and may be given more than once:
 
   #+BEGIN_SRC bash
-  orgs dnd sheet -file lyra.org -backdrop ~/pics/druid -backdrop-cycle 4m-12m
-  orgs dnd sheet -file lyra.org -backdrop a.png -backdrop a.jpg -backdrop-opacity 20%
+  orgs rpg sheet -file lyra.org -backdrop ~/pics/druid -backdrop-cycle 4m-12m
+  orgs rpg sheet -file lyra.org -backdrop a.png -backdrop a.jpg -backdrop-opacity 20%
   #+END_SRC
 
-  The same flags work on =orgs dnd import=, where they are written into the
+  The same flags work on =orgs rpg import=, where they are written into the
   sheet as it lands, so a character brought over from D&D Beyond arrives with
   its scenery already on it:
 
   #+BEGIN_SRC bash
-  orgs dnd import -ddb 12345678 -backdrop ~/pics/druid
+  orgs rpg import -ddb 12345678 -backdrop ~/pics/druid
   #+END_SRC
 
   Both sheets are pongo2 templates in your template folder,
@@ -637,13 +637,13 @@
 * Browsing the rules
 
   #+BEGIN_SRC bash
-  orgs dnd list classes
-  orgs dnd list spells -id wizard -filter fire
-  orgs dnd list subclasses -id fighter
-  orgs dnd info -kind class -id wizard
-  orgs dnd rulesets            # which modules are loaded
-  orgs dnd reload              # re-read them after editing
-  orgs dnd characters          # every sheet the server knows about
+  orgs rpg list classes
+  orgs rpg list spells -id wizard -filter fire
+  orgs rpg list subclasses -id fighter
+  orgs rpg info -kind class -id wizard
+  orgs rpg rulesets            # which modules are loaded
+  orgs rpg reload              # re-read them after editing
+  orgs rpg characters          # every sheet the server knows about
   #+END_SRC
 
 * Writing an add on module

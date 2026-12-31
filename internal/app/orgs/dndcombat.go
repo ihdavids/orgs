@@ -380,7 +380,7 @@ func RequestDndParty(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	if c, ok := partyCampaignOf(r); ok {
 		dndJson(w, map[string]interface{}{"ok": true, "file": c.File, "members": campaignParty(c),
-			"campaign": campaignRef{File: c.File, Title: c.Title, Icon: c.Icon, Game: c.Game}})
+			"campaign": campaignRef{File: c.File, Title: c.Title, Icon: c.Icon, Game: c.Game, Setting: c.Setting}})
 		return
 	}
 	file := partyFileOf(r)

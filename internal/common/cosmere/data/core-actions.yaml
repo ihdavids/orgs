@@ -1,0 +1,120 @@
+# Actions
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- name: Brace
+  cost: '1'
+  setting: all
+  summary: 'Take cover within 5 ft. (or behind a Defensive weapon): attacks against
+    you gain a disadvantage until you attack or move.'
+- name: Disengage
+  cost: '1'
+  setting: all
+  summary: Move 5 ft. without provoking Reactive Strikes.
+- name: Gain Advantage
+  cost: '1'
+  setting: all
+  summary: Test a skill vs. the enemy's matching defense; success gives an advantage
+    on your next test against them with a different skill.
+- name: Interact
+  cost: '1'
+  repeatable: true
+  setting: all
+  summary: 'Handle an object in reach: draw/sheathe, pick up, pass, open a door, etc.
+    No test usually.'
+- name: Move
+  cost: '1'
+  repeatable: true
+  setting: all
+  summary: Move up to your movement rate; crawling, climbing, swimming or sneaking
+    makes you Slowed for it.
+- name: Strike
+  cost: '1'
+  setting: all
+  summary: Weapon or unarmed attack vs. Physical defense. Repeatable with a different
+    hand; an offhand Strike costs 2 focus. On a miss, 1 focus per target to graze.
+- name: Use a Skill
+  cost: '1'
+  setting: all
+  summary: 'Make a non-attack skill test: search, hide, treat a wound, pick a pocket,
+    etc.'
+- name: Ready
+  cost: 1+
+  setting: all
+  summary: Pick a trigger and an action; spend 1 action plus that action's cost to
+    use it when the trigger occurs before your next turn.
+- name: Grapple
+  cost: '2'
+  setting: all
+  summary: Athletics vs. Physical defense of a character in reach; success leaves
+    them Restrained while in your reach (you can end it as a free action).
+- name: Recover
+  cost: '2'
+  setting: all
+  summary: Once per scene, roll your recovery die and split the result between health
+    and focus.
+- name: Shove
+  cost: '2'
+  setting: all
+  summary: Athletics vs. Physical defense of a character in reach; success pushes
+    or pulls them 5 ft. and ends their grapple on you.
+- name: Banter
+  cost: free
+  setting: all
+  summary: Speak briefly without a test; persuading or similar needs Use a Skill.
+- name: Drop
+  cost: free
+  setting: all
+  summary: Let go of anything you hold.
+- name: Aid
+  cost: reaction
+  cost_resource: 1 focus
+  setting: all
+  summary: Before an ally's test you could realistically help with, give them an advantage.
+- name: Avoid Danger
+  cost: reaction
+  setting: all
+  summary: Agility test (DC 15, or the result of the test threatening you) to escape
+    a hazard such as a fall or collision.
+- name: Dodge
+  cost: reaction
+  cost_resource: 1 focus
+  setting: all
+  summary: When an enemy attacks you, add a disadvantage to the attack. Not against
+    area or multi-target attacks.
+- name: Reactive Strike
+  cost: reaction
+  cost_resource: 1 focus
+  setting: all
+  summary: When an enemy voluntarily leaves your reach, make a melee or unarmed attack
+    vs. its Physical defense. Not against instant movement.
+- name: Enhance
+  cost: '1'
+  cost_resource: 1 investiture
+  setting: stormlight
+  summary: Become Enhanced [Strength +1] and [Speed +1] until the end of your next
+    turn; extend a round for 1 Investiture as a free action.
+- name: Breathe Stormlight
+  cost: '2'
+  setting: stormlight
+  summary: Draw Stormlight from infused spheres within 5 ft. to refill Investiture
+    up to your maximum. Usable while Unconscious.
+- name: Regenerate
+  cost: free
+  cost_resource: 1 investiture
+  setting: stormlight
+  summary: Recover health equal to 1d6 + your Radiant tier. Usable while Unconscious.
+- name: Mark Target
+  cost: '1'
+  setting: stormlight
+  scenario: Middlefest in Urithiru
+  summary: 'Your next Strike: Snowball gains Indirect.'
+- name: 'Strike: Snowball'
+  cost: '1'
+  setting: stormlight
+  scenario: Middlefest in Urithiru
+  summary: 'Athletics attack, range 15/30 ft., one target. Graze: 0 impact. Hit: 1
+    impact (and the target is out until tagged).'
+- name: Tag, You're In!
+  cost: '2'
+  setting: stormlight
+  scenario: Middlefest in Urithiru
+  summary: Touch a character in reach; they stand up and rejoin the game.

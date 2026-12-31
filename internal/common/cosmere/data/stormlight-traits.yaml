@@ -1,0 +1,91 @@
+# Stormlight traits
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: cumbersome
+  name: Cumbersome [X]
+  applies_to: weapon
+  summary: 'Strength below X: disadvantage on attacks with it and Slowed while wielding
+    it.'
+- id: dangerous
+  name: Dangerous
+  applies_to: weapon
+  summary: GM can spend a Complication on your attack to make you also graze an ally
+    in reach or range.
+- id: deadly
+  name: Deadly
+  applies_to: weapon
+  summary: On a hit, spend an Opportunity to make the target suffer an injury immediately.
+- id: defensive
+  name: Defensive
+  applies_to: weapon
+  summary: While wielding it you can Brace without nearby cover.
+- id: discreet
+  name: Discreet
+  applies_to: weapon
+  summary: Advantage outside combat on tests to hide or disguise it or to keep it
+    from being taken.
+- id: fragile
+  name: Fragile
+  applies_to: weapon
+  summary: GM can spend a Complication on your attack to break it afterward.
+- id: indirect
+  name: Indirect
+  applies_to: weapon
+  summary: Ranged shots can arc to a target you sense but lack line of effect to;
+    the target can't benefit from Brace.
+- id: loaded
+  name: Loaded [X]
+  applies_to: weapon
+  summary: Holds X shots, one spent per ranged attack; reload fully with one action.
+    GM can spend a Complication to leave one shot.
+- id: momentum
+  name: Momentum
+  applies_to: weapon
+  summary: Advantage on the attack if you moved at least 10 ft. in a straight line
+    toward the target this turn.
+- id: offhand
+  name: Offhand
+  applies_to: weapon
+  summary: A Strike with it in your offhand costs 1 focus instead of 2.
+- id: pierce
+  name: Pierce
+  applies_to: weapon
+  summary: Its damage ignores deflect.
+- id: quickdraw
+  name: Quickdraw
+  applies_to: weapon
+  summary: Draw it with Interact as a free action.
+- id: thrown
+  name: Thrown [X/Y]
+  applies_to: weapon
+  summary: Can be thrown as a ranged attack with short/long range X/Y (disadvantage
+    past X); lost until recovered.
+- id: two_handed
+  name: Two-Handed
+  applies_to: weapon
+  summary: Needs both hands to wield and attack.
+- id: unique
+  name: Unique
+  applies_to: weapon
+  summary: Has special rules stated with the item (e.g. 'loses Two-Handed').
+- id: ranged
+  name: Ranged
+  applies_to: weapon
+  summary: Fires ammunition out to short/long range; ammunition need not be tracked.
+- id: armor_cumbersome
+  name: Cumbersome [X]
+  applies_to: armor
+  summary: 'Strength below X: Slowed while worn and disadvantage on tests using Speed.'
+- id: armor_dangerous
+  name: Dangerous
+  applies_to: armor
+  summary: GM can spend a Complication you gain to have your movement hurt an ally
+    within 5 ft. for 2d6 impact.
+- id: presentable
+  name: Presentable
+  applies_to: armor
+  summary: Fine to wear in non-military settings; no disadvantage in conversations
+    for wearing it.
+- id: armor_unique
+  name: Unique
+  applies_to: armor
+  summary: Special rules stated in the armor's entry.

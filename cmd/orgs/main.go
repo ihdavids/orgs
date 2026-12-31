@@ -225,6 +225,11 @@ func expandAliases(args []string) []string {
 		if v, ok := orgs.Conf().Aliases[k]; ok && len(v) > 0 {
 			args = append(v, args[1:]...)
 		}
+		// A command's old name (orgs dnd is orgs rpg now), after the yaml's
+		// aliases so one written for the old name still lands.
+		if now, ok := commands.Renamed[args[0]]; ok && commands.Find(args[0]) == nil {
+			args = append([]string{now}, args[1:]...)
+		}
 	}
 	return args
 }

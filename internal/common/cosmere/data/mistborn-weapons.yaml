@@ -1,0 +1,165 @@
+# Mistborn weapons
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: glass_dagger
+  name: Glass Dagger
+  setting: mistborn
+  skill: light_weaponry
+  damage: 1d4
+  type: keen
+  range: melee
+  traits:
+  - Discreet
+  - Fragile
+  expert_traits:
+  - Offhand
+  - Thrown [20/60]
+  weight: 0.5 lb.
+  price: 50 bx
+- id: knife
+  name: Knife
+  setting: mistborn
+  skill: light_weaponry
+  damage: 1d4
+  type: keen
+  range: melee
+  traits:
+  - Discreet
+  expert_traits:
+  - Offhand
+  - Thrown [20/60]
+  weight: 1 lb.
+  price: 2 bx
+- id: shortspear
+  name: Shortspear
+  setting: mistborn
+  skill: light_weaponry
+  damage: 1d8
+  type: keen
+  range: melee
+  traits:
+  - Two-Handed
+  expert_traits:
+  - 'Unique: loses Two-Handed trait'
+  weight: 3 lb.
+  price: 5 bx
+- id: sidesword
+  name: Sidesword
+  setting: mistborn
+  skill: light_weaponry
+  damage: 1d6
+  type: keen
+  range: melee
+  traits:
+  - Quickdraw
+  expert_traits:
+  - Offhand
+  weight: 2 lb.
+  price: 15 bx
+- id: shortbow
+  name: Shortbow
+  setting: mistborn
+  skill: light_weaponry
+  damage: 1d6
+  type: keen
+  range: 80/320
+  traits:
+  - Two-Handed
+  expert_traits:
+  - Quickdraw
+  weight: 2 lb.
+  price: 40 bx
+- id: sling
+  name: Sling
+  setting: mistborn
+  skill: light_weaponry
+  damage: 1d4
+  type: impact
+  range: 30/120
+  traits:
+  - Discreet
+  expert_traits:
+  - Indirect
+  weight: 1 lb.
+  price: 1 bx
+- id: hammer
+  name: Hammer
+  setting: mistborn
+  skill: heavy_weaponry
+  damage: 1d10
+  type: impact
+  range: melee
+  traits:
+  - Two-Handed
+  expert_traits:
+  - Momentum
+  weight: 8 lb.
+  price: 30 bx
+- id: shield
+  name: Shield
+  setting: mistborn
+  skill: heavy_weaponry
+  damage: 1d4
+  type: impact
+  range: melee
+  traits:
+  - Defensive
+  expert_traits:
+  - Offhand
+  weight: 2 lb.
+  price: 5 bx
+- id: wooden_shield
+  name: Wooden Shield
+  setting: mistborn
+  skill: heavy_weaponry
+  damage: 1d6
+  type: impact
+  range: melee
+  traits:
+  - Defensive
+  - Two-Handed
+  expert_traits:
+  - 'Unique: loses Two-Handed trait'
+  weight: 4 lb.
+  price: 50 bx
+- id: crossbow
+  name: Crossbow
+  setting: mistborn
+  skill: heavy_weaponry
+  damage: 1d8
+  type: keen
+  range: 100/400
+  traits:
+  - Loaded [1]
+  - Two-Handed
+  expert_traits:
+  - Deadly
+  weight: 7 lb.
+  price: 100 bx
+- id: longbow
+  name: Longbow
+  setting: mistborn
+  skill: heavy_weaponry
+  damage: 1d6
+  type: keen
+  range: 150/600
+  traits:
+  - Two-Handed
+  expert_traits:
+  - Indirect
+  weight: 3 lb.
+  price: 75 bx
+- id: dueling_cane
+  name: Dueling Cane
+  setting: mistborn
+  skill: heavy_weaponry or light_weaponry
+  damage: 1d8
+  type: impact
+  range: melee
+  traits:
+  - Discreet
+  - Unique
+  expert_traits:
+  - Offhand
+  weight: 3 lb.
+  price: 40 bx
+  unique: Not stated in the starter; the skill column allows either weaponry skill.

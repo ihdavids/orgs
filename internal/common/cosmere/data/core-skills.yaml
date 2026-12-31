@@ -1,0 +1,158 @@
+# Skills: the eighteen, and the power skills (surges, Allomancy).
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: agility
+  name: Agility
+  attr: spd
+  kind: physical
+  setting: all
+  summary: 'Moving nimbly: acrobatics, steering a mount, piloting, quick reflexes.'
+- id: athletics
+  name: Athletics
+  attr: str
+  kind: physical
+  setting: all
+  summary: 'Raw physical effort: climbing, jumping, lifting, pushing; also the skill
+    for unarmed attacks, Grapple and Shove.'
+- id: heavy_weaponry
+  name: Heavy Weaponry
+  attr: str
+  kind: physical
+  setting: all
+  summary: Attacking with big, weighty weapons such as axes, hammers, longspears and
+    most Shardblades.
+- id: light_weaponry
+  name: Light Weaponry
+  attr: spd
+  kind: physical
+  setting: all
+  summary: Attacking with small, precise weapons such as knives, shortspears, sideswords
+    and bows.
+- id: stealth
+  name: Stealth
+  attr: spd
+  kind: physical
+  setting: all
+  summary: Sneaking and hiding; in combat, Use a Skill vs. each observer's Spiritual
+    defense to hide while in cover or obscured.
+- id: thievery
+  name: Thievery
+  attr: spd
+  kind: physical
+  setting: all
+  summary: Sleight of hand, lockpicking, escaping bonds, knots and disguises; pickpocketing
+    in combat raises the stakes vs. Spiritual defense.
+- id: crafting
+  name: Crafting
+  attr: int
+  kind: cognitive
+  setting: all
+  summary: Making everyday objects; complex items like weapons, armor or fabrials
+    need a matching expertise.
+- id: deduction
+  name: Deduction
+  attr: int
+  kind: cognitive
+  setting: all
+  summary: Reasoning from evidence to work out facts, plans and hidden workings.
+- id: discipline
+  name: Discipline
+  attr: wil
+  kind: cognitive
+  setting: all
+  summary: Keeping composure under fear, pain or distraction; often tested to shake
+    off unwanted mental effects.
+- id: intimidation
+  name: Intimidation
+  attr: wil
+  kind: cognitive
+  setting: all
+  summary: Coercing through threats or shows of force; an absurd, implausible threat
+    gains a disadvantage.
+- id: lore
+  name: Lore
+  attr: int
+  kind: cognitive
+  setting: all
+  summary: Recalling history, religion, places, science and current events; expertises
+    unlock obscure facts.
+- id: medicine
+  name: Medicine
+  attr: int
+  kind: cognitive
+  setting: all
+  summary: 'Healing and diagnosis. In combat (1+ rank): 2 focus + Use a Skill, DC
+    15, ally regains health = Medicine ranks. Long rest: DC 20 cuts an injury by 1d4
+    days.'
+- id: deception
+  name: Deception
+  attr: pre
+  kind: spiritual
+  setting: all
+  summary: Misleading others through lies, omissions, false evidence or body language.
+- id: insight
+  name: Insight
+  attr: awa
+  kind: spiritual
+  setting: all
+  summary: Reading people's true feelings and spotting lies or a situation that feels
+    wrong.
+- id: leadership
+  name: Leadership
+  attr: pre
+  kind: spiritual
+  setting: all
+  summary: Inspiring, commanding and directing others by appealing to ideals or taking
+    charge.
+- id: perception
+  name: Perception
+  attr: awa
+  kind: spiritual
+  setting: all
+  summary: Noticing details and searching for hidden things; DC to find a hidden character
+    is their Stealth result.
+- id: persuasion
+  name: Persuasion
+  attr: pre
+  kind: spiritual
+  setting: all
+  summary: Convincing through negotiation, logic or self-interest toward an amicable
+    outcome.
+- id: survival
+  name: Survival
+  attr: awa
+  kind: spiritual
+  setting: all
+  summary: Tracking, foraging, navigating wilds and handling animals; can forage during
+    a short rest instead of recovering.
+- id: gravitation
+  name: Gravitation
+  power: true
+  setting: stormlight
+  summary: Radiant surge; the material says it is what grants a flying rate.
+  attr: awa
+  kind: power
+- id: division
+  name: Division
+  power: true
+  setting: stormlight
+  summary: Radiant surge used against areas; used by a Fused (Devastating One) to
+    destroy objects in a holiday scenario.
+  attr: int
+  kind: power
+- id: transportation
+  name: Transportation
+  power: true
+  setting: stormlight
+  summary: Radiant surge for moving instantly; a character transported this way can't
+    be hit by Reactive Strike.
+  attr: int
+  kind: power
+- id: allomancy
+  name: Allomancy
+  attr: wil
+  kind: power
+  power: true
+  setting: mistborn
+  summary: Tested to use Allomantic powers (attacks like Shoot Coin, hiding Rioting,
+    identifying a Sought power). Ranks set the Metallic Art limit, range and die.
+  source: Mistborn Starter Rules, Part 2; character sheet lists it as Allomancy (WIL)

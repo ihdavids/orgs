@@ -1,0 +1,546 @@
+# Mistborn pregens
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: elsha
+  name: Elsha
+  setting: mistborn
+  level: 1
+  ancestry: human
+  paths:
+  - agent
+  specialty: Rebel
+  attrs:
+    str: 1
+    spd: 3
+    int: 1
+    wil: 2
+    awa: 3
+    pre: 2
+  defenses:
+    physical: 14
+    cognitive: 13
+    spiritual: 15
+  skills:
+    agility: 2
+    light_weaponry: 1
+    stealth: 1
+    thievery: 1
+    insight: 2
+  expertises:
+  - underworld
+  - skaa
+  - law_enforcement
+  - knife
+  talents:
+  - opportunist
+  - defiant_glare
+  weapons:
+  - knife
+  - knife
+  - unarmed
+  armor: leather
+  equipment:
+  - Common clothing
+  - Alcohol (bottle of whiskey)
+  - Knucklebones (brass)
+  - Rope (50 feet)
+  - Flint and steel
+  - Oil lantern
+  - Flask of oil
+  - Rations (5 meals)
+  - Crowbar
+  - Lockpick
+  - Backpack
+  attacks:
+  - name: Knife
+    attack: 4
+    damage: 1d4 + 4 keen
+  - name: Unarmed (brass knucklebones)
+    attack: 1
+    damage: 1d4 + 1 impact
+  money: 11 bx
+  health: 11
+  focus: 4
+  investiture: 
+  deflect: 1
+  derived:
+    lifting: 200 lb.
+    movement: 30 ft.
+    recovery_die: 1d6
+    senses: 20 ft.
+  purpose: Shield the downtrodden when nobody else will.
+  obstacle: Distrusts anyone with power, allies included.
+  goals:
+  - Keep the rebellion's secrets safe.
+  connections: []
+  source: Hope in Ashes pregens
+- id: korril
+  name: Korril
+  setting: mistborn
+  level: 1
+  ancestry: human
+  paths:
+  - misting
+  - leader
+  metal: steel
+  power_trained: true
+  attrs:
+    str: 1
+    spd: 2
+    int: 2
+    wil: 3
+    awa: 1
+    pre: 3
+  defenses:
+    physical: 13
+    cognitive: 15
+    spiritual: 14
+  skills:
+    light_weaponry: 1
+    discipline: 1
+    leadership: 2
+    allomancy: 2
+  allomancy:
+    modifier: 5
+    ranks: 2
+    limit: 2
+    range: 40 ft.
+    die: d6
+  expertises:
+  - wayfarer
+  - skaa
+  - underworld
+  - cartography
+  - shortspear
+  talents:
+  - misting_snap
+  - decisive_command
+  powers:
+  - burn_steel
+  - steelpush
+  - drink_vial
+  weapons:
+  - unarmed
+  armor: 
+  equipment:
+  - Ragged clothing
+  - Common metal vials (steel)
+  - Bag of copper clips
+  attacks:
+  - name: Unarmed
+    attack: 2
+    damage: 1 + 2 impact
+  - name: Shoot Coin
+    attack: 5
+    range: 20 ft. per Investiture spent
+    damage: 1d6 + 5 impact
+  - name: Shortspear (if found)
+    attack: 3
+    damage: 1d8 + 3 keen
+  money: 0 bx
+  health: 11
+  focus: 5
+  investiture: 5
+  deflect: 0
+  derived:
+    lifting: 200 lb.
+    movement: 25 ft.
+    recovery_die: 1d8
+    senses: 10 ft.
+  purpose: Make a place where outcasts belong.
+  obstacle: Covers a fear of capture by driving themself too hard.
+  goals:
+  - Train Your Power (completed)
+  - Keep the crew alive in fights.
+  connections: []
+  source: Hope in Ashes pregens
+- id: lark
+  name: Lark
+  setting: mistborn
+  level: 1
+  ancestry: human
+  paths:
+  - misting
+  - envoy
+  metal: zinc
+  power_trained: false
+  attrs:
+    str: 3
+    spd: 0
+    int: 2
+    wil: 2
+    awa: 2
+    pre: 3
+  defenses:
+    physical: 13
+    cognitive: 14
+    spiritual: 15
+  skills:
+    heavy_weaponry: 1
+    crafting: 1
+    persuasion: 2
+    allomancy: 2
+  allomancy:
+    modifier: 4
+    ranks: 2
+    limit: 2
+    range: 40 ft.
+    die: d6
+  expertises:
+  - skaa
+  - luthadel
+  - equipment_crafting
+  - steel_ministry
+  - hammer
+  talents:
+  - misting_snap
+  - rousing_presence
+  powers:
+  - drink_vial
+  - nascent_zinc
+  weapons:
+  - hammer
+  - unarmed
+  armor: leather
+  equipment:
+  - Common metal vials (zinc)
+  - Common clothing
+  - Surgical supplies (10 uses)
+  - Antiseptic (weak, 5 doses)
+  - Ink pen
+  - Bottle of ink
+  - Parchment (5 sheets)
+  - 5 candles
+  - Flint and steel
+  - 3 empty glass bottles
+  - Tuning fork
+  - Violin
+  - Scale
+  - Chest
+  attacks:
+  - name: Hammer
+    attack: 4
+    damage: 1d10 + 4 impact
+    note: Momentum from expertise
+  - name: Unarmed
+    attack: 1
+    damage: 2 impact
+  money: 18 bx
+  health: 13
+  focus: 4
+  investiture: 5
+  deflect: 1
+  derived:
+    lifting: 500 lb.
+    movement: 20 ft.
+    recovery_die: 1d6
+    senses: 10 ft.
+  purpose: Disprove the idea that nobles are born better.
+  obstacle: Slow to trust, fearing secrets will be used against them.
+  goals:
+  - Train Your Power.
+  - Win a powerful ally over.
+  connections: []
+  source: Hope in Ashes pregens
+- id: toraven
+  name: Toraven
+  setting: mistborn
+  level: 1
+  ancestry: human
+  paths:
+  - misting
+  - scholar
+  metal: tin
+  power_trained: false
+  attrs:
+    str: 1
+    spd: 3
+    int: 3
+    wil: 1
+    awa: 3
+    pre: 1
+  defenses:
+    physical: 14
+    cognitive: 14
+    spiritual: 14
+  skills:
+    light_weaponry: 1
+    crafting: 1
+    deduction: 1
+    lore: 2
+    medicine: 1
+    allomancy: 2
+  skills_note: Lore and Medicine each include +1 from Erudition.
+  allomancy:
+    modifier: 3
+    ranks: 2
+    limit: 2
+    range: 40 ft.
+    die: d6
+  expertises:
+  - skaa
+  - luthadel
+  - terris_dominance
+  - cryptography
+  - literature
+  - metallurgy
+  - sling
+  - shortspear
+  expertises_note: Cryptography comes from Erudition.
+  talents:
+  - misting_snap
+  - erudition
+  powers:
+  - drink_vial
+  - nascent_tin
+  weapons:
+  - sling
+  - unarmed
+  armor: uniform
+  equipment:
+  - Common metal vials (tin)
+  - Common clothing
+  - Ink pen
+  - Bottle of ink
+  - Paper (20 sheets)
+  - Lantern
+  - Cryptography reference book
+  - Lock and key
+  - Backpack
+  attacks:
+  - name: Sling
+    attack: 4
+    range: 30/120
+    damage: 1d4 + 4 impact
+  - name: Unarmed
+    attack: 1
+    damage: 2 impact
+  - name: Shortspear (if found)
+    attack: 4
+    damage: 1d8 + 4 keen
+  money: 20 bx
+  health: 11
+  focus: 3
+  investiture: 5
+  deflect: 0
+  derived:
+    lifting: 200 lb.
+    movement: 30 ft.
+    recovery_die: 1d6
+    senses: 20 ft.
+  purpose: Dig up the secrets the powerful want hidden.
+  obstacle: Chases every mystery, even off-mission.
+  goals:
+  - Train Your Power.
+  - Gather secrets that can be used as weapons.
+  connections: []
+  source: Hope in Ashes pregens
+- id: joss
+  name: Joss
+  setting: mistborn
+  level: 1
+  ancestry: human
+  paths:
+  - misting
+  - warrior
+  metal: bronze
+  power_trained: true
+  attrs:
+    str: 3
+    spd: 2
+    int: 2
+    wil: 3
+    awa: 2
+    pre: 0
+  defenses:
+    physical: 15
+    cognitive: 15
+    spiritual: 12
+  skills:
+    athletics: 2
+    discipline: 1
+    intimidation: 1
+    allomancy: 2
+  allomancy:
+    modifier: 5
+    ranks: 2
+    limit: 2
+    range: 40 ft.
+    die: d6
+  expertises:
+  - skaa
+  - luthadel
+  - military_life
+  - unarmed
+  - crossbow
+  talents:
+  - misting_snap
+  - vigilant_stance
+  powers:
+  - burn_bronze
+  - drink_vial
+  weapons:
+  - unarmed
+  armor: 
+  equipment:
+  - Ragged clothing
+  - Rope (50 ft.)
+  - Common metal vials (bronze)
+  attacks:
+  - name: Unarmed
+    attack: 5
+    damage: 1d4 + 5 impact
+    note: Momentum and Offhand from expertise
+  - name: Crossbow (if found)
+    attack: 3
+    range: 100/400
+    damage: 1d8 + 3 keen
+    note: Deadly from expertise
+  money: 0 bx
+  health: 13
+  focus: 5
+  investiture: 4
+  deflect: 0
+  derived:
+    lifting: 500 lb.
+    movement: 25 ft.
+    recovery_die: 1d8
+    senses: 10 ft.
+  purpose: Turn anger into something worthwhile.
+  obstacle: Can't walk away from a fight, even when wiser to.
+  goals:
+  - Train Your Power (completed)
+  - Beat a strong foe.
+  connections: []
+  source: Hope in Ashes pregens
+- id: novienne
+  name: Novienne
+  setting: mistborn
+  level: 1
+  ancestry: human
+  paths:
+  - hunter
+  specialty: Hazekiller
+  attrs:
+    str: 2
+    spd: 3
+    int: 1
+    wil: 3
+    awa: 3
+    pre: 0
+  defenses:
+    physical: 15
+    cognitive: 14
+    spiritual: 13
+  skills:
+    light_weaponry: 2
+    insight: 1
+    perception: 1
+    survival: 1
+  expertises:
+  - skaa
+  - high_society
+  - central_dominances
+  - dueling_cane
+  - glass_dagger
+  talents:
+  - seek_quarry
+  - hazekiller_weaponry
+  weapons:
+  - dueling_cane
+  - glass_dagger
+  armor: breastplate
+  equipment:
+  - Uniform
+  - Common clothing
+  - Waterskin
+  - Magnifying lens
+  - Crowbar
+  - Manacles
+  - Rations (10 meals)
+  - Backpack
+  attacks:
+  - name: Dueling Cane
+    attack: 5
+    damage: 1d8 + 6 impact
+    note: Discreet, Quickdraw, Offhand
+  - name: Glass Dagger
+    attack: 5
+    damage: 1d4 + 6 keen
+    note: Thrown [20/60], Fragile, Discreet, Quickdraw, Offhand
+  money: 10 bx
+  health: 12
+  focus: 5
+  investiture: 
+  deflect: 2
+  derived:
+    lifting: 200 lb.
+    movement: 30 ft.
+    recovery_die: 1d8
+    senses: 20 ft.
+  purpose: Show that skill can match any Allomancer.
+  obstacle: Says what they think regardless of who gets hurt.
+  goals:
+  - Protect the powerless from nobles.
+  connections:
+  - 'Noble House Patron: backed by a noble (counts as a noble house) who supplies
+    lodging, travel and minor noble favours while serving his interests.'
+  source: Hope in Ashes pregens
+- id: spook
+  name: Spook
+  setting: mistborn
+  level: 1
+  ancestry: human
+  paths:
+  - misting
+  - agent
+  metal: tin
+  power_trained: true
+  attrs:
+    str: 2
+    spd: 3
+    int: 1
+    wil: 3
+    awa: 3
+    pre: 0
+  defenses:
+    physical: 15
+    cognitive: 14
+    spiritual: 13
+  skills:
+    stealth: 2
+    perception: 2
+    allomancy: 2
+  allomancy:
+    modifier: 5
+    ranks: 2
+    limit: 2
+  expertises:
+  - skaa
+  - eastern_dominance
+  - underworld
+  talents:
+  - misting_snap
+  - opportunist
+  powers:
+  - burn_tin
+  - drink_vial
+  weapons:
+  - improvised
+  - unarmed
+  armor: 
+  attacks:
+  - name: Improvised (melee)
+    attack: 2 or 3
+    damage: as similar weapon + 2 or 3
+  - name: Unarmed
+    attack: 2
+    damage: 1 + 2 impact
+  health: 12
+  focus: 5
+  investiture: 5
+  derived:
+    lifting: 200 lbs.
+    movement: 30 ft.
+    recovery_die: 1d8
+    senses: 20 ft.
+  source: Mistborn Starter Rules p. 12 (sample character sheet)

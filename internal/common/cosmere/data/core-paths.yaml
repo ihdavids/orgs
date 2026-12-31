@@ -1,0 +1,214 @@
+# Paths. Heroic paths are shared by both settings; skills are each path's starting skill (from the handbooks, not the starter rules - check against yours).
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: agent
+  name: Agent
+  kind: heroic
+  setting: all
+  summary: Resourceful rogue who relies on luck, nerve and dirty tricks.
+  key_talent: opportunist
+  specialties:
+  - Thief
+  - Rebel
+  talents:
+  - id: opportunist
+    name: Opportunist
+    specialty: ''
+    activation: passive
+    cost: ''
+    text: Once per round after rolling the plot die, reroll it and keep the new result.
+  - id: cheap_shot
+    name: Cheap Shot
+    specialty: Thief
+    activation: action1
+    cost: 1 focus
+    text: 'With a free hand, unarmed attack using Thievery vs. Cognitive defense of
+      a same-size-or-smaller enemy, raising the stakes. Hit: target Stunned until
+      end of its next turn. Hit or graze: spend an Opportunity to steal an unheld
+      item.'
+  - id: defiant_glare
+    name: Defiant Glare
+    specialty: Rebel
+    activation: action1
+    cost: 2 focus
+    text: Test Insight against the Spiritual defense of a character you can influence;
+      on a success a target not already Exhausted becomes Exhausted [-2].
+  skills:
+  - insight
+- id: envoy
+  name: Envoy
+  kind: heroic
+  setting: all
+  summary: Social specialist who bolsters allies and unsettles foes with words.
+  key_talent: rousing_presence
+  specialties:
+  - Diplomat
+  talents:
+  - id: rousing_presence
+    name: Rousing Presence
+    specialty: ''
+    activation: action1
+    cost: ''
+    text: An ally you can influence becomes Determined until they use it or the scene
+      ends.
+  - id: steadfast_challenge
+    name: Steadfast Challenge
+    specialty: Diplomat
+    activation: action1
+    cost: 1 focus
+    text: 'Test Discipline vs. Spiritual defense of an enemy you can influence. Success:
+      it is Disoriented and has a disadvantage on tests against you until the end
+      of its next turn.'
+  skills:
+  - discipline
+- id: hunter
+  name: Hunter
+  kind: heroic
+  setting: all
+  summary: Tracker and marksman who marks a quarry and pursues it.
+  key_talent: seek_quarry
+  specialties:
+  - Archer
+  - Hazekiller
+  talents:
+  - id: seek_quarry
+    name: Seek Quarry
+    specialty: ''
+    activation: special
+    cost: ''
+    text: After 1 minute of preparation, mark a character you can sense or have met
+      as your quarry (end it as a free action). Gain an advantage on tests to find,
+      attack or study the quarry.
+  - id: tagging_shot
+    name: Tagging Shot
+    specialty: Archer
+    activation: action3
+    cost: ''
+    text: 'Move up to 5 ft., then ranged weapon attack vs. Physical defense. Hit or
+      graze: the target becomes your Seek Quarry quarry.'
+  - id: hazekiller_weaponry
+    name: Hazekiller Weaponry
+    specialty: Hazekiller
+    activation: passive
+    cost: ''
+    text: A weapon made to counter Invested Arts gains Quickdraw and deals +1 damage
+      on a hit or graze. Grants the Glass Dagger expertise.
+  skills:
+  - perception
+- id: leader
+  name: Leader
+  kind: heroic
+  setting: all
+  summary: Commander who directs and boosts allies in and out of battle.
+  key_talent: decisive_command
+  specialties:
+  - Champion
+  talents:
+  - id: decisive_command
+    name: Decisive Command
+    specialty: ''
+    activation: action1
+    cost: 1 focus
+    text: An ally you can influence within 20 ft. may roll your command die (1d4)
+      with their next test before the end of their next turn and add it to any one
+      die of that test.
+  - id: combat_coordination
+    name: Combat Coordination
+    specialty: Champion
+    activation: free
+    cost: ''
+    text: After you Strike, use Decisive Command as a free action; if the Strike didn't
+      hit, it costs no focus.
+  skills:
+  - leadership
+- id: scholar
+  name: Scholar
+  kind: heroic
+  setting: all
+  summary: Learned expert who turns knowledge into tactical advantage.
+  key_talent: erudition
+  specialties:
+  - Strategist
+  talents:
+  - id: erudition
+    name: Erudition
+    specialty: ''
+    activation: passive
+    cost: ''
+    text: 'Pick a cultural or utility expertise you lack and two cognitive skills:
+      you count as having that expertise and +1 rank in each chosen skill.'
+  - id: strategize
+    name: Strategize
+    specialty: Strategist
+    activation: special
+    cost: ''
+    text: After a successful Gain Advantage using an Erudition skill, give its benefit
+      to an ally you can influence; optionally spend 2 focus so the target can't use
+      reactions against that ally until the end of your next turn.
+  skills:
+  - lore
+- id: warrior
+  name: Warrior
+  kind: heroic
+  setting: all
+  summary: Trained fighter built around stances and weapon skill.
+  key_talent: vigilant_stance
+  specialties:
+  - Soldier
+  talents:
+  - id: vigilant_stance
+    name: Vigilant Stance
+    specialty: ''
+    activation: action1
+    cost: ''
+    text: 'Stance: Dodge and Reactive Strike cost 1 less focus, and you can switch
+      to another stance you know as a free action.'
+  - id: combat_training
+    name: Combat Training
+    specialty: Soldier
+    activation: passive
+    cost: ''
+    text: Once per round when you miss with a weapon attack, graze one target for
+      no focus. On gaining it, take a weapon expertise, an armor expertise, and the
+      Military Life cultural expertise.
+  skills:
+  - athletics
+- id: dustbringer
+  name: Dustbringer
+  kind: radiant
+  setting: stormlight
+  summary: Knight Radiant order; named only as an NPC's order (Deashen, Third Ideal)
+    in a holiday scenario. No rules in the material.
+  talents: []
+  surges: []
+- id: misting
+  name: Misting
+  kind: metalborn
+  setting: mistborn
+  summary: 'An Allomancer with a single metal: burns that metal for one Allomantic
+    power, fuelled by Investiture.'
+  skills:
+  - allomancy
+  starting_path_bonus: As a starting path, Misting gives a free Allomancy rank on
+    top of the rank from Misting Snap.
+  key_talent: misting_snap
+  specialties: []
+  powers:
+  - bronze
+  - steel
+  - tin
+  - zinc
+  growth: Talents widen range, duration and precision of the chosen power; they come
+    from each metal's own talent tree and can't be taken until the Train Your Power
+    goal is done (trees are in the Mistborn Handbook, ch. 6).
+  talents:
+  - id: misting_snap
+    name: Misting Snap
+    specialty: ''
+    key: true
+    prereq: Human or koloss-blooded ancestry; no other Snap or Heritage talent
+    activation: passive
+    cost: ''
+    text: Gain Investiture (max 2 + higher of Awareness or Presence), the Drink Vial
+      action, the Allomancy skill (WIL) at 1 rank, and one Allomantic power of your
+      era in nascent form. Also gain the goal Train Your Power, whose reward unlocks
+      the full power and its talents.

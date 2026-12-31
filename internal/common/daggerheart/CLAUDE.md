@@ -1,6 +1,6 @@
 # Other games: rulesets, and Daggerheart
 
-The tabletop tools started as D&D 5e (`internal/common/dnd`, its own notes). A campaign now says which game it is played under, and everything downstream follows it: the character builder, the sheet, the DM screen's tracker and encounter builder, and the generators. Daggerheart was the first second game; Pathfinder 2e is built the same way (`internal/common/pf2e/CLAUDE.md`), and the Cosmere RPG comes next.
+The tabletop tools started as D&D 5e (`internal/common/dnd`, its own notes). A campaign now says which game it is played under, and everything downstream follows it: the character builder, the sheet, the DM screen's tracker and encounter builder, and the generators. Daggerheart was the first second game; Pathfinder 2e is built the same way (`internal/common/pf2e/CLAUDE.md`), and so is the Cosmere RPG (`internal/common/cosmere/CLAUDE.md`), whose two worlds (Stormlight, Mistborn) are *settings* of one game: `ttrpg.SettingOf` reads `mistborn` as the game and the world, and a campaign or sheet keeps the world's word in its `#+RULESET:`. Basic Roleplaying (`brp`), Fate Core (`fate`) and Blades in the Dark (`bitd`) came after; they plug into the shared endpoints through `registerGame`'s hooks (`ttrpggames.go`: builder Start/Answer/Save, LevelUp, Sheet, State, Routes) rather than a case added to each handler, and each has its own tracker in worg (DEX ranks, Fate's exchanges, Blades' clocks).
 
 ## Which game a file is
 

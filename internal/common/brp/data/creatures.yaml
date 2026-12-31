@@ -1,0 +1,29 @@
+# Ready stat blocks of our own: beasts, people and monsters of our own
+# invention. Characteristics are averages; hp, db and the rest are worked out.
+- {id: wolf, name: Wolf, kind: beast, tier: 1, chars: {str: 10, con: 12, siz: 8, int: 5, pow: 10, dex: 14, cha: 5}, armor: 1, move: 12,
+   attacks: [{name: Bite, skill: 45, damage: 1d8}], skills: {dodge: 35, listen: 60, sense: 70, stealth: 50, track: 80},
+   notes: "Hunts in packs; flanks and drags down."}
+- {id: bear, name: Bear, kind: beast, tier: 2, chars: {str: 24, con: 15, siz: 22, int: 5, pow: 10, dex: 10, cha: 5}, armor: 3, move: 10,
+   attacks: [{name: Claw, skill: 45, damage: 1d6}, {name: Bite, skill: 35, damage: 1d10}], skills: {climb: 40, listen: 50, sense: 60},
+   notes: "Claws and bite in the same round."}
+- {id: boar, name: Wild boar, kind: beast, tier: 1, chars: {str: 14, con: 14, siz: 12, int: 4, pow: 9, dex: 9, cha: 4}, armor: 2, move: 12,
+   attacks: [{name: Tusk, skill: 40, damage: 1d6}], skills: {sense: 50}, notes: "Charges, and keeps fighting past sense."}
+- {id: bandit, name: Bandit, kind: bandit, tier: 1, chars: {str: 12, con: 12, siz: 13, int: 11, pow: 10, dex: 12, cha: 9}, armor: 2, move: 10,
+   attacks: [{name: Short sword, skill: 45, damage: 1d6+1}, {name: Short bow, skill: 35, damage: 1d6+1}], skills: {dodge: 30, hide: 40, stealth: 40, spot: 35},
+   notes: "Runs when half the band is down."}
+- {id: bandit_chief, name: Bandit chief, kind: bandit, tier: 2, chars: {str: 14, con: 14, siz: 14, int: 13, pow: 12, dex: 14, cha: 13}, armor: 5, move: 10,
+   attacks: [{name: Broadsword, skill: 65, damage: 1d8+1}], skills: {command: 50, dodge: 40, insight: 40, spot: 45}, notes: "Fights from behind the others."}
+- {id: guard, name: Town guard, kind: soldier, tier: 1, chars: {str: 13, con: 13, siz: 13, int: 10, pow: 10, dex: 11, cha: 10}, armor: 5, move: 10,
+   attacks: [{name: Spear, skill: 45, damage: 1d8+1}, {name: Club, skill: 40, damage: 1d6}], skills: {listen: 35, spot: 40, shield: 40}, notes: "Calls for help first."}
+- {id: veteran, name: Veteran soldier, kind: soldier, tier: 2, chars: {str: 14, con: 14, siz: 14, int: 11, pow: 11, dex: 13, cha: 10}, armor: 6, move: 10,
+   attacks: [{name: Rifle, skill: 65, damage: 2d6+2}, {name: Knife, skill: 50, damage: 1d4}], skills: {dodge: 40, hide: 45, spot: 50, stealth: 40}, notes: "Takes cover and shoots."}
+- {id: cultist, name: Cultist, kind: cultist, tier: 1, chars: {str: 11, con: 11, siz: 12, int: 12, pow: 13, dex: 11, cha: 11}, armor: 0, move: 10,
+   attacks: [{name: Dagger, skill: 40, damage: 1d4+2}], skills: {knowledge: 40, persuade: 35, stealth: 30}, powers: "one minor spell", notes: "Fanatic; may not flee."}
+- {id: ashmaw, name: Ashmaw, kind: monster, tier: 2, chars: {str: 20, con: 18, siz: 18, int: 6, pow: 12, dex: 12, cha: 3}, armor: 4, move: 9,
+   attacks: [{name: Jaws, skill: 55, damage: 1d10}, {name: Ember breath, skill: 40, damage: 2d6}], skills: {sense: 60, stealth: 30},
+   notes: "A cinder-hided scavenger of burned places; the breath reaches 5 m, once every three rounds."}
+- {id: gloomstalker, name: Gloomstalker, kind: monster, tier: 3, chars: {str: 22, con: 16, siz: 20, int: 10, pow: 16, dex: 17, cha: 4}, armor: 5, move: 12,
+   attacks: [{name: Hooked claw, skill: 70, damage: 1d10}, {name: Grasp, skill: 55, damage: special}], skills: {climb: 70, hide: 80, stealth: 80, listen: 60},
+   notes: "Waits in the dark above paths; drags prey up and away."}
+- {id: mirefolk, name: Mirefolk raider, kind: monster, tier: 1, chars: {str: 12, con: 13, siz: 10, int: 9, pow: 9, dex: 14, cha: 6}, armor: 2, move: 8,
+   attacks: [{name: Barbed spear, skill: 45, damage: 1d8+1}], skills: {hide: 60, swim: 70, stealth: 50}, notes: "Ambushes from water; drowns what it can."}

@@ -481,6 +481,22 @@ type ServerSettings struct {
 		EDOC */
 	DndPaths []string `yaml:"dndPaths"`
 	/* SDOC: Settings
+	* Cosmere Paths
+		Folders of yaml read on top of the Cosmere RPG's built in data (the free
+		starter rules' paths, talents, gear and adversaries). This is where talents,
+		adversaries and gear from your own handbooks go: a file's kind is the last word
+		of its name (=my-talents.yaml=, =stormlight-adversaries.yaml=), and an entry
+		with the id of a built in one replaces it.
+
+		#+BEGIN_SRC yaml
+	  cosmerePaths:
+	    - "/Users/me/rpg/cosmere"
+		#+END_SRC
+
+		=~/.orgs/cosmere= is read too when it exists.
+		EDOC */
+	CosmerePaths []string `yaml:"cosmerePaths"`
+	/* SDOC: Settings
 	* Update Check
 		GET /version tells a client (the vscode plugin, =orgs version=) which
 		version this server is and whether a newer release is out. To know

@@ -69,6 +69,22 @@ func PostDndLevelUp(w http.ResponseWriter, r *http.Request) {
 		pfLevelUp(w, &req, fname)
 		return
 	}
+	if h, ok := gameHooksFor(gameOf(req.Filename)); ok && h.LevelUp != nil {
+		fname := req.Filename
+		if f := GetDb().GetFile(req.Filename); f != nil && f.Filename != "" {
+			fname = f.Filename
+		}
+		h.LevelUp(w, &req, fname)
+		return
+	}
+	if gameOf(req.Filename) == ttrpg.Cosmere {
+		fname := req.Filename
+		if f := GetDb().GetFile(req.Filename); f != nil && f.Filename != "" {
+			fname = f.Filename
+		}
+		cosLevelUp(w, &req, fname)
+		return
+	}
 	c, rs, err := dnd.LoadCharacter(db, req.Filename)
 	if err != nil {
 		dndError(w, http.StatusNotFound, "%s", err)

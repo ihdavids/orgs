@@ -1,0 +1,122 @@
+# Mistborn adversaries
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: koloss_neophyte
+  name: Koloss Neophyte
+  setting: mistborn
+  tier: 2
+  role: rival
+  size: medium
+  type: humanoid
+  attrs:
+    str: 6
+    spd: 3
+    int: 1
+    wil: 3
+    awa: 1
+    pre: 3
+  defenses:
+    physical: 19
+    cognitive: 14
+    spiritual: 14
+  health: 50
+  health_range:
+  - 40
+  - 60
+  focus: 5
+  investiture: 0
+  deflect: 2
+  deflect_source: koloss ancestry
+  movement: 30 ft.
+  senses: 10 ft. (sight)
+  skills:
+    athletics: 8
+    heavy_weaponry: 8
+    intimidation: 6
+    perception: 4
+  skills_are_modifiers: true
+  features:
+  - name: Malleable Will
+    text: Emotional Allomancy affects it only if the Allomancer spends 6+ Investiture
+      on Burn Brass or Burn Zinc; once affected it can't end those effects itself.
+  - name: Unyielding
+    text: Advantage on tests to resist being moved or knocked Prone.
+  actions:
+  - name: 'Strike: Koloss Blade'
+    cost: '1'
+    attack: 8
+    reach: 10 ft.
+    targets: one target
+    hit: 1d12 + 8 impact
+    text: Can't graze. On a hit vs. a Large or smaller target, may spend 1 focus to
+      knock it Prone.
+  - name: Pulverize
+    cost: '2'
+    attack: 8
+    reach: 5 ft.
+    targets: one target
+    hit: 2d8 + 8 impact
+    text: "+1d8 impact against a Prone target. On a hit, each character within 5 ft.
+      of the target whose Physical defense is at or below the attack result is grazed
+      too."
+  - name: Demoralize
+    cost: '1'
+    test: Intimidation +6 vs. Cognitive
+    range: 30 ft.
+    targets: one character it can influence
+    text: On a success the target loses 1 focus and its deflect is 0 until the end
+      of its next turn.
+  source: Mistborn Starter Rules, Part 8 (sample stat block)
+- id: helena_barm
+  name: Helena Barm
+  setting: mistborn
+  partial: true
+  uses_stat_block: agent of the Set (Mistborn World Guide)
+  health: 70
+  defenses:
+    cognitive: 16
+  skills:
+    agility: 9
+    discipline: 8
+    stealth: 8
+  skills_are_modifiers: true
+  features:
+  - name: Ironpull
+    text: Pulls herself toward a window to escape (iron Allomancy; a Seeker can tell
+      she burns iron).
+  - name: Bloodmaker Recovery
+    text: 'Taps health from a goldmind: recovers 1d10 health each time a character
+      contributes during the pursuit; arrives at the final fight at full health with
+      Tap Health active.'
+  - name: Hidden Explosive
+    text: 'Free action at the window: everyone else within 20 ft. Avoids Danger (DC
+      15) or takes 3d6 energy.'
+  actions:
+  - name: Revolver and long-bladed knife
+    cost: ''
+    text: Makes two attacks on her first turn; no numbers given.
+  - name: Grenade
+    cost: ''
+    text: Thrown to set off an avalanche during the pursuit.
+  source: Cosmere Holiday Scenarios 2024-2026, 'Harmontide is Not Enough' (Era 2,
+    Tier 2)
+- id: lord_paullin_izenry
+  name: Lord Paullin Izenry
+  setting: mistborn
+  partial: true
+  uses_stat_block: socialite (Mistborn World Guide)
+  health: 30
+  features:
+  - name: Dying
+    text: At 0 health he dies at the end of the next round unless helped (DC 15 Medicine
+      for 2 focus, or other healing).
+  source: Cosmere Holiday Scenarios 2024-2026, 'Harmontide is Not Enough'
+- id: set_enforcer
+  name: Enforcer (sled driver)
+  setting: mistborn
+  partial: true
+  uses_stat_block: enforcer (Mistborn World Guide)
+  features:
+  - name: Shotgun
+    text: Armed with a shotgun; two back Barm up in the final fight (round 3 if the
+      pursuit succeeded).
+  source: Cosmere Holiday Scenarios 2024-2026, 'Harmontide is Not Enough'

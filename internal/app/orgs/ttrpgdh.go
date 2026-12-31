@@ -21,7 +21,7 @@ import (
 // Daggerheart on the server. Building and levelling go through the D&D
 // builder's endpoints (/dnd/session, /dnd/answer, /dnd/save, /dnd/levelup),
 // which hand a request here when it names the game, holds a session made
-// here, or is about a Daggerheart sheet: so `orgs dnd new -game daggerheart`
+// here, or is about a Daggerheart sheet: so `orgs rpg new -game daggerheart`
 // and worg's builder need nothing new to speak. The rest is under
 // /ttrpg/daggerheart/: the rules to browse, adversaries, and the encounter
 // budget.
@@ -304,7 +304,13 @@ func RequestTtrpgSheet(w http.ResponseWriter, r *http.Request) {
 		dndJson(w, map[string]interface{}{"ok": true, "game": g, "sheet": s, "summary": dhSummary(s), "campaign": camp})
 	case ttrpg.PF2e:
 		pfSheet(w, name)
+	case ttrpg.Cosmere:
+		cosSheet(w, name)
 	default:
+		if h, ok := gameHooksFor(g); ok && h.Sheet != nil {
+			h.Sheet(w, name)
+			return
+		}
 		dndError(w, http.StatusBadRequest, "%s is not a character sheet this endpoint reads (game %q)", name, g)
 	}
 }
@@ -342,15 +348,16 @@ func RequestTtrpgSheet(w http.ResponseWriter, r *http.Request) {
 	EDOC */
 func PostTtrpgSheetState(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
-	var req struct {
-		File  string            `json:"file"`
-		Set   map[string]string `json:"set"`
-		Rest  string            `json:"rest"`
-		Moves []string          `json:"moves"`
-		DC    int               `json:"dc"`
-		Seed  int64             `json:"seed"`
-	}
+	var req ttrpgStateRequest
 	if !dndBody(w, r, &req) {
+		return
+	}
+	if h, ok := gameHooksFor(gameOf(req.File)); ok && h.State != nil {
+		h.State(w, &req)
+		return
+	}
+	if gameOf(req.File) == ttrpg.Cosmere {
+		cosPostState(w, req.File, req.Set, req.Rest, req.Split, req.Bonus, req.Seed)
 		return
 	}
 	if gameOf(req.File) == ttrpg.PF2e {

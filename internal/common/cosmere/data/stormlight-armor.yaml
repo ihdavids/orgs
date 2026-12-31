@@ -1,0 +1,59 @@
+# Stormlight armor
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: uniform
+  name: Uniform
+  setting: stormlight
+  deflect: 0
+  traits:
+  - presentable
+  expert_traits: []
+  weight: 5 lb.
+  price: 40 mk
+- id: leather
+  name: Leather
+  setting: stormlight
+  deflect: 1
+  traits: []
+  expert_traits:
+  - presentable
+  weight: 10 lb.
+  price: 60 mk
+- id: chain
+  name: Chain
+  setting: stormlight
+  deflect: 2
+  traits:
+  - cumbersome 3
+  expert_traits:
+  - 'unique: loses Cumbersome'
+  weight: 25 lb.
+  price: 80 mk
+- id: breastplate
+  name: Breastplate
+  setting: stormlight
+  deflect: 2
+  traits:
+  - cumbersome 3
+  expert_traits:
+  - presentable
+  weight: 30 lb.
+  price: 120 mk
+- id: half_plate
+  name: Half Plate
+  setting: stormlight
+  deflect: 3
+  traits:
+  - cumbersome 4
+  expert_traits:
+  - 'unique: Cumbersome [3] instead of [4]'
+  weight: 40 lb.
+  price: 400 mk
+- id: full_plate
+  name: Full Plate
+  setting: stormlight
+  deflect: 4
+  traits:
+  - cumbersome 5
+  expert_traits: []
+  weight: 55 lb.
+  price: 1,600 mk

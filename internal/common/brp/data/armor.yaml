@@ -1,0 +1,10 @@
+# Armor: points taken off each blow's damage. Our own list.
+- {id: heavy_clothing, name: Heavy clothing, ap: 1, era: any}
+- {id: leather, name: Leather, ap: 2, era: ancient}
+- {id: studded, name: Studded leather, ap: 3, era: ancient}
+- {id: chainmail, name: Chainmail, ap: 5, era: ancient}
+- {id: scale, name: Scale, ap: 6, era: ancient}
+- {id: plate, name: Plate, ap: 8, era: ancient}
+- {id: ballistic_vest, name: Ballistic vest, ap: 6, era: modern, notes: "less against blades"}
+- {id: riot_gear, name: Riot gear, ap: 8, era: modern}
+- {id: combat_armor, name: Combat armor, ap: 10, era: future}

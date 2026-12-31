@@ -1,0 +1,89 @@
+# Lists the builder and the GM tools draw on. Heritages, backgrounds, looks,
+# names, factions and districts are our own, for a haunted industrial city of
+# the table's making; vices, traumas, reputations, gangs, edges and flaws are
+# the SRD's (see core-abilities.yaml for its attribution).
+heritages:
+  - {id: old_city, name: Old City, summary: "Born in the crooked heart of the city, among its oldest families and oldest grudges."}
+  - {id: mill_towns, name: Mill Towns, summary: "From the smoke-choked factory towns upriver; hard work, hard drink."}
+  - {id: islanders, name: Islanders, summary: "From the scattered fishing isles, with their sea-saints and salt songs."}
+  - {id: hill_clans, name: Hill Clans, summary: "From the clans of the barren uplands, where old oaths still bind."}
+  - {id: far_empire, name: The Far Empire, summary: "From the great empire across the sea; an outsider, marked by accent and manner."}
+  - {id: wanderers, name: Wanderers, summary: "From a travelling people, never long in one place, at home on the roads."}
+backgrounds:
+  - {id: academic, name: Academic, summary: "A scholar, student, archivist or professor."}
+  - {id: labor, name: Labor, summary: "A factory worker, dock hand, miner or servant."}
+  - {id: law, name: Law, summary: "A constable, clerk, lawyer or informant."}
+  - {id: trade, name: Trade, summary: "A shopkeeper, merchant, artisan or apprentice."}
+  - {id: military, name: Military, summary: "A soldier, marine, scout or deserter."}
+  - {id: noble, name: Noble, summary: "A fallen heir, a bastard, a servant of a great house."}
+  - {id: underworld, name: Underworld, summary: "A born scoundrel: runner, fence, pickpocket."}
+vices:
+  - {id: faith, name: Faith, summary: "You're dedicated to an unseen power, forgotten god, ancestor, etc."}
+  - {id: gambling, name: Gambling, summary: "You crave games of chance, betting on sporting events, etc."}
+  - {id: luxury, name: Luxury, summary: "Expensive or ostentatious displays of opulence."}
+  - {id: obligation, name: Obligation, summary: "You're devoted to a family, a cause, an organization, a charity, etc."}
+  - {id: pleasure, name: Pleasure, summary: "Gratification from lovers, food, drink, drugs, art, theater, etc."}
+  - {id: stupor, name: Stupor, summary: "You seek oblivion in the abuse of drugs, drinking to excess, getting beaten to a pulp in the fighting pits, etc."}
+  - {id: weird, name: Weird, summary: "You experiment with strange essences, consort with rogue spirits, observe bizarre rituals or taboos, etc."}
+traumas:
+  - {id: cold, name: Cold, summary: "You're not moved by emotional appeals or social bonds."}
+  - {id: haunted, name: Haunted, summary: "You're often lost in reverie, reliving past horrors, seeing things."}
+  - {id: obsessed, name: Obsessed, summary: "You're enthralled by one thing: an activity, a person, an ideology."}
+  - {id: paranoid, name: Paranoid, summary: "You imagine danger everywhere; you can't trust others."}
+  - {id: reckless, name: Reckless, summary: "You have little regard for your own safety or best interests."}
+  - {id: soft, name: Soft, summary: "You lose your edge; you become sentimental, passive, gentle."}
+  - {id: unstable, name: Unstable, summary: "Your emotional state is volatile. You can instantly rage, or fall into despair, act impulsively, or freeze up."}
+  - {id: vicious, name: Vicious, summary: "You seek out opportunities to hurt people, even for no good reason."}
+reputations: [Ambitious, Brutal, Daring, Honorable, Professional, Savvy, Subtle, Strange]
+gangs:
+  - {id: adepts, name: Adepts, summary: "Scholars, tinkerers, occultists, and chemists."}
+  - {id: rooks, name: Rooks, summary: "Con artists, spies, and socialites."}
+  - {id: rovers, name: Rovers, summary: "Sailors, carriage drivers, and deathlands scavengers."}
+  - {id: skulks, name: Skulks, summary: "Scouts, infiltrators, and thieves."}
+  - {id: thugs, name: Thugs, summary: "Killers, brawlers, and roustabouts."}
+edges:
+  - {id: fearsome, name: Fearsome, summary: "The cohort is terrifying in aspect and reputation."}
+  - {id: independent, name: Independent, summary: "The cohort can be trusted to make good decisions and act on their own initiative in the absence of direct orders."}
+  - {id: loyal, name: Loyal, summary: "The cohort can't be bribed or turned against you."}
+  - {id: tenacious, name: Tenacious, summary: "The cohort won't be deterred from a task."}
+flaws:
+  - {id: principled, name: Principled, summary: "The cohort has an ethic or values that it won't betray."}
+  - {id: savage, name: Savage, summary: "The cohort is excessively violent and cruel."}
+  - {id: unreliable, name: Unreliable, summary: "The cohort isn't always available, due to other obligations, stupefaction from their vices, etc."}
+  - {id: wild, name: Wild, summary: "The cohort is drunken, debauched, and loud-mouthed."}
+looks: [Man, Woman, Ambiguous, Concealed, Large, Lovely, Lean, Ugly, Scarred, Bony, Weathered, Handsome, Wiry, Stout, Sharp-eyed, Soft-spoken, Fidgety, Elegant, "Patched coat", "Long scarf", "Waxed moustache", "Ink-stained fingers", "Soot-black hands", "Fine boots", "Tinted spectacles", "Braided hair", "Shaved head", "Missing teeth"]
+items:
+  - {name: A blade or two, load: 1}
+  - {name: Throwing knives, load: 1}
+  - {name: A pistol, load: 1}
+  - {name: A second pistol, load: 1}
+  - {name: A large weapon, load: 2}
+  - {name: An unusual weapon, load: 1}
+  - {name: Armor, load: 2, armor: standard}
+  - {name: "+Heavy armor", load: 3, armor: heavy}
+  - {name: Burglary gear, load: 1}
+  - {name: Climbing gear, load: 2}
+  - {name: Arcane implements, load: 1}
+  - {name: Documents, load: 1}
+  - {name: Subterfuge supplies, load: 1}
+  - {name: Demolition tools, load: 2}
+  - {name: Tinkering tools, load: 1}
+  - {name: Lantern, load: 1}
+names:
+  first: [Adric, Alcina, Amos, Ansel, Bastian, Bel, Cass, Corin, Dace, Delia, Edda, Emeric, Faye, Garrick, Greta, Hale, Ilsa, Isidore, Jory, Kestrel, Lark, Linden, Mara, Milo, Nell, Nico, Orrin, Petra, Quill, Rosalind, Saul, Selka, Tamsin, Thane, Ula, Vesna, Wendel, Wren, Yara, Zeb]
+  family: [Ashgrove, Blackwood, Brackett, Calder, Coldbrook, Dunmore, Fairweather, Gilt, Harrow, Holloway, Kettle, Larkspur, Marrow, Mortlake, Penhallow, Quarrel, Rook, Saltmarsh, Slate, Stillwater, Thorne, Tolliver, Vance, Wexley, Whitlock]
+  aliases: [Ash, Bells, Brick, Cinder, Crook, Dusk, Fingers, Ghost, Grin, Hatch, Ink, Jinx, Knuckles, Lamp, Moth, Needle, Nettle, Patch, Pike, Rattle, Smoke, Sparrow, Splinter, Thimble, Whistle]
+factions:
+  - {name: The Lamplighters' Guild, tier: 3, kind: institution, summary: "Keep the city's lamps burning against the dark; their tunnels go everywhere."}
+  - {name: The Watch, tier: 4, kind: law, summary: "The city's constables: underpaid, overworked, for sale by the hour."}
+  - {name: The Ashen Choir, tier: 2, kind: occult, summary: "A cult that sings to the dead, and is sometimes answered."}
+  - {name: The Copper Hands, tier: 2, kind: gang, summary: "Dockside extortionists who take a cut of every cargo."}
+  - {name: House Vantreve, tier: 4, kind: noble, summary: "Old money gone sour; they buy what they cannot inherit."}
+  - {name: The Salt Wives, tier: 1, kind: gang, summary: "Islander smugglers, fierce and close-knit."}
+  - {name: The Foundry Union, tier: 2, kind: labor, summary: "The mill workers' brotherhood; strikes, sabotage and solidarity."}
+  - {name: The Gilded Lily, tier: 2, kind: vice, summary: "The finest pleasure house on the canal, and its owners' secrets."}
+  - {name: The Hollow Men, tier: 1, kind: gang, summary: "Body-snatchers and grave robbers, supplying the university."}
+  - {name: The Ministry of Wards, tier: 5, kind: institution, summary: "Keepers of the city's spirit-wards, and the lightning walls beyond."}
+  - {name: The Tidecallers, tier: 3, kind: trade, summary: "A shipping company with a private navy and few scruples."}
+  - {name: Doctor Pennyworth's Academy, tier: 2, kind: institution, summary: "A school of alchemy where accidents happen, and are hushed up."}
+districts: [Canalside, The Stacks, Gallows Hill, Ironworks, Old Market, Lantern Row, The Shambles, Silkhaven, Saltreach, Thornbury Cemetery, The Narrows, Brightwater]

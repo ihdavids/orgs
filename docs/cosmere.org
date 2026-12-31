@@ -1,0 +1,128 @@
+#+TITLE: The Cosmere RPG
+#+DOC_SECTION: DnD::Cosmere
+#+AUTHOR: orgs
+
+* Introduction
+
+  orgs plays the Cosmere RPG (Brotherwise Games) in both of its settings:
+  Stormlight (Roshar) and Mistborn (Scadrial). It does what it does for D&D,
+  Daggerheart and Pathfinder: a character builder that offers only what the
+  rules allow at each step, characters kept as plain org files, a sheet
+  worked out from them, rests, levelling, and the GM's side (adversaries, how
+  hard a fight is, and a generator for new foes).
+
+  The command line is =orgs rpg= with =-game cosmere=. =-game stormlight= and
+  =-game mistborn= pick the game and its setting at once:
+
+  #+BEGIN_SRC sh
+  orgs rpg games                                  # every game and its settings
+  orgs rpg new -game mistborn                     # build one, step by step
+  orgs rpg random -game stormlight -level 3 -out characters/tess.org
+  orgs rpg levelup -file characters/tess.org
+  orgs rpg list -game mistborn metals
+  orgs rpg info -game cosmere -kind talents -id opportunist
+  orgs rpg adversary -game mistborn -kind brute -id boss -level 2 -out foes.org
+  #+END_SRC
+
+  (=orgs rpg= used to be =orgs dnd=; the old name still works.)
+
+* What the built in data is
+
+  The Cosmere RPG has no open licence, so orgs carries only facts from the
+  free material (the starter rules for both settings, the GM rules overview,
+  the free adventures and their pregenerated characters), in its own words:
+
+  - the attributes, defenses, skills, the advancement table and the tables
+    attributes give (movement, recovery die, senses, carrying);
+  - ancestries, cultures, expertises, weapons, armor and gear;
+  - the six heroic paths, each with the talents the pregenerated characters
+    show, the Misting (and the metals), the conditions and the injury table;
+  - the pregenerated characters themselves, as a place to start a build;
+  - the two adversaries printed in full, and the partial ones from the
+    adventures.
+
+  The handbooks' full talent trees, the Radiant orders' surges and most
+  adversaries are not in it. Past the talents it knows, the builder lets you
+  write the talent you chose from your book (or leave it for later, and the
+  sheet reminds you). A path's starting skill is from the handbooks, not the
+  starter rules: check it against yours.
+
+* Adding your handbooks
+
+  Put yaml in a folder named by =cosmerePaths= in the server's settings (or in
+  =~/.orgs/cosmere=). A file's kind is the last word of its name, so
+  =stormlight-talents.yaml= holds talents and =my-adversaries.yaml=
+  adversaries. An entry with the id of a built in one replaces it.
+
+  #+BEGIN_SRC yaml
+  # windrunner-talents.yaml
+  - id: gravitational_slam
+    name: Gravitational Slam
+    path: windrunner
+    activation: action
+    cost: 1 Investiture
+    prereq: [Gravitation 1]
+    text: In your own words, what it does.
+  #+END_SRC
+
+* The character file
+
+  A character is an org file with =#+RULESET: cosmere= (or =mistborn=,
+  =stormlight=) and one heading whose drawer holds what was chosen, all
+  prefixed =COS_=: attributes, each level's choices (=COS_LEVEL_3: attr=str;
+  talent=cheap_shot; skills=heavy_weaponry,insight=), expertises, gear, story.
+  Play changes =COS_DAMAGE=, =COS_FOCUS_SPENT=, =COS_INVESTITURE_SPENT=,
+  =COS_CONDITIONS= and =COS_INJURIES=. The sections below the drawer
+  (Attributes, Defenses, Skills, Weapons, Talents, Expertises) are written
+  again on every change; Story, Connections and Notes are yours and are kept.
+
+  A character in a campaign whose file says =#+RULESET: mistborn= is built in
+  Mistborn without being asked.
+
+* Resting
+
+  The sheet (and =POST /ttrpg/sheet/state= with =rest=) knows:
+
+  - =short=: roll the recovery die and share it between health and focus
+    (health first, or =split= =focus= or a number);
+  - =recover=: the once-a-scene Recover, the same roll;
+  - =scene=: a new scene, so Recover can be used again;
+  - =long=: health and focus full, Investiture full, Exhausted one less;
+  - =vial= (Mistborn): Drink Vial, Investiture full and no longer Depleted;
+  - =breathe= (Stormlight): Investiture full from a sphere.
+
+* At the table
+
+  - *Adversaries*: =GET /ttrpg/cosmere/adversaries= (=tier=, =role=, =q=).
+  - *How hard a fight is*: =POST /ttrpg/cosmere/encounter=. The rules only say
+    minions, rivals and bosses are different threats; the weighing is ours: a
+    rival is worth one hero of its tier, a minion half, a boss four, doubling
+    for each tier above the party's. Under 0.6 of the party's worth is easy,
+    to 1.15 fair, to 1.6 hard, then deadly.
+  - *New adversaries*: =POST /ttrpg/cosmere/adversary= makes a stat block of
+    our own design for a tier, role and kind (soldier, brute, skirmisher,
+    marksman, schemer, invested), scaled to sit beside the printed ones, and
+    can add it to a file as a heading tagged =:adversary:=.
+  - *The plot die* and *injuries*: =GET /ttrpg/cosmere/plot=, =/injuries=.
+
+* In worg
+
+  - *The sheet*: a character file opens as a sheet laid out like the printed
+    one, in the setting's colours. The steppers on health, focus and
+    Investiture, the conditions, injuries, money and gear write the character
+    file as you click. A skill or a weapon rolls when clicked; /Raise the
+    stakes/ adds the plot die to the next roll. /Rest & recover/ takes any of
+    the rests above, and /Level up/ walks the level's choices.
+  - *The builder* (Characters) offers Cosmere once a campaign or file says so,
+    with a pregen as a starting point, and shows the sheet as you go.
+  - *A campaign* made for =mistborn= or =stormlight= keeps that word in its
+    =#+RULESET:=, so characters started in it belong to that world.
+  - *The DM screen*: on a map in a Cosmere campaign the tracker runs the
+    round in its four phases (fast heroes, fast adversaries, slow heroes,
+    slow adversaries; a boss acts in both adversary phases). Players switch
+    fast or slow each round; tick each one off as they act. Damage typed in
+    is reduced by Deflect, and a hero's health, focus and Investiture are
+    written to their sheet. Adversaries are added by name at the bottom, with
+    how hard the fight is beside them; the plot die rolls for the GM.
+  - *The forge* has a /Foes/ tab on a Cosmere map: the adversary generator,
+    filed into an org file when you want to keep one.

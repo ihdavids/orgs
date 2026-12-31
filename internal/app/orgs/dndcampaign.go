@@ -79,6 +79,7 @@ type campaignMember struct {
 type campaign struct {
 	File        string         `json:"file"`
 	Game        string         `json:"game"` // #+RULESET:, ttrpg.Default when it names none
+	Setting     string         `json:"setting,omitempty"` // the game's world when #+RULESET: names one (mistborn)
 	Title       string         `json:"title"`
 	Icon        string         `json:"icon"`
 	Art         string         `json:"art"` // relative to the campaign file
@@ -191,7 +192,7 @@ func readCampaign(file string, lines []string) (campaign, bool) {
 		return campaign{}, false
 	}
 	c := campaign{File: file, Title: kw["TITLE"], Icon: kw["CAMPAIGN_ICON"], Art: kw["CAMPAIGN_ART"], Areas: []campaignArea{},
-		Party: []campaignMember{}, PartyLine: -1, Game: ttrpg.Normalize(kw["RULESET"])}
+		Party: []campaignMember{}, PartyLine: -1, Game: ttrpg.Normalize(kw["RULESET"]), Setting: ttrpg.SettingOf(kw["RULESET"])}
 	if c.Game == "" {
 		c.Game = ttrpg.Default
 	}
@@ -873,6 +874,8 @@ func keepCampaignArt(file, title, data, url string) (string, int, error) {
 
 	=new= and =edit= take =game=, the game the campaign is played under (=dnd5e=, =daggerheart=,
 	=pf2e=, =cosmere=, or anything =GET /ttrpg/systems= reads as one), written as =#+RULESET:=.
+	A word naming one of a game's worlds (=mistborn=, =stormlight=) is written as it is, so the
+	campaign keeps its world; the campaign then answers =setting= beside =game=.
 
 	*Method:* =POST=
 
@@ -948,7 +951,7 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
-		lines = []string{"#+TITLE: " + name, "#+CAMPAIGN: t", "#+FILETAGS: :campaign:", "#+CAMPAIGN_ICON: " + icon, "#+RULESET: " + game, ""}
+		lines = []string{"#+TITLE: " + name, "#+CAMPAIGN: t", "#+FILETAGS: :campaign:", "#+CAMPAIGN_ICON: " + icon, "#+RULESET: " + rulesetWord(game, req.Game), ""}
 		if req.Description != nil && strings.TrimSpace(*req.Description) != "" {
 			lines = append(lines, strings.Split(strings.TrimSpace(*req.Description), "\n")...)
 			lines = append(lines, "")
@@ -1001,7 +1004,7 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 				dndError(w, http.StatusBadRequest, "no game called %q: one of %s", *req.Game, strings.Join(ttrpg.Ids(), ", "))
 				return
 			}
-			lines = setKeyword(lines, "RULESET", g)
+			lines = setKeyword(lines, "RULESET", rulesetWord(g, req.Game))
 		}
 		if req.Description != nil {
 			lines = setDescription(lines, *req.Description)
@@ -1173,4 +1176,17 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 func answerCampaign(w http.ResponseWriter, file, msg string) {
 	c, _ := readCampaign(file, fileLinesFresh(file))
 	dndJson(w, map[string]interface{}{"Ok": true, "Msg": msg, "File": file, "Campaign": c})
+}
+
+// rulesetWord is what a campaign's #+RULESET: says for a game asked for by
+// name: the game's id, unless the word named one of the game's worlds
+// (mistborn, stormlight for the Cosmere RPG), which reads back as the game
+// and also says which world new characters in it belong to.
+func rulesetWord(game string, asked *string) string {
+	if asked != nil {
+		if st := ttrpg.SettingOf(strings.TrimSpace(*asked)); st != "" {
+			return st
+		}
+	}
+	return game
 }

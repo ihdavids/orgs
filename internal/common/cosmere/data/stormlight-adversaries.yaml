@@ -1,0 +1,86 @@
+# Stormlight adversaries
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: spear_infantry
+  name: Spear Infantry
+  setting: stormlight
+  tier: 1
+  role: minion
+  size: medium
+  type: humanoid
+  attrs:
+    str: 2
+    spd: 2
+    int: 1
+    wil: 1
+    awa: 2
+    pre: 1
+  defenses:
+    physical: 14
+    cognitive: 12
+    spiritual: 13
+  health: 14
+  health_range:
+  - 11
+  - 17
+  focus: 3
+  investiture: 0
+  deflect: 2
+  deflect_source: chain
+  movement: 25 ft.
+  senses: 10 ft. (sight)
+  skills:
+    athletics: 4
+    heavy_weaponry: 4
+    light_weaponry: 3
+    discipline: 2
+    intimidation: 3
+    perception: 4
+  languages: defined by culture
+  features:
+  - name: Minion
+    text: Its attacks can't critically hit, and any injury defeats it.
+  - name: Martial Drill
+    text: At the start of a scene, if it has its shield and isn't Surprised, it has
+      the benefits of Brace until the start of its first turn.
+  - name: Military Tactics
+    text: Once per round, it can pay 1 extra focus to use Aid or Reactive Strike without
+      spending its reaction.
+  actions:
+  - name: 'Strike: Shortspear'
+    cost: '1'
+    attack: 3
+    reach: 5 ft.
+    targets: one target
+    graze: 4 (1d8) keen
+    hit: 7 (1d8 + 3) keen
+    text: A Prone target takes an extra 4 (1d8) keen.
+  - name: 'Strike: Shortbow'
+    cost: '1'
+    attack: 3
+    range: 80/320 ft.
+    targets: one target
+    graze: 3 (1d6) keen
+    hit: 6 (1d6 + 3) keen
+  - name: Shield Bash
+    cost: '1'
+    text: Athletics test vs. the target's Physical defense; on a success the target
+      is knocked Prone.
+  source: SL015 Stormlight Starter Rules p.58 (sample stat block)
+- id: grincil
+  name: Grincil
+  setting: stormlight
+  partial: true
+  type: Fused (Devastating One)
+  defenses:
+    cognitive: 19
+    spiritual: 15
+  focus: 5
+  power_skills:
+    division: 
+  features:
+  - name: Surge of Division
+    text: Uses Division to destroy objects (a pile of costumes per use in the scenario).
+      No numbers given.
+  notes: Full stat block is the Stormlight World Guide's Devastating One; the scenario
+    gives only his conversation numbers.
+  source: 'Holiday Scenarios: The Fused Who Devastated (tier 1)'

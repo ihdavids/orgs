@@ -160,7 +160,7 @@ func TestHtmlSheetWithoutABackdrop(t *testing.T) {
 }
 
 // A backdrop handed to the export itself paints that one sheet, which is what
-// "orgs dnd sheet -backdrop ..." does without touching the org file.
+// "orgs rpg sheet -backdrop ..." does without touching the org file.
 func TestExportBackdropOverridesTheSheet(t *testing.T) {
 	html := sheetFor(t, "art/tavern.png", map[string]string{
 		"backdrop":        "art/woods.png, https://example.com/keep.png",

@@ -16,7 +16,7 @@ import (
 // needs answered, replayed from the start on every answer, as Daggerheart's
 // is: a step whose answer is known is applied, and the first that is not is
 // the next question. The questions are dnd.Prompts, so the D&D builder's
-// clients (worg's PromptView, `orgs dnd new -game pf2e`) draw them.
+// clients (worg's PromptView, `orgs rpg new -game pf2e`) draw them.
 
 // Answers are what has been chosen, by step id.
 type Answers map[string]dnd.Answer

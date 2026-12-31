@@ -1,0 +1,138 @@
+# Mistborn expertises
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: skaa
+  name: Skaa
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml.
+- id: eastern_dominance
+  name: Eastern Dominance
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml.
+- id: central_dominances
+  name: Central Dominances
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml.
+- id: terris_dominance
+  name: Terris Dominance
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml.
+- id: luthadel
+  name: Luthadel
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml.
+- id: high_society
+  name: High Society
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml.
+- id: underworld
+  name: Underworld
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml; the rules text uses it as an example of jargon-based
+    communication.
+- id: wayfarer
+  name: Wayfarer
+  kind: cultural
+  setting: mistborn
+  summary: See cultures.yaml.
+- id: law_enforcement
+  name: Law Enforcement
+  kind: utility
+  setting: mistborn
+  summary: Knows basic policing practice; may test Lore for obscure details.
+- id: cartography
+  name: Cartography
+  kind: utility
+  setting: mistborn
+  summary: Automatic success on basic map tasks; can attempt hard ones others can't.
+- id: equipment_crafting
+  name: Equipment Crafting
+  kind: utility
+  setting: mistborn
+  summary: Automatic success on basic crafting or repair of mundane gear; can attempt
+    hard ones others can't.
+- id: steel_ministry
+  name: Steel Ministry
+  kind: utility
+  setting: mistborn
+  summary: Knows the Ministry's structure and practices; may test Lore for obscure
+    details.
+- id: cryptography
+  name: Cryptography
+  kind: utility
+  setting: mistborn
+  summary: 'Codes and ciphers: automatic success on basics, can attempt hard tests
+    (Toraven gets it from Erudition).'
+- id: literature
+  name: Literature
+  kind: utility
+  setting: mistborn
+  summary: Automatic success on basic literary tests; can attempt hard ones others
+    can't.
+- id: metallurgy
+  name: Metallurgy
+  kind: utility
+  setting: mistborn
+  summary: Automatic success on basic metallurgy tests; can attempt hard ones others
+    can't.
+- id: military_life
+  name: Military Life
+  kind: utility
+  setting: mistborn
+  summary: Knows basic military facts; may test Lore for obscure details.
+- id: military_strategy
+  name: Military Strategy
+  kind: utility
+  setting: mistborn
+  summary: 'Rules example only: lets you test Deduction to decode enemy battle plans.'
+- id: knife
+  name: Knife
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for the knife.
+- id: glass_dagger
+  name: Glass Dagger
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for the glass dagger (also granted by Hazekiller Weaponry).
+- id: shortspear
+  name: Shortspear
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for the shortspear (wield one-handed).
+- id: sling
+  name: Sling
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for the sling.
+- id: hammer
+  name: Hammer
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for the hammer.
+- id: crossbow
+  name: Crossbow
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for the crossbow.
+- id: dueling_cane
+  name: Dueling Cane
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for the dueling cane.
+- id: unarmed
+  name: Unarmed
+  kind: weapon
+  setting: mistborn
+  summary: Expert traits for unarmed attacks.
+- id: improvised
+  name: Improvised Weapons
+  kind: weapon
+  setting: mistborn
+  summary: Improvised attacks use the expert traits of the weapon they resemble.

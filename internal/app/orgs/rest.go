@@ -393,6 +393,10 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/ttrpg/pf2e/encounter", PostTtrpgPf2eEncounter).Methods("POST")   // the XP budget (ttrpgpf.go)
 	api.HandleFunc("/ttrpg/pf2e/treasure", PostTtrpgPf2eTreasure).Methods("POST")
 	api.HandleFunc("/ttrpg/pf2e/{kind}", RequestTtrpgPf2e).Methods("GET") // the core books to browse
+	api.HandleFunc("/ttrpg/cosmere/encounter", PostTtrpgCosmereEncounter).Methods("POST") // ttrpgcos.go
+	api.HandleFunc("/ttrpg/cosmere/adversary", PostTtrpgCosmereAdversary).Methods("POST")
+	api.HandleFunc("/ttrpg/cosmere/{kind}", RequestTtrpgCosmere).Methods("GET")
+	registerGameRoutes(api) // ttrpggames.go: every other game's own endpoints
 	api.HandleFunc("/dnd/journal", RequestDndJournal).Methods("GET")  // the DM's notes on a map (dndmapnotes.go)
 	api.HandleFunc("/dnd/journal", PostDndJournal).Methods("POST")    // put notes on a map, or make new ones there
 	api.HandleFunc("/dnd/campaign", PostDndCampaign).Methods("POST")

@@ -48,6 +48,7 @@ type campaignRef struct {
 	Title string `json:"title"`
 	Icon  string `json:"icon"`
 	Game  string `json:"game"`
+	Setting string `json:"setting,omitempty"` // the game's world, when the campaign names one
 	Area  string `json:"area,omitempty"` // the area a map is in
 }
 
@@ -79,7 +80,7 @@ func campaignsNow() ([]campaign, map[string]campaignRef) {
 			return
 		}
 		all = append(all, c)
-		ref := campaignRef{File: c.File, Title: c.Title, Icon: c.Icon, Game: c.Game}
+		ref := campaignRef{File: c.File, Title: c.Title, Icon: c.Icon, Game: c.Game, Setting: c.Setting}
 		for _, a := range c.Areas {
 			for _, m := range a.Maps {
 				if _, seen := by[m.File]; !seen {
@@ -243,7 +244,7 @@ func RequestTtrpgContext(w http.ResponseWriter, r *http.Request) {
 	out := map[string]interface{}{"ok": true}
 	game := ""
 	if c, ok := campaignNamed(f); ok {
-		out["campaign"] = campaignRef{File: c.File, Title: c.Title, Icon: c.Icon, Game: c.Game}
+		out["campaign"] = campaignRef{File: c.File, Title: c.Title, Icon: c.Icon, Game: c.Game, Setting: c.Setting}
 		game = c.Game
 	} else {
 		game = ownGame(headerLines(f))

@@ -1,0 +1,99 @@
+# Crew upgrades: the SRD's general ones and its examples of special ones.
+# From the Blades in the Dark System Reference Document.
+# This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/),
+# product of One Seven Design, developed and authored by John Harper, and licensed
+# for our use under the Creative Commons Attribution 3.0 Unported license
+# (http://creativecommons.org/licenses/by/3.0/).
+- id: boat_house
+  name: "Boat house"
+  text: "You have a boat, a dock on a waterway, and a small shack to store boating supplies. A second upgrade improves the boat with armor and more cargo capacity."
+  boxes: 1
+  levels: 2
+- id: carriage_house
+  name: "Carriage House"
+  text: "You have a carriage, and draft animals to pull it, and a stable. A second upgrade improves the carriage with armor and larger, swifter steeds."
+  boxes: 1
+  levels: 2
+- id: cohort
+  name: "Cohort"
+  text: "A cohort is a gang or a single expert NPC who works for your crew. For all the details on cohorts, see below."
+  boxes: 2
+- id: hidden_lair
+  name: "Hidden Lair"
+  text: "Your lair has a secret location and is disguised to hide it from view. If your lair is discovered, use two downtime activities and pay coin equal to your Tier to relocate it and hide it once again."
+  boxes: 1
+- id: mastery
+  name: "Mastery"
+  text: "Your crew has access to master level training. You may advance your PCs’ action ratings to 4 (until you unlock this upgrade, PC action ratings are capped at 3). This costs four upgrade boxes to unlock."
+  boxes: 4
+- id: quality
+  name: "Quality"
+  text: "Each upgrade improves the quality rating of all the PCs’ items of that type, beyond the quality established by the crew’s Tier and fine items. You can improve the quality of Documents, Gear (covers Burglary Gear and Climbing Gear), Arcane Implements, Subterfuge Supplies, Tools (covers Demolitions Tools and Tinkering Tools), and Weapons. So, if you are Tier 0, with fine lockpicks (+1) and the Quality upgrade for gear (+1), you could contend equally with a Tier II quality lock."
+  boxes: 1
+- id: quarters
+  name: "Quarters"
+  text: "Your lair includes living quarters for the crew. Without this upgrade, each PC sleeps elsewhere, and is vulnerable when they do so."
+  boxes: 1
+- id: secure_lair
+  name: "Secure Lair"
+  text: "Your lair has locks, alarms, and traps to thwart intruders. A second upgrade improves the defenses to include arcane measures that work against spirits. You might roll your crew’s Tier if these measures are ever put to the test, to see how well they thwart an intruder."
+  boxes: 1
+  levels: 2
+- id: training
+  name: "Training"
+  text: "If you have a Training upgrade, you earn 2 xp (instead of 1) when you train a given xp track during downtime (Insight, Prowess, Resolve, or Playbook xp). This upgrade essentially helps you advance more quickly. See Advancement. If you have Insight Training, when you train Insight during downtime, you mark 2 xp on the Insight track (instead of just 1). If you have Playbook Training, you mark 2 xp on your playbook xp track when you train."
+  boxes: 1
+- id: vault
+  name: "Vault"
+  text: "Your lair has a secure vault, increasing your storage capacity for coin to 8. A second upgrade increases your capacity to 16. A separate part of your vault can be used as a holding cell."
+  boxes: 1
+  levels: 2
+- id: workshop
+  name: "Workshop"
+  text: "Your lair has a workshop appointed with tools for tinkering and alchemy, as well as a small library of books, documents, and maps. You may accomplish long-term projects with these assets without leaving your lair."
+  boxes: 1
+- id: rigging
+  name: "Rigging"
+  text: "You get 2 free load in two of the equipment categories (weapons, implements, supplies, gear, documents, and tools)."
+  boxes: 1
+- id: prison_contacts
+  name: "Prison Contacts"
+  text: "Your Tier is effectively +1 higher in prison. This counts for any Tier-related element in prison, including the incarceration roll."
+  boxes: 1
+- id: elite_cohorts
+  name: "Elite Cohorts (specify type)"
+  text: "All of your cohorts with the specified type get +1d to quality rolls for related actions."
+  boxes: 1
+- id: hardened
+  name: "Hardened"
+  text: "Each PC gets +1 trauma box. This costs three upgrades to unlock, not just one. This may bring a PC with 4 trauma back into play if you wish."
+  boxes: 3
+- id: composed
+  name: "Composed"
+  text: "Each PC gets +1 stress box. This costs three upgrades to unlock, not just one."
+  boxes: 3
+- id: underground_maps_and_passkeys
+  name: "Underground Maps and Passkeys"
+  text: "You have easy passage through the underground canals, tunnels, and basements of the city."
+  boxes: 1
+- id: camouflage
+  name: "Camouflage"
+  text: "Your vehicles are perfectly concealed when at rest. They blend in as part of the environment, or as an uninteresting civilian vehicle (your choice)."
+  boxes: 1
+# The general Training upgrade, one for each xp track.
+- id: insight_training
+  name: "Insight Training"
+  text: "When you train Insight during downtime, mark 2 xp instead of 1."
+  boxes: 1
+- id: prowess_training
+  name: "Prowess Training"
+  text: "When you train Prowess during downtime, mark 2 xp instead of 1."
+  boxes: 1
+- id: resolve_training
+  name: "Resolve Training"
+  text: "When you train Resolve during downtime, mark 2 xp instead of 1."
+  boxes: 1
+- id: playbook_training
+  name: "Playbook Training"
+  text: "When you train your playbook during downtime, mark 2 xp instead of 1."
+  boxes: 1

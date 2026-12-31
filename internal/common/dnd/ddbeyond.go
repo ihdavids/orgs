@@ -732,7 +732,7 @@ func (im *ddbImport) hitPoints(d *ddbCharacter, c *Character) {
 	}
 	if max < 1 {
 		max = 1
-		im.warn("hit points did not come across, set to 1 - run orgs dnd refresh to recompute")
+		im.warn("hit points did not come across, set to 1 - run orgs rpg refresh to recompute")
 	}
 	c.HPMax = max
 	c.HPCurrent = max - d.RemovedHitPoints.Int()

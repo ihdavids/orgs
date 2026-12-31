@@ -1,0 +1,61 @@
+# Injuries
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+setting: all
+modifiers:
+- "+ deflect value of worn armor"
+- "+ modifiers from talents or abilities"
+- "-5 per injury already suffered"
+bands:
+- min: 
+  max: -6
+  result: death
+  duration: "—"
+- min: -5
+  max: 0
+  result: permanent
+  duration: permanent
+- min: 1
+  max: 5
+  result: vicious
+  duration: 6d6 days
+- min: 6
+  max: 15
+  result: shallow
+  duration: 1d6 days
+- min: 16
+  max: 
+  result: flesh_wound
+  duration: until after a long rest
+effects:
+- min: 1
+  max: 2
+  effect: Exhausted [-1]
+  hint: anything that saps stamina
+- min: 3
+  max: 3
+  effect: Exhausted [-2]
+  hint: anything that saps stamina
+- min: 4
+  max: 5
+  effect: Slowed
+  hint: hurt leg or foot
+- min: 6
+  max: 6
+  effect: Disoriented
+  hint: head wound or overwhelming pain
+- min: 7
+  max: 7
+  effect: Surprised
+  hint: shock of the wound
+- min: 8
+  max: 8
+  effect: Can only use one hand
+  hint: hurt arm or hand
+notes:
+- Minor NPCs (and every minion) are defeated outright by an injury.
+- Temporary injuries heal twice as fast with downtime recuperation; permanent ones
+  need supernatural help.
+- Medicine during a long rest (DC 20, once per rest) or anesthetic cuts duration by
+  1d4 days.
+- The Player Quick Reference words the flesh wound as lasting for the remainder of
+  the day.

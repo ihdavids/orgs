@@ -51,7 +51,7 @@ async function press(page, title) {
   await sleep(1000);
 }
 
-// The character sheet as its own page, the way `orgs dnd sheet` writes it and
+// The character sheet as its own page, the way `orgs rpg sheet` writes it and
 // worg's Files tab frames it; wide enough for its three columns.
 async function sheet(page, ctx) {
   const r = await fetch(`${ctx.base}/file/dndsheet?query=lyra.org`).then(r => r.json());
@@ -309,7 +309,7 @@ export default {
       ],
     },
     {
-      name: 'cli-dnd-show', cli: { title: 'orgs dnd show -file lyra.org', args: ['dnd', 'show', '-file', 'lyra.org'], opts: { cols: 82, rows: 34, side: true } },
+      name: 'cli-dnd-show', cli: { title: 'orgs rpg show -file lyra.org', args: ['dnd', 'show', '-file', 'lyra.org'], opts: { cols: 82, rows: 34, side: true } },
       notes: [
         { find: 'LYRA SILVERLEAF', title: 'Who',
           text: 'Race, class and level, background and alignment.' },

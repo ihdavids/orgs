@@ -131,6 +131,7 @@ func ReloadConfig() (common.ReloadResult, error) {
 	o.DayPageModeWeekDay = n.DayPageModeWeekDay
 	o.DayPageMaxSearchBack = n.DayPageMaxSearchBack
 	o.DndPaths = n.DndPaths
+	o.CosmerePaths = n.CosmerePaths
 	o.NoUpdateCheck = n.NoUpdateCheck
 	o.DndSessionPath = n.DndSessionPath
 	o.DndSharedPath = n.DndSharedPath

@@ -112,7 +112,7 @@ func srd(t *testing.T) *Ruleset {
 }
 
 // run a whole session by answering every prompt randomly, which is what
-// "orgs dnd random" does.
+// "orgs rpg random" does.
 func TestRandomCharacterGetsAnAppearance(t *testing.T) {
 	rs := srd(t)
 	s := NewSession("t1", &NewSessionRequest{Ruleset: "srd", Name: "Test", Level: 3}, nil)

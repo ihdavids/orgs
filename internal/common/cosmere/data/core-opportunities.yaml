@@ -1,0 +1,57 @@
+# Opportunities
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+setting: all
+plot_die:
+- d6: 1
+  face: complication
+  bonus: 2
+- d6: 2
+  face: complication
+  bonus: 4
+- d6: 3
+  face: blank
+- d6: 4
+  face: blank
+- d6: 5
+  face: opportunity
+- d6: 6
+  face: opportunity
+ranges: Natural 20 = Opportunity, natural 1 = Complication (no bonus), even alongside
+  the plot die.
+opportunity:
+- name: Aid an Ally
+  summary: An ally of your choice gains an advantage on their next test.
+- name: Collect Yourself
+  summary: Recover 1 focus.
+- name: Critically Hit
+  summary: 'Attack only: turn a hit into a critical hit; damage dice count as maximum.'
+- name: Influence the Narrative
+  summary: A positive story twist you propose and the GM approves.
+complication:
+- name: Hinder an Ally
+  summary: The next test by a PC gains a disadvantage.
+- name: Become Distracted
+  summary: Lose 1 focus.
+- name: Influence the Narrative
+  summary: A setback of the GM's choosing.
+example_twists:
+  combat:
+  - opportunity: Friendly reinforcements arrive.
+    complication: Enemy reinforcements arrive.
+  - opportunity: A wounded enemy flees or surrenders.
+    complication: A friendly NPC is knocked Unconscious.
+  - opportunity: A bystander gets clear.
+    complication: An ally or bystander is put in danger.
+  - opportunity: An enemy drops weapon or gear.
+    complication: You drop or damage weapon or gear.
+  - opportunity: A spren appears in a helpful way.
+    complication: A spren appears and distracts you.
+  conversation:
+  - opportunity: You recall a useful fact.
+    complication: Something you believed turns out false.
+  - opportunity: An onlooker is impressed.
+    complication: An onlooker is scornful.
+  - opportunity: A spren reveals something unexpected.
+    complication: A spren betrays your emotions or embarrasses you.
+  - opportunity: Nobody realizes what you are really after.
+    complication: You let slip a secret.

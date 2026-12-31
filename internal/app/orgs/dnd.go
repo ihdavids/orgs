@@ -371,6 +371,15 @@ func PostDndSession(w http.ResponseWriter, r *http.Request) {
 	} else if g == ttrpg.PF2e || ttrpg.Normalize(req.Ruleset) == ttrpg.PF2e {
 		pfStartSession(w, r, &req)
 		return
+	} else if g == ttrpg.Cosmere || ttrpg.Normalize(req.Ruleset) == ttrpg.Cosmere {
+		cosStartSession(w, r, &req)
+		return
+	} else if h, ok := gameHooksFor(g); ok && h.Start != nil {
+		h.Start(w, r, &req)
+		return
+	} else if h, ok := gameHooksFor(ttrpg.Normalize(req.Ruleset)); ok && h.Start != nil && g == "" {
+		h.Start(w, r, &req)
+		return
 	} else if g != "" && g != ttrpg.DnD5e {
 		dndError(w, http.StatusBadRequest, "the character builder does not know %s yet", ttrpg.Of(g).Name)
 		return
@@ -463,6 +472,15 @@ func PostDndAnswer(w http.ResponseWriter, r *http.Request) {
 		pfAnswer(w, s, &ans)
 		return
 	}
+	if s := cosSessionGet(ans.Session, GetUsername(r)); s != nil {
+		cosAnswer(w, s, &ans)
+		return
+	}
+	for _, h := range gameHookList() {
+		if h.Answer != nil && h.Answer(w, r, &ans) {
+			return
+		}
+	}
 	sess, err := dndSessions.get(ans.Session, GetUsername(r))
 	if err != nil {
 		dndError(w, http.StatusNotFound, "%s", err)
@@ -551,6 +569,17 @@ func PostDndSave(w http.ResponseWriter, r *http.Request) {
 	if s := pfSessionGet(req.Session, GetUsername(r)); req.Session != "" && s != nil {
 		pfSave(w, s, &req)
 		return
+	}
+	if s := cosSessionGet(req.Session, GetUsername(r)); req.Session != "" && s != nil {
+		cosSave(w, s, &req)
+		return
+	}
+	if req.Session != "" {
+		for _, h := range gameHookList() {
+			if h.Save != nil && h.Save(w, r, &req) {
+				return
+			}
+		}
 	}
 	var c *dnd.Character
 	rsId := ""

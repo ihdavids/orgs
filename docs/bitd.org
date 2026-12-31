@@ -1,0 +1,132 @@
+#+TITLE: Blades in the Dark
+#+DOC_SECTION: DnD::Blades in the Dark
+#+AUTHOR: orgs
+
+* Introduction
+
+  orgs plays Blades in the Dark (One Seven Design): a crew of scoundrels
+  in a haunted industrial city, the d6 pool, position and effect, stress,
+  trauma, harm, heat and progress clocks. As for the other games, a scoundrel
+  is a plain org file with the choices in its drawer, the sheet is worked
+  out from it, and the builder only offers what the rules allow. The crew is
+  an org file too, with its own sheet.
+
+  The command line is =orgs rpg= with =-game bitd= (=blades= works too).
+  =-setting crew= builds a crew instead of a scoundrel:
+
+  #+BEGIN_SRC sh
+  orgs rpg new -game bitd                        # a scoundrel or a crew, step by step
+  orgs rpg random -game bitd -out characters/vesna.org
+  orgs rpg random -game bitd -setting crew -out crews/moths.org
+  orgs rpg levelup -file characters/vesna.org     # spend a full xp track
+  orgs rpg list -game bitd                        # the playbooks
+  orgs rpg list -game bitd abilities
+  #+END_SRC
+
+* What is built in, and what is not
+
+  This work is based on Blades in the Dark (found at
+  http://www.bladesinthedark.com/), product of One Seven Design, developed
+  and authored by John Harper, and licensed for our use under the Creative
+  Commons Attribution 3.0 Unported license
+  (http://creativecommons.org/licenses/by/3.0/). Blades in the Dark™ is a
+  trademark of One Seven Design.
+
+  From the System Reference Document come the rules (the action roll,
+  resistance, stress and trauma, harm, load, downtime, heat, entanglements,
+  advancement), the 42 special abilities, the crew abilities, upgrades and
+  claims, vices, traumas, cohort types, edges and flaws, and the
+  entanglements.
+
+  The SRD does not include the book's playbooks, its crew types or its city.
+  Those are left out. Instead orgs ships its own:
+
+  - seven playbooks (Bruiser, Tracker, Tinker, Sneak, Talker, Fixer,
+    Occultist), each seven of the SRD's abilities with our own name, starting
+    dots, xp trigger, people and items;
+  - six kinds of crew (Knives, Breakers, Devotees, Peddlers, Shades,
+    Runners), built the same way;
+  - heritages, backgrounds, factions, districts and names for a city of the
+    table's own making.
+
+  Write your own over them: the city is yours.
+
+* The character file
+
+  #+BEGIN_SRC org
+  ,#+RULESET: bitd
+  ,* Vesna Thorne
+  :PROPERTIES:
+  :BITD_PLAYBOOK:   sneak
+  :BITD_ACTIONS:    hunt=0 study=1 survey=1 tinker=0 finesse=1 prowl=2 skirmish=1 wreck=0 attune=0 command=0 consort=1 sway=0
+  :BITD_ABILITIES:  Infiltrator
+  :BITD_STRESS:     3
+  :BITD_TRAUMA:     Reckless
+  :BITD_HARM:       2:Deep cut; 1:Battered
+  :BITD_XP:         insight=1 prowess=3 resolve=0 playbook=2
+  :BITD_CREW_FILE:  ../crews/the-brass-moths.org
+  :END:
+  #+END_SRC
+
+  Each line can be edited by hand:
+
+  - Harm is written as =level:what=, worst first.
+  - Projects are written as =name=filled/size=.
+  - =BITD_CREW_FILE= ties a scoundrel to a crew. The crew's sheet then lists
+    them, and a crew advance adds to their stash.
+
+  A crew's drawer is marked =:BITD_CREW:=, which holds the kind of crew. It
+  also holds the following, each of which can be edited by hand:
+
+  - tier, hold, rep, turf, heat, wanted level, coin and crew xp;
+  - abilities, and upgrades as =id=boxes=;
+  - claims;
+  - cohorts, written like =gang Thugs +Loyal -Wild harm=1 name=The Lads=;
+  - faction statuses, written like =The Watch=-1=.
+
+* At the table
+
+  The sheet and the GM tools roll the dice. They read a roll as the game
+  does:
+
+  - the highest die counts;
+  - two sixes are a critical;
+  - a rating of zero rolls two dice and keeps the lowest, with no critical.
+
+  The sheet's downtime (=/ttrpg/sheet/state= with a =rest= and its =args=)
+  does the following:
+
+  - =indulge= clears stress.
+  - =recover= marks the healing clock. A full clock lowers every harm a
+    level.
+  - =train= marks xp.
+  - =project= marks a long-term project's clock.
+  - =resist= rolls an attribute and takes 6 minus the highest die as stress.
+  - =harm= writes harm. A full row moves it up, and the healing clock clears.
+  - =push=, =armor=, =xp= and =trauma= do as their names say.
+  - =score= starts a new score: load chosen, armor restored.
+
+  The crew's downtime is =payoff=, =heat= (9 heat is a wanted level),
+  =entanglement=, =reduce_heat=, =acquire= and =develop=.
+
+  The GM's side:
+
+  - =POST /ttrpg/bitd/roll= rolls engagement, fortune, action, resistance,
+    entanglement and acquire-asset rolls.
+  - =POST /ttrpg/bitd/npc= makes people, threats (gangs, experts, beasts,
+    spirits, the Watch) and score seeds.
+  - The DM screen's tracker holds the clocks.
+
+* In worg
+
+  - A scoundrel's file opens as a sheet. It has the action dots with
+    attribute ratings, xp tracks, stress and trauma, harm, armor, load and
+    items, abilities, friends, and an action-roll dialog with position,
+    effect, push and assist. It also has resistance and downtime.
+  - A crew's file opens as the crew sheet. It has rep, heat, wanted, coin,
+    upgrades, claims, cohorts, and the members at a glance.
+  - On a Blades map the DM screen's tracker has no turns. In their place it
+    holds the GM's clocks (4, 6 or 8 segments, racing pairs), the crew's
+    heat and wanted level, the engagement, fortune and entanglement rolls,
+    and each scoundrel's stress and harm.
+  - The forge's tab for this game makes people, threats and score seeds.

@@ -3,15 +3,15 @@ package dnd
 /* SDOC: DnD
 * Levelling Up
 
-  A character who has earned a level does not need building again. =orgs dnd
+  A character who has earned a level does not need building again. =orgs rpg
   levelup= takes the sheet you already have, works out what the new level
   actually asks you to decide, asks only that, and writes the answers back
   into the same org file.
 
   #+BEGIN_SRC sh
-  orgs dnd levelup -file lyra.org              # one level
-  orgs dnd levelup -file lyra.org -levels 3    # three at once
-  orgs dnd levelup -file lyra.org -class rogue # multiclass, or take a new class
+  orgs rpg levelup -file lyra.org              # one level
+  orgs rpg levelup -file lyra.org -levels 3    # three at once
+  orgs rpg levelup -file lyra.org -class rogue # multiclass, or take a new class
   #+END_SRC
 
   What it asks about, and nothing else:

@@ -105,6 +105,10 @@ Each of these comes up in several features below. They are stated once here, and
   - typed dates (`tomorrow`, `fri` - today counts -, `+2w`): `internal/orgdate` ↔ `parseWhen` in `worg/src/orgwhen.ts` (the file editor's date picker: the whole grammar, times, repeaters and `-3d` warnings; `orgwhen.test.ts` is `orgdate_test.go`'s table) and, for the day only, `parseWhen` in `worg/src/ganttquick.ts` (the gantt and column view quick add)
   - Daggerheart fights: `DamageSeverity`, `Cost` and `PartyTier` in `internal/common/daggerheart/gm.go` ↔ `severity`/`partyTier` in `worg/src/dhcombat.ts` and `TYPE_COST` in `worg/src/components/dhLook.tsx` (same cases in `TestRate`/`TestPartyTier` and `dhcombat.test.ts`)
   - Pathfinder encounters (creature XP by level difference, threat budgets by party size, elite/weak levels, party level, degree of success): `Rate`/`CreatureXP`/`Budget`/`EliteLevel`/`WeakLevel`/`PartyLevel`/`Degree` in `internal/common/pf2e/gm.go` ↔ `worg/src/pfcombat.ts` (same cases in `TestRate` and `pfcombat.test.ts`)
+  - Cosmere fights (role worth, threat by tier, difficulty bands, party tier, the plot die's faces): `RoleWorth`/`Threat`/`Rate`/`DifficultyOf`/`PartyTier`/`PlotFace` in `internal/common/cosmere/gm.go` ↔ `worg/src/cosmere.ts` (same cases in `TestRate` and `cosmere.test.ts`); fast/slow phases are worg's alone (`PHASES`/`inPhase`)
+  - Basic Roleplaying (success levels, resistance table, damage modifier, hit points, major wounds, our fight weighing): `internal/common/brp/rules.go`/`gm.go` ↔ `worg/src/brp.ts` (same cases in `brp_test.go` and `brp.test.ts`)
+  - Fate (where a hit's shifts go - `PlanHit` -, and our conflict weighing `Worth`/`Rate`): `internal/common/fate` ↔ `planHit`/`worth`/`rate` in `worg/src/fate.ts` (same cases in `TestPlanHit`/`TestRate` and `fate.test.ts`)
+  - Blades in the Dark dice (a pool's reading, zero dice, resistance cost, effect ticks): `internal/common/bitd/dice.go` ↔ `worg/src/bitd.ts` (same cases in `TestRead` and `bitd.test.ts`)
   - encounter difficulty (2014 XP thresholds, the crowd multiplier, truncating the adjusted XP) and finding a monster by a room's name for it: `thresholds`/`multiplier`/`rate`/`FindMonster` in `internal/common/dnd/randgen/encounter.go` ↔ `worg/src/encounter.ts` (same cases in `TestEncounterRatingVector` and `encounter.test.ts`; the 2024 budgets are worg's alone)
   - who a task is for: `assigneeOf` in `internal/app/orgs/insights.go` ↔ `assigneeOf`/`ASSIGNEE_PROPS` in `worg/src/ganttplan.ts`
   - the id a dependency names a heading by: `ganttIdFor` in `internal/app/orgs/ganttlink.go` ↔ `idFor` in `worg/src/ganttops.ts` (`TestGanttIdFor`)
@@ -179,6 +183,8 @@ Feature notes sit in `CLAUDE.md` files beside the code and load when you work th
 - `internal/common/dnd/CLAUDE.md`: the D&D module
 - `internal/common/daggerheart/CLAUDE.md`: other games: `#+RULESET:` and which game a file is, and Daggerheart end to end
 - `internal/common/pf2e/CLAUDE.md`: Pathfinder 2e end to end (data from Foundry's packs, builder, sheet, creatures, encounters, treasure)
+- `internal/common/cosmere/CLAUDE.md`: the Cosmere RPG (Stormlight and Mistborn) end to end: settings, data and copyright, builder, sheet, rests, the turn tracker, adversaries
+- `internal/common/brp/CLAUDE.md`, `internal/common/fate/CLAUDE.md`, `internal/common/bitd/CLAUDE.md`: Basic Roleplaying (ORC), Fate Core (CC-BY SRD) and Blades in the Dark (CC-BY SRD; our own archetypes and crews, none of the book's playbooks or city). These three register through `registerGame` (`internal/app/orgs/ttrpggames.go`) instead of a case in each shared handler
 - `templates/CLAUDE.md`: the html templates and documentation themes, and the static site themes
 - `docs/claude/bug-history.md`: what broke while building each feature, and how it was fixed
 

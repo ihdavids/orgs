@@ -1,0 +1,456 @@
+# Mistborn equipment
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: alcohol_serving
+  name: Alcohol (1 serving)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 0.1–50 bx
+  summary: Drinks from weak ale to fine whiskey.
+- id: alcohol_bottle
+  name: Alcohol (bottle)
+  setting: mistborn
+  weight: 2-4 lb.
+  price: 0.5–300 bx
+  summary: Drinks from weak ale to fine whiskey.
+- id: anesthetic
+  name: Anesthetic (5 doses)
+  setting: mistborn
+  weight: 1.5 lb.
+  price: 30 bx
+  summary: After a short or long rest, a dose cuts an injury's remaining recovery
+    by 1d4 days; once per injury per day.
+- id: antiseptic_potent
+  name: Antiseptic (potent, 5 doses)
+  setting: mistborn
+  weight: 1 lb.
+  price: 25 bx
+  summary: After a short rest, a dose restores 2d6 health.
+- id: antiseptic_weak
+  name: Antiseptic (weak, 5 doses)
+  setting: mistborn
+  weight: 1 lb.
+  price: 10 bx
+  summary: After a short rest, a dose restores 1d6 health.
+- id: backpack
+  name: Backpack
+  setting: mistborn
+  weight: 5 lb.
+  price: 4 bx
+  roleplay_only: true
+- id: barrel
+  name: Barrel
+  setting: mistborn
+  weight: 70 lb.
+  price: 10 bx
+  roleplay_only: true
+- id: blanket
+  name: Blanket
+  setting: mistborn
+  weight: 2 lb.
+  price: 0.5 bx
+  roleplay_only: true
+- id: book_reference
+  name: Book (reference)
+  setting: mistborn
+  weight: 1–5 lb.
+  price: 5–250 bx
+  summary: With time to consult it, count as having expertise in its topic for related
+    Intellect tests.
+- id: bottle_ceramic
+  name: Bottle (ceramic)
+  setting: mistborn
+  weight: 3 lb.
+  price: 4 bx
+  roleplay_only: true
+- id: bottle_glass
+  name: Bottle (glass)
+  setting: mistborn
+  weight: 2 lb.
+  price: 8 bx
+  roleplay_only: true
+- id: bucket
+  name: Bucket
+  setting: mistborn
+  weight: 2 lb.
+  price: 0.5 bx
+  roleplay_only: true
+- id: candle
+  name: Candle
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 0.1 bx
+  summary: Lights a 15-ft. radius for up to 6 hours.
+- id: case_leather
+  name: Case (leather)
+  setting: mistborn
+  weight: 1 lb.
+  price: 2 bx
+  summary: Sealed tube keeping up to ten sheets dry.
+- id: chain_thick
+  name: Chain (thick, 10 feet)
+  setting: mistborn
+  weight: 10 lb.
+  price: 10 bx
+  summary: Breaks on a DC 30 Athletics test or 15 damage.
+- id: chain_thin
+  name: Chain (thin, 1 foot)
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 10 bx
+  summary: Jewelry chain; breaks on a DC 20 Athletics test or 5 damage.
+- id: chest
+  name: Chest
+  setting: mistborn
+  weight: 25 lb.
+  price: 30 bx
+  roleplay_only: true
+- id: clothing_breakaway
+  name: Clothing (breakaway)
+  setting: mistborn
+  weight: 5 lb.
+  price: 120 bx
+  summary: 'Fine-looking cover over gear: armor gains Presentable and weapons Discreet,
+    but your attacks take a disadvantage and attacks on you gain an advantage. Torn
+    off as a free action.'
+- id: clothing_common
+  name: Clothing (common)
+  setting: mistborn
+  weight: 3 lb.
+  price: 1 bx
+  summary: Advantage on spiritual tests to pass as working class.
+- id: clothing_fine
+  name: Clothing (fine)
+  setting: mistborn
+  weight: 6 lb.
+  price: 25–100 bx
+  summary: Advantage on spiritual tests to pass as upper class.
+- id: clothing_ragged
+  name: Clothing (ragged)
+  setting: mistborn
+  weight: 1.5 lb.
+  price: 0.2 bx
+  summary: Advantage on spiritual tests to pass as destitute.
+- id: crowbar
+  name: Crowbar
+  setting: mistborn
+  weight: 3 lb.
+  price: 5 bx
+  summary: Advantage on Athletics tests where leverage helps.
+- id: ear_trumpet
+  name: Ear trumpet
+  setting: mistborn
+  weight: 1 lb.
+  price: 25 bx
+  summary: Hear distant sounds as if at half the distance.
+- id: flask_or_tankard
+  name: Flask or tankard
+  setting: mistborn
+  weight: 1 lb.
+  price: 0.5 bx
+  roleplay_only: true
+- id: flint_and_steel
+  name: Flint and steel
+  setting: mistborn
+  weight: 1.5 lb.
+  price: 2 bx
+  summary: Light ready fuel in reach as one action; harder fires take 1+ minute.
+- id: food_ration
+  name: Food (ration, 1 day)
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 0.1 bx
+  summary: Bland travel food; keeps indefinitely if dry.
+- id: food_street
+  name: Food (street, 1 day)
+  setting: mistborn
+  weight: 1.5 lb.
+  price: 0.5 bx
+  summary: Regional street food.
+- id: food_fine
+  name: Food (fine, 1 day)
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 10 bx
+  summary: Restaurant or feast fare.
+- id: freechair
+  name: Freechair
+  setting: mistborn
+  era: 2
+  weight: 12 lb.
+  price: Free or 500 bx
+  summary: Levitating mobility chair moving at the user's normal movement rate, no
+    action to activate; free for disabled characters. In Era 1 use a wheelchair with
+    the same rate.
+- id: grappling_hook
+  name: Grappling hook
+  setting: mistborn
+  weight: 4 lb.
+  price: 5 bx
+  summary: Anchored, gives advantage on Agility/Athletics climbing tests on its rope.
+    Attach in reach with Interact, or throw to an anchor within 20 ft. with an Agility
+    or Athletics test.
+- id: hammer_handheld
+  name: Hammer (handheld)
+  setting: mistborn
+  weight: 3 lb.
+  price: 2 bx
+  roleplay_only: true
+- id: ink
+  name: Ink (1-ounce bottle)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 20 bx
+  roleplay_only: true
+- id: ink_pen
+  name: Ink pen
+  setting: mistborn
+  weight: 0.1 lb.
+  price: 0.05 bx
+  roleplay_only: true
+- id: jug_or_pitcher
+  name: Jug or pitcher
+  setting: mistborn
+  weight: 4 lb.
+  price: 1 bx
+  roleplay_only: true
+- id: knucklebones
+  name: Knucklebones
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 5–10 bx
+  summary: Worn instead of a weapon in that hand; unarmed attacks with it step each
+    damage die up one size. Brass is common; wooden ones are used against Allomancers.
+- id: ladder
+  name: Ladder (10-foot)
+  setting: mistborn
+  weight: 20 lb.
+  price: 10 bx
+  roleplay_only: true
+- id: lantern_oil
+  name: Lantern (oil)
+  setting: mistborn
+  weight: 2 lb.
+  price: 10 bx
+  summary: Lights a 30-ft. radius for 6 hours per pint of oil.
+- id: lock_and_key
+  name: Lock and key
+  setting: mistborn
+  weight: 1 lb.
+  price: 25 bx
+  summary: Opens with its key or a DC 20 Thievery test; harder locks cost more.
+- id: lockpick
+  name: Lockpick
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 2 bx
+  summary: Advantage on Thievery to pick locks; GM can spend a Complication to break
+    it.
+- id: magnifying_lens
+  name: Magnifying lens
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 200 bx
+  summary: Advantage on tests to appraise or inspect small or detailed items.
+- id: manacles
+  name: Manacles
+  setting: mistborn
+  weight: 6 lb.
+  price: 5 bx
+  summary: Bind a Large or smaller character. Escape DC 25 Agility, break DC 25 Athletics
+    or 15 damage, pick DC 20 Thievery.
+- id: metal_sand
+  name: Metal sand (pouch)
+  setting: mistborn
+  weight: 0.3 lb.
+  price: 5 bx
+  summary: 'Throw as one action to a space within 30 ft.: a 10-ft. cloud until the
+    end of your next turn blocks sight and iron/steel metal sensing; Iron or Steel
+    Allomancy tests through it take a disadvantage.'
+- id: mirror
+  name: Mirror (handheld)
+  setting: mistborn
+  weight: 2 lb.
+  price: 15 bx
+  roleplay_only: true
+- id: musical_instrument
+  name: Musical instrument
+  setting: mistborn
+  weight: 0.5–20 lb.
+  price: 5–100 bx
+  summary: Performance tested with a fitting skill; expertise in the instrument gives
+    an advantage.
+- id: net_hunting
+  name: Net (hunting)
+  setting: mistborn
+  weight: 5 lb.
+  price: 2 bx
+  summary: 'One action: Athletics vs. Physical defense of a Large or smaller target
+    within 15 ft.; success Restrains and knocks Prone. Freed with Interact and DC
+    15 Athletics.'
+- id: net_fishing
+  name: Net (fishing)
+  setting: mistborn
+  weight: 15 lb.
+  price: 5 bx
+  summary: Advantage on physical fishing tests.
+- id: oil
+  name: Oil (1 flask)
+  setting: mistborn
+  weight: 1 lb.
+  price: 0.5 bx
+  summary: '1 pint: lantern fuel, hazardous terrain, or an improvised sling-like weapon
+    that coats the target in oil; the flask breaks.'
+- id: paper
+  name: Paper or parchment (1 sheet)
+  setting: mistborn
+  weight: 0.1 lb.
+  price: 0.2 bx
+  roleplay_only: true
+- id: perfume
+  name: Perfume (1 vial)
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 10 bx
+  roleplay_only: true
+- id: pick_mining
+  name: Pick (mining)
+  setting: mistborn
+  weight: 10 lb.
+  price: 10 bx
+  roleplay_only: true
+- id: poison_weak
+  name: Poison (weak, 1 dose)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 10 bx
+  summary: DC 12 Athletics or take 1d6 vital.
+- id: poison_effectual
+  name: Poison (effectual, 1 dose)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 25 bx
+  summary: DC 14 Athletics or take 2d8 vital and be Stunned for 1 hour.
+- id: poison_potent
+  name: Poison (potent, 1 dose)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 60 bx
+  summary: DC 16 Athletics or take 3d10 vital and be Stunned (and Immobilized) for
+    1 hour.
+- id: pot_iron
+  name: Pot (iron)
+  setting: mistborn
+  weight: 10 lb.
+  price: 4 bx
+  roleplay_only: true
+- id: pouch
+  name: Pouch
+  setting: mistborn
+  weight: 1 lb.
+  price: 0.5 bx
+  roleplay_only: true
+- id: pulley_system
+  name: Pulley system
+  setting: mistborn
+  weight: 12 lb.
+  price: 50 bx
+  summary: Four pulleys, 30 ft. rope and a hook; once rigged, a lifted object counts
+    as a quarter of its weight.
+- id: rope
+  name: Rope (50 feet)
+  setting: mistborn
+  weight: 5 lb.
+  price: 15 bx
+  summary: Cut with 2 damage or torn with DC 20 Athletics.
+- id: sack
+  name: Sack
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 0.1 bx
+  roleplay_only: true
+- id: scale
+  name: Scale
+  setting: mistborn
+  weight: 3 lb.
+  price: 10 bx
+  summary: Weighs objects exactly, up to 2 lb.
+- id: shovel
+  name: Shovel
+  setting: mistborn
+  weight: 5 lb.
+  price: 8 bx
+  roleplay_only: true
+- id: soap
+  name: Soap
+  setting: mistborn
+  weight: 0.1 lb.
+  price: 0.5 bx
+  roleplay_only: true
+- id: spyglass
+  name: Spyglass
+  setting: mistborn
+  weight: 1 lb.
+  price: 250 bx
+  summary: See distant things as if at half the distance.
+- id: surgical_supplies
+  name: Surgical supplies
+  setting: mistborn
+  weight: 3 lb.
+  price: 20 bx
+  summary: 10 uses; spend one for an advantage on a Medicine test to treat someone.
+- id: tent
+  name: Tent (two-person)
+  setting: mistborn
+  weight: 20 lb.
+  price: 5 bx
+  roleplay_only: true
+- id: tonic
+  name: Tonic (1 dose)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 2 bx
+  summary: After a short rest, recover 1d4 health and 1 focus.
+- id: treatment_medical
+  name: Treatment (medical, 1 dose)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 5 bx
+  summary: During a short rest, cure Disoriented or Stunned, or reduce Exhausted by
+    1, unless caused by a permanent injury.
+- id: tuning_fork
+  name: Tuning fork
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 25 bx
+  roleplay_only: true
+- id: vial_glass
+  name: Vial (glass)
+  setting: mistborn
+  weight: 0.2 lb.
+  price: 2 bx
+  roleplay_only: true
+- id: waterskin
+  name: Waterskin
+  setting: mistborn
+  weight: 1 lb. (empty)
+  price: 0.5 bx
+  roleplay_only: true
+- id: wax
+  name: Wax (1 block)
+  setting: mistborn
+  weight: 0.5 lb.
+  price: 1 bx
+  roleplay_only: true
+- id: whetstone
+  name: Whetstone
+  setting: mistborn
+  weight: 1 lb.
+  price: 0.1 bx
+  roleplay_only: true
+- id: metal_vials
+  name: Common metal vials
+  setting: mistborn
+  weight: ''
+  price: ''
+  summary: Vials of a Misting's metal flakes for Drink Vial; Mistings automatically
+    have their basic metal's vials.

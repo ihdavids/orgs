@@ -1,0 +1,81 @@
+# Kinds of crew. Our own, built from the SRD's crew template: each has two
+# starting upgrades, operations it favours, an xp trigger, contacts of our own
+# and seven of the SRD's crew special abilities (core-crewabilities.yaml).
+- id: knives
+  name: Knives
+  summary: Killers for hire; quiet deaths and loud examples.
+  xp: Execute a successful murder, ransom or disappearance.
+  operations: [Accident, Disappearance, Murder, Ransom]
+  upgrades: [prowess_training, rigging]
+  abilities: [deadly, death_veil, no_traces, patron, predators, forged_in_the_fire, synchronized]
+  contacts:
+    - "Marisol, a mortician"
+    - "Grue, a ward boss"
+    - "Lady Veck, a client with many enemies"
+    - "Tamsin, a physicker"
+    - "Odo, a caravan guard"
+- id: breakers
+  name: Breakers
+  summary: Muscle that takes turf and holds it; enforcers and extortionists.
+  xp: Execute a successful battle, extortion, sabotage or smash-and-grab, or take new turf.
+  operations: [Battle, Extortion, Sabotage, Smash and grab]
+  upgrades: [prowess_training, cohort]
+  abilities: [fiends, forged_in_the_fire, war_dogs, patron, deadly, pack_rats, all_hands]
+  contacts:
+    - "Meg, a pit-fight bookmaker"
+    - "Corporal Stane"
+    - "Holloway, an arms dealer"
+    - "Pinch, a pawnbroker"
+    - "Rue, a tavern keeper"
+- id: devotees
+  name: Devotees
+  summary: Servants of a forgotten power, doing its work in the dark.
+  xp: Advance the agenda of your power or embody its precepts in action.
+  operations: [Acquisition, Augury, Consecration, Sacrifice]
+  upgrades: [resolve_training, cohort]
+  abilities: [anointed, synchronized, patron, accord, forged_in_the_fire, high_society, death_veil]
+  contacts:
+    - "Mother Ashe, a keeper of relics"
+    - "Daunt, a collector of oddities"
+    - "Tobin, an archivist"
+    - "Lessa, a tomb-warden"
+    - "Crane, a smuggler of curios"
+- id: peddlers
+  name: Peddlers
+  summary: Sellers of illicit pleasures, with a supply line and a clientele.
+  xp: Acquire product supply, execute clandestine sales, or secure new territory.
+  operations: [Sale, Supply, Show of force, Socialize]
+  upgrades: [quarters, cohort]
+  abilities: [high_society, pack_rats, accord, patron, just_passing_through, no_traces, all_hands]
+  contacts:
+    - "Rennick, a distiller"
+    - "Opaline, a courtesan"
+    - "Fisk, a customs clerk"
+    - "Bram, a coachman"
+    - "Lady Imbry, a socialite"
+- id: shades
+  name: Shades
+  summary: Thieves, spies and saboteurs; what is locked is theirs.
+  xp: Execute a successful espionage, sabotage or theft.
+  operations: [Burglary, Espionage, Robbery, Sabotage]
+  upgrades: [insight_training, prowess_training]
+  abilities: [second_story, pack_rats, synchronized, just_passing_through, no_traces, patron, accord]
+  contacts:
+    - "Delphine, a locksmith"
+    - "Wex, a sewer guide"
+    - "Hollis, a house servant"
+    - "Tibbet, a fence"
+    - "Ingram, a clockmaker"
+- id: runners
+  name: Runners
+  summary: Smugglers and couriers; anything, anyone, anywhere, for a price.
+  xp: Execute a smuggling operation or acquire new clients or contraband sources.
+  operations: [Arms, Contraband, Passengers, Spirit essences]
+  upgrades: [boat_house, carriage_house]
+  abilities: [just_passing_through, pack_rats, high_society, patron, accord, synchronized, all_hands]
+  contacts:
+    - "Captain Merrow"
+    - "Linnet, a lock-keeper"
+    - "Gast, a toll-gate warden"
+    - "Sorrel, a dock foreman"
+    - "Pike, a cartographer"

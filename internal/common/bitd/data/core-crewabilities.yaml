@@ -1,0 +1,63 @@
+# Crew special abilities: the SRD's examples.
+# From the Blades in the Dark System Reference Document.
+# This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/),
+# product of One Seven Design, developed and authored by John Harper, and licensed
+# for our use under the Creative Commons Attribution 3.0 Unported license
+# (http://creativecommons.org/licenses/by/3.0/).
+- id: deadly
+  name: "Deadly"
+  text: "Each PC may add +1 action rating to Hunt, Prowl, or Skirmish (up to a max rating of 3)."
+  detail: "Each player may choose the action they prefer (you don’t all have to choose the same one). If you take this ability during initial character and crew creation, it supersedes the normal starting limit for action ratings."
+- id: death_veil
+  name: "Death veil"
+  text: "Due to hard-won experience or occult ritual, you don’t take extra heat when killing is involved on a score."
+- id: no_traces
+  name: "No traces"
+  text: "When you keep an operation quiet or make it look like an accident, you get half the rep value of the target (round up) instead of zero. When you end downtime with zero heat, take +1 rep."
+  detail: "There are many clients who value quiet operations. This ability rewards you for keeping a low-profile."
+- id: patron
+  name: "Patron"
+  text: "When you advance your Tier, it costs half the coin it normally would."
+  detail: "Who is your patron? Why do they help you?"
+- id: predators
+  name: "Predators"
+  text: "When you use a stealth or deception plan to commit murder, take +1d to the engagement roll."
+  detail: "This ability applies when the goal is murder. It doesn’t apply to other stealth or deception operations you attempt that happen to involve killing."
+- id: fiends
+  name: "Fiends"
+  text: "Fear is as good as respect. You may count each wanted level as if it were turf."
+  detail: "The maximum wanted level is 4. Regardless of how much turf you hold (from this ability or otherwise) the minimum rep cost to advance your Tier is always 6."
+- id: forged_in_the_fire
+  name: "Forged in the fire"
+  text: "Each PC has been toughened by cruel experience. You get +1d to resistance rolls."
+  detail: "This ability applies to PCs in the crew. It doesn’t confer any special toughness to your cohorts."
+- id: war_dogs
+  name: "War dogs"
+  text: "When you’re at war (-3 faction status), your crew does not suffer -1 hold and PCs still get two downtime activities, instead of just one."
+- id: anointed
+  name: "Anointed"
+  text: "You gain +1d to resistance rolls against supernatural threats. You get +1d to healing rolls when you have supernatural harm."
+- id: accord
+  name: "Accord"
+  text: "Sometimes friends are as good as territory. You may treat up to three +3 faction statuses you hold as if they are turf**."
+  detail: "If your status changes, you lose the turf until it becomes +3 again. Regardless of how much turf you hold (from this ability or otherwise) the minimum rep cost to advance your Tier is always 6."
+- id: high_society
+  name: "High society"
+  text: "It’s all about who you know. Take -1 heat during downtime and +1d to gather information about the city’s elite."
+- id: pack_rats
+  name: "Pack rats"
+  text: "Your lair is a jumble of stolen items. When you roll to acquire an asset, take +1d."
+  detail: "This ability might mean that you actually have the item you need in your pile of stuff, or it could mean you have extra odds and ends to barter with."
+- id: second_story
+  name: "Second story"
+  text: "When you execute a clandestine infiltration, you get +1d to the engagement roll."
+- id: synchronized
+  name: "Synchronized"
+  text: "When you perform a group action, you may count multiple 6s from different rolls as a critical success."
+  detail: "For example, Lyric leads a group action to Attune to the ghost field to overcome a magical ward on the arcane locked door. Emily, Lyric’s player, rolls and gets a 6, and so does Matt! Because the crew has Synchronized, their two separate 6s count as a critical success on the roll."
+- id: all_hands
+  name: "All hands"
+  text: "During downtime, one of your cohorts may perform a downtime activity for the crew to acquire an asset, reduce heat, or work on a long-term project."
+- id: just_passing_through
+  name: "Just passing through"
+  text: "During downtime, take -1 heat. When your heat is 4 or less, you get +1d to deceive people when you pass yourselves off as ordinary citizens."

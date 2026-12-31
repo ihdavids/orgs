@@ -1,0 +1,23 @@
+# Stormlight ancestries
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: human
+  name: Human
+  setting: stormlight
+  summary: Rosharan humans; ancestry of every Bridge Nine pregen.
+  bonus_talent_levels:
+  - 1
+  - 6
+  - 11
+  - 16
+  - 21
+- id: singer
+  name: Singer
+  setting: stormlight
+  summary: Roshar's native people; some singer forms can push attributes beyond the
+    usual human range.
+  bonus_talent_levels:
+  - 1
+  - 6
+  - 11
+  - 16
+  - 21

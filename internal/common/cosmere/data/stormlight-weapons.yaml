@@ -1,0 +1,148 @@
+# Stormlight weapons
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: knife
+  name: Knife
+  setting: stormlight
+  skill: light_weaponry
+  damage: 1d4
+  type: keen
+  range: melee
+  traits:
+  - discreet
+  expert_traits:
+  - offhand
+  - thrown 20/60
+  weight: 1 lb.
+  price: 8 mk
+- id: mace
+  name: Mace
+  setting: stormlight
+  skill: light_weaponry
+  damage: 1d6
+  type: impact
+  range: melee
+  traits: []
+  expert_traits:
+  - momentum
+  weight: 3 lb.
+  price: 20 mk
+- id: shortspear
+  name: Shortspear
+  setting: stormlight
+  skill: light_weaponry
+  damage: 1d8
+  type: keen
+  range: melee
+  traits:
+  - two_handed
+  expert_traits:
+  - 'unique: loses Two-Handed'
+  weight: 3 lb.
+  price: 10 mk
+- id: sidesword
+  name: Sidesword
+  setting: stormlight
+  skill: light_weaponry
+  damage: 1d6
+  type: keen
+  range: melee
+  traits:
+  - quickdraw
+  expert_traits:
+  - offhand
+  weight: 2 lb.
+  price: 40 mk
+- id: staff
+  name: Staff
+  setting: stormlight
+  skill: light_weaponry
+  damage: 1d6
+  type: impact
+  range: melee
+  traits:
+  - discreet
+  - two_handed
+  expert_traits:
+  - defensive
+  weight: 4 lb.
+  price: 1 mk
+- id: shortbow
+  name: Shortbow
+  setting: stormlight
+  skill: light_weaponry
+  damage: 1d6
+  type: keen
+  range: 80/320
+  ranged: true
+  traits:
+  - two_handed
+  expert_traits:
+  - quickdraw
+  weight: 2 lb.
+  price: 80 mk
+- id: axe
+  name: Axe
+  setting: stormlight
+  skill: heavy_weaponry
+  damage: 1d6
+  type: keen
+  range: melee
+  traits:
+  - thrown 20/60
+  expert_traits:
+  - offhand
+  weight: 2 lb.
+  price: 20 mk
+- id: hammer
+  name: Hammer
+  setting: stormlight
+  skill: heavy_weaponry
+  damage: 1d10
+  type: impact
+  range: melee
+  traits:
+  - two_handed
+  expert_traits:
+  - momentum
+  weight: 8 lb.
+  price: 40 mk
+- id: longspear
+  name: Longspear
+  setting: stormlight
+  skill: heavy_weaponry
+  damage: 1d8
+  type: keen
+  range: melee +5
+  traits:
+  - two_handed
+  expert_traits:
+  - defensive
+  weight: 9 lb.
+  price: 15 mk
+- id: longsword
+  name: Longsword
+  setting: stormlight
+  skill: heavy_weaponry
+  damage: 1d8
+  type: keen
+  range: melee
+  traits:
+  - quickdraw
+  - two_handed
+  expert_traits:
+  - 'unique: loses Two-Handed'
+  weight: 3 lb.
+  price: 60 mk
+- id: shield
+  name: Shield
+  setting: stormlight
+  skill: heavy_weaponry
+  damage: 1d4
+  type: impact
+  range: melee
+  traits:
+  - defensive
+  expert_traits:
+  - offhand
+  weight: 2 lb.
+  price: 10 mk

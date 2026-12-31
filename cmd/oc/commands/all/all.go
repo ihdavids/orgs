@@ -17,7 +17,7 @@ import (
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/crypt"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/dash"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/daypage"
-	_ "github.com/ihdavids/orgs/cmd/oc/commands/dnd"
+	_ "github.com/ihdavids/orgs/cmd/oc/commands/rpg"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/edit"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/doctor"
 	_ "github.com/ihdavids/orgs/cmd/oc/commands/drill"

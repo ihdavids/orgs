@@ -14,7 +14,7 @@ The second game built after D&D, on the same foundation as Daggerheart (read `in
 - `orgfile.go`: every choice is a `PF_` property; each level one `PF_LEVEL_N` line in words (`boosts=dex,con,int,wis; increase=arcana; ancestry=…`). Play state (`StateKeys`: DAMAGE, TEMP_HP, DYING, WOUNDED, DOOMED, HERO_POINTS, CONDITIONS as `frightened 1`, FOCUS_SPENT, SLOTS_USED `1:2 2:1`, PREPARED `0=shield,light; 1=fear`, COINS `8 gp 2 sp`, INVENTORY `; `-joined) is written line by line; a key outside it (CLASS) is refused.
 - `rest.go`: `long` (HP back by Con × level, slots and Focus Points back, fatigue gone, doomed and drained down one; wounded clears once at full HP), `refocus` (one Focus Point), `treat` (Treat Wounds rolled against a DC of 15/20/30/40), `session` (a Hero Point back, up to 1).
 - `gm.go`: creature XP by level difference (10–160), threat budgets 40/60/80/120/160 with 10/20/20/30/40 per character over or under four, elite (+1 level, +2 at ≤0) and weak (−1, to −1 at 1) adjustments, `PartyLevel` (most common, higher on a tie), `Degree` (±10, natural 20/1 shift a step), `Treasure` (a level's budget, or an encounter's share; `blurb` drops an item's leading Activate/Requirements lines).
-- `text.go`: the terminal sheet (`orgs dnd show`, `orgs dnd random -game pf2e`).
+- `text.go`: the terminal sheet (`orgs rpg show`, `orgs rpg random -game pf2e`).
 
 ## Server (`internal/app/orgs/ttrpgpf.go`)
 

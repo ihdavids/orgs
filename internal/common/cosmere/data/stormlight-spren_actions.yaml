@@ -1,0 +1,32 @@
+# What a Radiant's spren can do for them.
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- name: Test Assistance
+  cost: free or reaction
+  cost_resource: 1 focus
+  summary: Advantage on a test tied to your spren's knowledge and philosophy.
+  setting: stormlight
+  kind: spren
+- name: Covert Scouting
+  cost: ''
+  cost_resource: 2 focus
+  summary: The spren stealthily scouts an area within spren bond range.
+  setting: stormlight
+  kind: spren
+- name: Oath Encouragement
+  cost: free or reaction
+  cost_resource: 2 focus
+  summary: Advantage on your next test to face self-doubt, fear, or your obstacle.
+  setting: stormlight
+  kind: spren
+- name: Sudden Warning
+  cost: none
+  cost_resource: 3 focus
+  summary: The spren warns you of imminent danger; no action needed.
+  setting: stormlight
+  kind: spren
+- name: Translation
+  cost: '2'
+  cost_resource: 2 focus
+  summary: For one minute, translate spoken and signed Rosharan languages.
+  setting: stormlight
+  kind: spren

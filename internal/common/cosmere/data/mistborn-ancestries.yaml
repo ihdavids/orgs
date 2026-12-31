@@ -1,0 +1,16 @@
+# Mistborn ancestries
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: human
+  name: Human
+  setting: mistborn
+  summary: Scadrial's people, noble and skaa, and the only ones the starter rules build. Any of them may Snap.
+  bonus_talents: A bonus talent at levels 1, 6, 11, 16 and 21, from any path (the
+    starter characters take another path's key talent here).
+- id: koloss_blooded
+  name: Koloss-blooded
+  setting: mistborn
+  summary: Part koloss, larger and stronger than most; can Snap. The starter rules name it only - its details are in the handbook.
+- id: kandra
+  name: Kandra
+  setting: mistborn
+  summary: The shapeshifting servants of the First Generation. The starter rules name them only - their details are in the handbook.

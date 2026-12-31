@@ -1,0 +1,179 @@
+# Mistborn metals
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: bronze
+  name: Bronze
+  misting: Seeker
+  category: mental
+  direction: internal
+  push_pull: pushing
+  detailed: true
+  summary: Senses the pulses of nearby Investiture being spent or burning, and can
+    track and identify their sources.
+  nascent_id: nascent_bronze
+  nascent: Detect Allomantic pulses within 10 ft. for 1 round.
+  actions:
+  - id: burn_bronze
+    name: Burn Bronze
+    activation: action1
+    cost: 1+ investiture (up to limit)
+    duration: rounds equal to Allomancy ranks
+    maintain: 1+ investiture as a free action, same duration
+    text: Within your Metallic Art range, sense each spending of Investiture and each
+      ongoing Invested effect, and their direction. Seek (no action) as many effects
+      as Investiture spent to learn exact location and track them; as one action,
+      a DC 15 Allomancy test identifies the power used.
+  notes:
+  - Busy crowds or many sources may call for an Allomancy test to pin a location.
+  - At level 1 can't detect anything hidden by a coppercloud, nor the coppercloud
+    itself.
+  creative_uses:
+  - name: Orienteering
+    text: During an endeavor, test Allomancy to track an Allomancer who burns only
+      now and then.
+  - name: Pulse Reaction
+    text: Spend 1 Investiture for an advantage on a Reactive Strike against someone
+      burning a metal.
+  talents: []
+  setting: mistborn
+- id: steel
+  name: Steel
+  misting: Coinshot
+  category: physical
+  direction: external
+  push_pull: pushing
+  detailed: true
+  summary: Sees lines to nearby metal and Pushes it away, moving the object or yourself;
+    small objects become projectiles.
+  nascent_id: nascent_steel
+  nascent: See blue lines to nearby metal objects for 1 round.
+  actions:
+  - id: burn_steel
+    name: Burn Steel
+    activation: action1
+    cost: none (needs 1+ investiture)
+    duration: 1 round (until end of your next turn)
+    maintain: free action while you have 1+ investiture
+    text: Sense every metal source within your Metallic Art range and its size. Can't
+      sense aluminum; at level 1 can't sense Invested objects or metal embedded in
+      a body.
+  - id: steelpush
+    name: Steelpush
+    activation: action1
+    cost: 1+ investiture (up to limit)
+    duration: instantaneous
+    requires: burning steel; a metal object you sense
+    options:
+    - name: Propel
+      text: The smaller of you or the object moves up to 20 ft. per Investiture straight
+        away from the other (you choose if same size; attached or held things add
+        their size). If the object hits a large surface it stops and you travel the
+        rest.
+    - name: Shoot Coin
+      text: 'Push an object smaller than you up to 20 ft. per Investiture: ranged
+        Allomancy attack vs. Physical defense of a target in that range for 1d4 impact
+        damage; the die grows with Allomancy ranks (d6 at 2 ranks). Counts as a weapon
+        attack with a metal projectile.'
+  notes:
+  - Size, not weight, decides what moves (GM may use weight).
+  - Tricky or risky pushes may need an Allomancy or mundane skill test.
+  creative_uses:
+  - name: Flying
+    text: Push diagonally down on a fixed or larger object to fly in a straight line
+      up to the push distance; may need an Allomancy test, failure lands you off target.
+  - name: Passing an Object
+    text: Push an object to a willing ally with an open hand; obstacles call for an
+      Allomancy test.
+  talents: []
+  setting: mistborn
+- id: tin
+  name: Tin
+  misting: Tineye
+  category: physical
+  direction: internal
+  push_pull: pulling
+  detailed: true
+  summary: Sharpens all senses beyond mortal limits, at the risk of overstimulation.
+  nascent_id: nascent_tin
+  nascent: One of your senses becomes a supernatural sense for 1 round.
+  actions:
+  - id: burn_tin
+    name: Burn Tin
+    activation: action2
+    cost: 1+ investiture (up to limit)
+    duration: rounds equal to Allomancy ranks
+    maintain: 1+ investiture as a free action, same duration
+    text: Become Enhanced [Awareness] by half the Investiture spent (round up), and
+      all your senses are supernatural senses.
+  creative_uses:
+  - name: Familiar Sensations
+    text: Recall remembered sights, scents and sounds in more detail.
+  - name: Piercing the Mists
+    text: See through many gaseous forms of Investiture, the mists included.
+  talents: []
+  setting: mistborn
+- id: zinc
+  name: Zinc
+  misting: Rioter
+  category: mental
+  direction: external
+  push_pull: pulling
+  detailed: true
+  summary: Inflames a chosen emotion in everyone in an area, usually without them
+    noticing; can't sense emotions.
+  nascent_id: nascent_zinc
+  nascent: Inflame the emotions of one character within 10 ft. for 1 round.
+  actions:
+  - id: burn_zinc
+    name: Burn Zinc
+    activation: action2
+    cost: 1+ investiture (up to limit)
+    duration: 1 round (until end of your next turn)
+    maintain: 1+ investiture as a free action on each affected character in range;
+      strength follows the new spend
+    area: Large (10-ft.) area within Metallic Art range
+    text: Riot one emotion in every other character in the area. To stay unnoticed,
+      test Allomancy vs. each target's Spiritual defense; a failure means they know
+      they're Rioted and may know by whom.
+    resist: An aware target can, as a free action, spend focus equal to the Investiture
+      spent to ignore the emotion until the start of its next turn.
+  notes:
+  - GM may spend a Complication to reveal the Rioting or the Rioter.
+  - Similar emotional effects combine (resist only the strongest); opposite ones cancel.
+  creative_uses:
+  - name: Distraction
+    text: Riot anger or suspicion so an enemy fixes on you next round.
+  - name: Encouragement
+    text: Help a willing ally push past their obstacle and act boldly.
+  talents: []
+  setting: mistborn
+- id: iron
+  name: Iron
+  detailed: false
+  summary: Mentioned (Ironpull; metal sand hampers iron and steel senses).
+  setting: mistborn
+- id: pewter
+  name: Pewter
+  detailed: false
+  summary: Mentioned (Pewter Misting, pewter-enhanced strength).
+  setting: mistborn
+- id: brass
+  name: Brass
+  detailed: false
+  summary: Mentioned as emotional Allomancy (Burn Brass, Soothing).
+  setting: mistborn
+- id: copper
+  name: Copper
+  detailed: false
+  summary: 'Mentioned: copper Allomancers make copperclouds that hide Investiture
+    from bronze.'
+  setting: mistborn
+- id: gold
+  name: Gold
+  detailed: false
+  summary: Mentioned only as an example of Depleted [Gold].
+  setting: mistborn
+- id: aluminum
+  name: Aluminum
+  detailed: false
+  summary: 'Mentioned: steel can''t sense it.'
+  setting: mistborn

@@ -1,0 +1,23 @@
+# Mistborn currency
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+setting: mistborn
+unit: boxing
+abbr: bx
+coins:
+- id: clip
+  name: Clip
+  value_in_bx: 0.01
+  value_in_smallest: 1
+  summary: Small common-metal coin.
+- id: boxing
+  name: Boxing
+  value_in_bx: 1
+  value_in_smallest: 100
+  summary: Imperial coin, about twice a clip's size, usually of precious metal.
+- id: note
+  name: Note
+  value_in_bx: 10
+  value_in_smallest: 1000
+  summary: Paper bill, mostly in noble hands; 1-, 5-, 10-, 20- and 50-note bills exist.
+notes: Prices and the sheet's 'boxings' field are in bx. Bills show the Lord Ruler
+  and Kredik Shaw (Era 1).

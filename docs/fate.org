@@ -1,0 +1,158 @@
+#+TITLE: Fate Core
+#+DOC_SECTION: DnD::Fate
+#+AUTHOR: orgs
+
+* Introduction
+
+  orgs plays Fate Core (Evil Hat Productions) the way it plays its other
+  games: a character builder that follows the book's order, characters kept as
+  plain org files, a sheet worked out from them, the moves of play (stress,
+  consequences, recovery, fate points), milestones, and the GM's side (NPCs and
+  mobs, and a rough weighing of a conflict).
+
+  The command line is =orgs rpg= with =-game fate=:
+
+  #+BEGIN_SRC sh
+  orgs rpg new -game fate                         # build one, step by step
+  orgs rpg random -game fate -out characters/wren.org
+  orgs rpg levelup -file characters/wren.org     # a milestone
+  orgs rpg list -game fate skills
+  orgs rpg list -game fate stunts -q chase
+  #+END_SRC
+
+* Licence
+
+  This work is based on Fate Core System and Fate Accelerated Edition (found at
+  http://www.faterpg.com/), products of Evil Hat Productions, LLC, developed,
+  authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan
+  Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob
+  Donoghue, and licensed for our use under the Creative Commons Attribution
+  3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).
+
+  Fate™ is a trademark of Evil Hat Productions, LLC.
+
+  The default skill list, what each skill does for the four actions, and the
+  example stunts are the SRD's. The aspect ideas a rolled character draws on,
+  the NPC roles and their stunts, the names and the weighing of a conflict are
+  ours.
+
+* Building a character
+
+  The builder asks in the book's order:
+
+  1. *High concept* and *trouble*: two aspects. A rolled character takes one
+     of our ideas; type your own.
+  2. *Name*.
+  3. *The phase trio*: your first adventure and the two times your path
+     crossed another character's, an aspect each. Leave any blank to fill in
+     during play.
+  4. *Skills*: the pyramid, one Great (+4), two Good (+3), three Fair (+2) and
+     four Average (+1). Anything else is refused. Physique and Will add stress
+     boxes (a 3-point box at Average or Fair, 3 and 4 at Good or better, and an
+     extra mild consequence at Superb); Notice decides your turn in a physical
+     conflict, Empathy in a mental one.
+  5. *Stunts*: three are free; a fourth and fifth cost a point of refresh each.
+     Pick from the SRD's examples or write your own as =Name: what it does=.
+  6. A *description*.
+
+  Refresh starts at 3 (less one per stunt past three), and so do your fate
+  points.
+
+* The character file
+
+  Every choice is a property in the character's drawer, in words you can read
+  and edit:
+
+  #+BEGIN_SRC org
+  * Wren Ashdown
+    :PROPERTIES:
+    :FATE_HIGH_CONCEPT: Cat Burglar of the Upper City
+    :FATE_TROUBLE:      Owes the Wrong People Money
+    :FATE_ASPECTS:      Stole the Map from the Wrong Collector; I Owe Them My Life
+    :FATE_SKILLS:       Great (+4): Burglary; Good (+3): Athletics, Stealth; Fair (+2): ...
+    :FATE_STUNTS:       Always a Way Out; Ninja Vanish; Second-Story: +2 to Athletics when climbing
+    :FATE_REFRESH:      3
+    :FATE_POINTS:       3
+    :FATE_STRESS:       1
+    :FATE_MENTAL:
+    :FATE_CONSEQUENCES: mild=Black Eye; moderate=Deep Cut*
+    :END:
+  #+END_SRC
+
+  - =FATE_SKILLS= also reads =fight=4 notice=3= and =Fight +4, Notice +3=.
+  - A stunt named alone is one of the examples (its text is looked up); your
+    own carries its text after a colon.
+  - =FATE_STRESS= and =FATE_MENTAL= are the marked boxes, by their value.
+  - A consequence ending in =*= is recovering, the book's star.
+  - Each milestone is a =FATE_MILESTONE_N= line saying what was done at it.
+
+  The sections under the drawer (Aspects, Skills, Stunts, Stress and
+  consequences) are written from the drawer; everything else under the
+  heading is yours and is kept.
+
+* In play
+
+  The sheet's state changes through =/ttrpg/sheet/state= (worg's sheet, the
+  tracker):
+
+  - *A hit* on a track is taken the cheapest way that keeps you in: one free
+    box worth at least the hit; else the fewest consequences, with at most one
+    box beside them. The extreme consequence is never chosen for you. When
+    nothing covers it you are taken out (concede before the roll instead).
+  - *Recover*: a successful recovery action stars a consequence, and may rename
+    it. Mild ones clear at the end of the next scene, moderate after a session,
+    severe after a scenario.
+  - *End of a scene* clears stress; *of a session* tops fate points up to
+    refresh; *of a scenario* resets them to refresh.
+  - *Concede*: one fate point, and one more for each consequence taken in the
+    conflict.
+  - *Spend* and *gain* a fate point (invoke, compel).
+
+* Milestones
+
+  =orgs rpg levelup= (and the sheet's milestone button) walks one milestone:
+
+  - *Minor*: one change - swap two skills' ratings, replace an Average skill,
+    change a stunt, buy a stunt with a point of refresh (refresh never below
+    1), or rename an aspect that isn't the high concept.
+  - *Significant*: a minor change and a skill point - a new skill at Average or
+    one rank up. No rating may hold more skills than the one below it (the
+    columns); a point you can't spend is banked.
+  - *Major*: a significant milestone, a point of refresh, a skill may pass the
+    cap, the high concept may change, and an extreme consequence is left
+    behind.
+
+* The GM's side
+
+  =POST /ttrpg/fate/npc= (and worg's forge) makes an NPC of the book's three
+  kinds:
+
+  - *Nameless*: Average (one or two Average skills, no stress box), Fair (a Fair
+    and one or two Average, one box) or Good (Good, Fair, Average, two boxes),
+    one or two aspects. A *mob* of them rolls at +1 for each helper, and a hit
+    spills from one to the next.
+  - *Supporting*: high concept, trouble, one more aspect, a stunt, a column of
+    skills from its peak down, both stress tracks, a mild consequence (and a
+    moderate one when its peak is past Great).
+  - *Main*: a full pyramid from its peak, five aspects, stunts, every
+    consequence.
+
+  =POST /ttrpg/fate/conflict= weighs a conflict. The book gives no budget, so
+  this is our own rule of thumb: against one per PC, a nameless NPC counts a
+  quarter (Average), a half (Fair) or three quarters (Good), a supporting NPC
+  one and a half, a main NPC three, times 1.5 for each step its best skill
+  stands above the party's peak. Under 0.6 of the party is easy, to 1.15 even,
+  to 1.6 hard, then overwhelming.
+
+* In worg
+
+  - A Fate character file opens as its sheet: aspects (invoke spends a fate
+    point, a compel gains one), the skill pyramid with a 4dF roll on each
+    skill, stunts, stress boxes and consequences to click, fate points and
+    refresh, the rests and recovery.
+  - On a map whose campaign is played under =#+RULESET: fate=, the DM screen's
+    tracker goes in turn order by Notice (Empathy for a mental conflict), keeps
+    each side's stress and consequences, the scene's situation aspects with
+    their free invokes, and the GM's fate points. Bring the party in, add NPCs
+    or mobs; a hit is planned the same way as on the sheet.
+  - The forge's NPC tab rolls opposition and files it.

@@ -1,0 +1,431 @@
+# Stormlight pregens
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: abena
+  name: Abena
+  setting: stormlight
+  level: 1
+  ancestry: human
+  paths:
+  - hunter
+  specialty: Archer
+  attrs:
+    str: 2
+    spd: 3
+    int: 2
+    wil: 1
+    awa: 3
+    pre: 1
+  defenses:
+    physical: 15
+    cognitive: 13
+    spiritual: 14
+  skills:
+    light_weaponry: 2
+    perception: 2
+    survival: 1
+  expertises:
+  - alethi
+  - azish
+  - shortbow
+  - botany
+  talents:
+  - seek_quarry
+  - tagging_shot
+  weapons:
+  - shortbow
+  - unarmed
+  weapons_found:
+  - shortspear
+  attacks:
+  - weapon: shortbow
+    attack: 5
+    damage: 1d6 + 5 keen
+    notes: two-handed, ranged 80/320, Quickdraw (expertise)
+  - weapon: unarmed
+    attack: 2
+    damage: 3 impact
+    notes: 1 impact (Strength 0-2) + Athletics modifier 2
+  - weapon: shortspear
+    attack: 5
+    damage: 1d8 + 5 keen
+    notes: two-handed, melee
+  armor: uniform
+  armor_note: Sadeas army uniform (deflect 0)
+  equipment:
+  - Shortbow
+  - Backpack
+  - Canteen of water
+  - Small copper pot
+  - Rations (3 meals)
+  - Flint and steel
+  - Whetstone
+  - Blanket
+  money: 35 mk
+  health: 12
+  focus: 3
+  investiture: 0
+  deflect: 0
+  movement: 30 ft.
+  lifting_capacity: 200 lbs.
+  recovery_die: 1d6
+  senses_range: 20 ft.
+  purpose: Help those who suffer.
+  obstacle: Charges in to help others with no thought for her own safety.
+  goals:
+  - Earn respect as a skilled scout.
+  connections: []
+  background: Former Azish bailiff turned Shattered Plains scout.
+- id: jomari
+  name: Jomari
+  setting: stormlight
+  level: 1
+  ancestry: human
+  paths:
+  - agent
+  specialty: Thief
+  attrs:
+    str: 1
+    spd: 3
+    int: 1
+    wil: 2
+    awa: 2
+    pre: 3
+  defenses:
+    physical: 14
+    cognitive: 13
+    spiritual: 15
+  skills:
+    agility: 1
+    light_weaponry: 1
+    thievery: 1
+    deception: 1
+    insight: 1
+  expertises:
+  - alethi
+  - reshi
+  - knife
+  talents:
+  - opportunist
+  - cheap_shot
+  weapons:
+  - knife
+  - unarmed
+  attacks:
+  - weapon: knife
+    attack: 4
+    damage: 1d4 + 4 keen
+    notes: Discreet, melee; Offhand and Thrown 20/60 from expertise
+  - weapon: unarmed
+    attack: 1
+    damage: 2 impact
+  armor: leather
+  armor_note: Leather bridge crew vest (deflect 1)
+  equipment:
+  - Two concealed knives
+  - Lockpick
+  - Carapace bead necklace (personal item)
+  money: 3 mk
+  health: 11
+  focus: 4
+  investiture: 0
+  deflect: 1
+  movement: 30 ft.
+  lifting_capacity: 200 lbs.
+  recovery_die: 1d6
+  senses_range: 10 ft.
+  purpose: Prove a humble start can still lead somewhere great.
+  obstacle: Impulsive and resents authority.
+  goals:
+  - Win freedom from, or escape, the bridge crew.
+  connections:
+  - Loyal to fellow Bridge Nine members Doral, Aran, Khesh and Vedd.
+  background: Reshi stowaway and thief pressed into bridge duty; buying out would
+    cost 200 marks.
+- id: palinor
+  name: Palinor
+  setting: stormlight
+  level: 1
+  ancestry: human
+  paths:
+  - leader
+  specialty: Champion
+  attrs:
+    str: 3
+    spd: 2
+    int: 1
+    wil: 2
+    awa: 1
+    pre: 3
+  defenses:
+    physical: 15
+    cognitive: 13
+    spiritual: 14
+  skills:
+    athletics: 1
+    heavy_weaponry: 2
+    leadership: 2
+  expertises:
+  - alethi
+  - listener
+  - longspear
+  talents:
+  - decisive_command
+  - combat_coordination
+  weapons:
+  - longspear
+  - unarmed
+  attacks:
+  - weapon: longspear
+    attack: 5
+    damage: 1d8 + 5 keen
+    notes: two-handed, melee, reach 10 ft.; Defensive from expertise
+  - weapon: unarmed
+    attack: 4
+    damage: 1d4 + 4 impact
+  armor: breastplate
+  equipment:
+  - Longspear
+  - Backpack
+  - Bedroll
+  - Canteen of water
+  - Rations (3 meals)
+  - Whetstone
+  - Vial of oil and cloth
+  - Drawing of family
+  - Dress uniform
+  money: 35 mk
+  health: 13
+  focus: 4
+  investiture: 0
+  deflect: 2
+  movement: 25 ft.
+  lifting_capacity: 500 lbs.
+  recovery_die: 1d6
+  senses_range: 10 ft.
+  purpose: Fight injustice by inspiring others.
+  obstacle: Rigid morals can read as arrogance.
+  goals:
+  - Make sergeant.
+  connections:
+  - Respects the scholar Eliah Matal, who requested him.
+  background: Alethi squadleader in Sadeas's army under a cruel captain.
+- id: talani
+  name: Talani
+  setting: stormlight
+  level: 1
+  ancestry: human
+  paths:
+  - envoy
+  specialty: Diplomat
+  attrs:
+    str: 3
+    spd: 1
+    int: 2
+    wil: 2
+    awa: 2
+    pre: 2
+  defenses:
+    physical: 14
+    cognitive: 14
+    spiritual: 14
+  skills:
+    discipline: 2
+    lore: 1
+    leadership: 1
+    persuasion: 1
+  expertises:
+  - alethi
+  - listener
+  - unarmed
+  - religion
+  talents:
+  - rousing_presence
+  - steadfast_challenge
+  weapons:
+  - unarmed
+  attacks:
+  - weapon: unarmed
+    attack: 3
+    damage: 1d4 + 3 impact
+    notes: Momentum and Offhand from expertise
+  armor: uniform
+  armor_note: Ardent uniform (deflect 0), Presentable
+  equipment:
+  - Antiseptic (weak, 5 doses)
+  - Satchel
+  - Pen and ink
+  - Paper (5 sheets)
+  - Empty bottle
+  - Handheld mirror
+  - Flute
+  money: ''
+  health: 13
+  focus: 4
+  investiture: 0
+  deflect: 0
+  movement: 25 ft.
+  lifting_capacity: 500 lbs.
+  recovery_die: 1d6
+  senses_range: 10 ft.
+  purpose: Broker peace between humans and listeners.
+  obstacle: Afraid of being called a heretic for her views on the war.
+  goals:
+  - Learn more about the listeners.
+  connections: []
+  background: Vorin ardent assigned to Brightlady Eliah Matal's household.
+- id: vedd
+  name: Vedd
+  setting: stormlight
+  level: 1
+  ancestry: human
+  paths:
+  - warrior
+  specialty: Soldier
+  attrs:
+    str: 3
+    spd: 2
+    int: 1
+    wil: 3
+    awa: 2
+    pre: 1
+  defenses:
+    physical: 15
+    cognitive: 14
+    spiritual: 13
+  skills:
+    athletics: 1
+    heavy_weaponry: 2
+    intimidation: 1
+    perception: 1
+  expertises:
+  - alethi
+  - herdazian
+  - hammer
+  - longspear
+  - military_life
+  - breastplate
+  talents:
+  - vigilant_stance
+  - combat_training
+  weapons:
+  - unarmed
+  weapons_found:
+  - hammer
+  - longspear
+  attacks:
+  - weapon: unarmed
+    attack: 4
+    damage: 1d4 + 4 impact
+  - weapon: hammer
+    attack: 5
+    damage: 1d10 + 5 impact
+    notes: two-handed; Momentum from expertise
+  - weapon: longspear
+    attack: 5
+    damage: 1d8 + 5 keen
+    notes: two-handed, reach 10 ft.; Defensive from expertise
+  armor: leather
+  armor_note: Leather bridge crew vest (deflect 1)
+  equipment:
+  - Flask of Horneater white
+  - Hand-drawn map of Sadeas's warcamp
+  money: 3 mk
+  health: 13
+  focus: 5
+  investiture: 0
+  deflect: 1
+  movement: 25 ft.
+  lifting_capacity: 500 lbs.
+  recovery_die: 1d8
+  senses_range: 10 ft.
+  purpose: Find meaning by helping those worse off.
+  obstacle: Slow to anger but loses control in a rage.
+  goals:
+  - Help the members of his crew.
+  connections:
+  - A strange spren, seen as a streak of light, appears when he acts selflessly.
+  background: Disgraced Alethi soldier, now a long-serving bridgeman.
+- id: zvynda
+  name: Zvynda
+  setting: stormlight
+  level: 1
+  ancestry: human
+  paths:
+  - scholar
+  specialty: Strategist
+  attrs:
+    str: 1
+    spd: 2
+    int: 3
+    wil: 3
+    awa: 2
+    pre: 1
+  defenses:
+    physical: 13
+    cognitive: 16
+    spiritual: 13
+  skills:
+    light_weaponry: 1
+    crafting: 1
+    deduction: 1
+    lore: 2
+  skill_bonus:
+    lore: 1
+    medicine: 1
+  expertises:
+  - thaylen
+  - azish
+  - alethi
+  - archaeology
+  - equipment_crafting
+  - history
+  talents:
+  - erudition
+  - strategize
+  weapons:
+  - painrial
+  - knife
+  - unarmed
+  attacks:
+  - weapon: painrial
+    attack: 3
+    damage: 1d6 + 3 vital
+    notes: fabrial, 3 charges; spend 1 on a hit to add the skill modifier again
+  - weapon: knife
+    attack: 3
+    damage: 1d4 + 3 keen
+    notes: Discreet, melee
+  - weapon: unarmed
+    attack: 1
+    damage: 2 impact
+  armor: 
+  equipment:
+  - Painrial
+  - Folding knife (knife)
+  - Small hammer
+  - Chisels
+  - Tongs and pliers
+  - Satchel
+  - Tuning fork
+  - Writing reeds
+  - Bottle of ink
+  - Paper (10 sheets)
+  - Fabrial reference book
+  - Vial of acid (burns 1 sq. in. of stone or metal in 1d4 turns)
+  money: 6 mk
+  health: 11
+  focus: 5
+  investiture: 0
+  deflect: 0
+  movement: 25 ft.
+  lifting_capacity: 200 lbs.
+  recovery_die: 1d8
+  senses_range: 10 ft.
+  purpose: Express creativity through invention.
+  obstacle: Curiosity distracts from what matters.
+  goals:
+  - Research ancient fabrial technology.
+  connections:
+  - Ward of the Alethi scholar Eliah Matal; the painrial is on loan from the ardent
+    Rushu (750 marks to replace).
+  background: Thaylen scientist hoping to become an artifabrian.

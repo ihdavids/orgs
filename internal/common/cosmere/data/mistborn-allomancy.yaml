@@ -1,0 +1,122 @@
+# Mistborn allomancy
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+investiture:
+  max: 2 + higher of Awareness or Presence + bonuses
+  gained_by: misting_snap
+  rules:
+  - name: Spending
+    text: Spend Investiture to use your Allomantic powers and talents; many powers
+      let you choose an amount up to your Metallic Art limit.
+  - name: Running out
+    text: At 0 current Investiture you are not Invested and ongoing Allomantic effects
+      can't be maintained past their durations.
+  - name: Scene start
+    text: Begin a scene at full Investiture (assumed vial or reserves) unless Surprised,
+      in which case you start with 1.
+  - name: Trace metals
+    text: GM may let you regain 1+ Investiture from food or drink plausibly containing
+      your metal.
+actions:
+- id: drink_vial
+  name: Drink Vial
+  activation: action1
+  text: Recover Investiture up to your maximum if the vial holds a metal you burn;
+    remove Depleted for powers whose metal is in the vial, and become Depleted for
+    powers whose metal is not.
+  notes: Pregen sheets word it as 'recover up to N' where N is that character's maximum.
+vials:
+  text: Metal flakes in oil, water or whiskey. For common metals (bronze, steel, tin,
+    zinc) the GM can assume a Misting has enough; track them only if the story cuts
+    the supply.
+metallic_art_scaling:
+- ranks: 0
+  limit: 1
+  range: 10 ft.
+  die: 1 (no die roll)
+- ranks: 1
+  limit: 1
+  range: 20 ft.
+  die: d4
+- ranks: 2
+  limit: 2
+  range: 40 ft.
+  die: d6
+- ranks: 3
+  limit: 3
+  range: 80 ft.
+  die: d8
+rules:
+- name: Metallic Art Limit
+  text: 'Most you can spend on one effect: your Allomancy ranks, minimum 1.'
+- name: Metallic Art Range
+  text: Powers reach targets within this range of you, and need no line of effect.
+- name: Metallic Art Die
+  text: Where a power rolls dice (damage, healing), its die size follows your ranks.
+- name: Ongoing effects
+  text: You can run several ongoing effects at once.
+- name: Maintaining
+  text: Before an ongoing effect ends you can usually pay its listed cost to extend
+    it; effects that apply when you 'burn' also apply when you maintain.
+- name: Ending
+  text: An ongoing effect ends when you end it as a free action on a later turn, when
+    you fall Unconscious, or when it runs out unmaintained.
+- name: Burn actions
+  text: Each Allomantic power is a Burn action that follows the rules for talents.
+- name: Creative uses
+  text: With GM approval, a power can try other feats; the GM sets the test, DC and
+    Investiture cost, using the scaling table for area or die size. Experienced users
+    can try the listed creative uses anytime; nascent ones via an Opportunity or an
+    Allomancy test plus 1 Investiture.
+- name: Flaring
+  text: Mentioned only in flavour (a Tineye flares tin to clear pain or fatigue);
+    the starter rules give no flaring mechanic.
+round_length_outside_combat:
+  rounds:
+  - scene: Combat
+    round: 10 seconds
+  - scene: Conversation
+    round: 1 minute
+  - scene: Endeavor
+    round: 1-10 minutes (varies)
+  - scene: Outside of scenes
+    round: 10 minutes
+  note: In conversations and endeavors, 'until the end of your turn' lasts until you
+    contribute, or as the GM sees fit.
+nascent_powers:
+  requires: 1+ current Investiture and not Depleted of the power's metal; GM may charge
+    1 Investiture per use
+  ways:
+  - name: Conscious Choice
+    text: Use a Skill with Allomancy for a limited effect.
+  - name: Instinctive Effort
+    text: Spend an Opportunity to add a small power effect to a related test.
+  - name: Accidental Activation
+    text: A Complication can be described as the power misfiring.
+  - name: Controlled Practice
+    text: Describe safe practice during downtime.
+  note: Nascent effects are always smaller than the full power, at GM discretion.
+goal:
+  name: Train Your Power
+  text: Granted by Misting Snap. Until it's complete you only have the nascent power;
+    completing it unlocks the full power and its talent tree.
+metal_classification:
+  categories:
+  - physical
+  - mental
+  - temporal
+  - enhancement
+  notes:
+  - External metals pulse faster than internal ones (to a Seeker).
+  - Pushing and Pulling metals feel like a push or a pull to a Seeker.
+eras:
+  list:
+  - id: era1
+    name: Era 1
+    note: Final Empire; Hope in Ashes is set here and the starter focuses on it.
+  - id: era2
+    name: Era 2
+    note: Later industrial era (freechairs exist; holiday scenario 'Harmontide is
+      Not Enough').
+  power_choice: Misting Snap picks a power available in your era.
+related_conditions:
+- depleted

@@ -1,0 +1,33 @@
+# Weapons. damage is the dice; db says how the damage modifier adds: full,
+# half (thrown and drawn weapons) or none (guns). era: ancient, modern or
+# future, for the builder's lists. Our own list and numbers.
+- {id: fist, name: Fist, skill: brawl, damage: 1d3, db: full, range: touch, era: any}
+- {id: kick, name: Kick, skill: brawl, damage: 1d6, db: full, range: touch, era: any}
+- {id: grapple, name: Grapple, skill: grapple, damage: special, db: none, range: touch, era: any}
+- {id: knife, name: Knife, skill: melee, damage: 1d4, db: full, range: touch, era: any}
+- {id: dagger, name: Dagger, skill: melee, damage: 1d4+2, db: full, range: touch, era: ancient}
+- {id: club, name: Club, skill: melee, damage: 1d6, db: full, range: touch, era: any}
+- {id: staff, name: Quarterstaff, skill: melee, damage: 1d8, db: full, range: touch, era: ancient, hands: 2}
+- {id: shortsword, name: Short sword, skill: melee, damage: 1d6+1, db: full, range: touch, era: ancient}
+- {id: broadsword, name: Broadsword, skill: melee, damage: 1d8+1, db: full, range: touch, era: ancient}
+- {id: rapier, name: Rapier, skill: melee, damage: 1d6+1, db: full, range: touch, era: ancient}
+- {id: cutlass, name: Cutlass, skill: melee, damage: 1d6+2, db: full, range: touch, era: ancient}
+- {id: machete, name: Machete, skill: melee, damage: 1d8, db: full, range: touch, era: modern}
+- {id: mace, name: Mace, skill: melee, damage: 1d8+2, db: full, range: touch, era: ancient}
+- {id: battleaxe, name: Battle axe, skill: melee, damage: 1d8+2, db: full, range: touch, era: ancient}
+- {id: greataxe, name: Great axe, skill: melee, damage: 2d6+2, db: full, range: touch, era: ancient, hands: 2}
+- {id: spear, name: Spear, skill: melee, damage: 1d8+1, db: full, range: touch, era: ancient, hands: 2}
+- {id: shield_bash, name: Shield bash, skill: shield, damage: 1d4, db: full, range: touch, era: ancient}
+- {id: thrown_knife, name: Throwing knife, skill: throw, damage: 1d4, db: half, range: "20 m", era: any}
+- {id: javelin, name: Javelin, skill: throw, damage: 1d8, db: half, range: "30 m", era: ancient}
+- {id: sling, name: Sling, skill: missile, damage: 1d8, db: half, range: "80 m", era: ancient}
+- {id: shortbow, name: Short bow, skill: missile, damage: 1d6+1, db: half, range: "90 m", era: ancient, hands: 2}
+- {id: longbow, name: Long bow, skill: missile, damage: 1d8+1, db: half, range: "120 m", era: ancient, hands: 2}
+- {id: crossbow, name: Crossbow, skill: missile, damage: 2d4+2, db: none, range: "100 m", era: ancient, hands: 2}
+- {id: pistol, name: Pistol, skill: firearm, damage: 1d8, db: none, range: "20 m", era: modern}
+- {id: revolver, name: Revolver, skill: firearm, damage: 1d10, db: none, range: "20 m", era: modern}
+- {id: rifle, name: Rifle, skill: firearm, damage: 2d6+2, db: none, range: "100 m", era: modern, hands: 2}
+- {id: shotgun, name: Shotgun, skill: firearm, damage: 4d6, db: none, range: "10 m", era: modern, hands: 2, notes: "less with range"}
+- {id: smg, name: Submachine gun, skill: firearm, damage: 1d10, db: none, range: "30 m", era: modern, hands: 2, notes: "bursts"}
+- {id: laser_pistol, name: Laser pistol, skill: firearm, damage: 1d10, db: none, range: "40 m", era: future}
+- {id: laser_rifle, name: Laser rifle, skill: firearm, damage: 2d8, db: none, range: "150 m", era: future, hands: 2}

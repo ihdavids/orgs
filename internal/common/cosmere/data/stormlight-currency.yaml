@@ -1,0 +1,102 @@
+# Stormlight currency
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+setting: stormlight
+unit: mk
+unit_name: diamond mark
+sizes:
+- id: chip
+  name: Chip
+  in_marks: 0.2
+  summary: Sliver of gem; one fifth of a mark.
+- id: mark
+  name: Mark
+  in_marks: 1
+  summary: Half-carat gem; 5 chips or a quarter broam.
+- id: broam
+  name: Broam
+  in_marks: 4
+  summary: Two-carat gem; 4 marks or 20 chips.
+gems:
+- id: diamond
+  names:
+  - diamond
+  chip: 0.2
+  mark: 1
+  broam: 4
+- id: garnet
+  names:
+  - garnet
+  - heliodor
+  - topaz
+  chip: 1
+  mark: 5
+  broam: 20
+- id: ruby
+  names:
+  - ruby
+  - smokestone
+  - zircon
+  chip: 2
+  mark: 10
+  broam: 40
+- id: amethyst
+  names:
+  - amethyst
+  - sapphire
+  chip: 5
+  mark: 25
+  broam: 100
+- id: emerald
+  names:
+  - emerald
+  chip: 10
+  mark: 50
+  broam: 200
+coins:
+- id: diamond_chip
+  name: Diamond chip
+  value_in_smallest: 1
+- id: diamond_mark
+  name: Diamond mark
+  value_in_smallest: 5
+- id: diamond_broam
+  name: Diamond broam
+  value_in_smallest: 20
+- id: garnet_chip
+  name: Garnet/heliodor/topaz chip
+  value_in_smallest: 5
+- id: garnet_mark
+  name: Garnet/heliodor/topaz mark
+  value_in_smallest: 25
+- id: garnet_broam
+  name: Garnet/heliodor/topaz broam
+  value_in_smallest: 100
+- id: ruby_chip
+  name: Ruby/smokestone/zircon chip
+  value_in_smallest: 10
+- id: ruby_mark
+  name: Ruby/smokestone/zircon mark
+  value_in_smallest: 50
+- id: ruby_broam
+  name: Ruby/smokestone/zircon broam
+  value_in_smallest: 200
+- id: amethyst_chip
+  name: Amethyst/sapphire chip
+  value_in_smallest: 25
+- id: amethyst_mark
+  name: Amethyst/sapphire mark
+  value_in_smallest: 125
+- id: amethyst_broam
+  name: Amethyst/sapphire broam
+  value_in_smallest: 500
+- id: emerald_chip
+  name: Emerald chip
+  value_in_smallest: 50
+- id: emerald_mark
+  name: Emerald mark
+  value_in_smallest: 250
+- id: emerald_broam
+  name: Emerald broam
+  value_in_smallest: 1000
+notes: Spheres are gems in glass beads; the gem's size and type set the value. Infused
+  spheres also hold Stormlight (light source, Radiant fuel, fabrial charges).

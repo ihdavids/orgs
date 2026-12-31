@@ -1,0 +1,93 @@
+# Claims: the SRD's samples. A claim map is the crew's own; turf is the centre.
+# From the Blades in the Dark System Reference Document.
+# This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/),
+# product of One Seven Design, developed and authored by John Harper, and licensed
+# for our use under the Creative Commons Attribution 3.0 Unported license
+# (http://creativecommons.org/licenses/by/3.0/).
+- id: turf
+  name: "Turf"
+  text: "You require one less Rep to advance in tier (max 6)."
+- id: city_records
+  name: "City Records"
+  text: "You get +1d to the engagement roll for stealth plans. You can use blueprints and other documents to determine a good approach for infiltrations."
+- id: cover_identities
+  name: "Cover Identities"
+  text: "You get +1d to the engagement roll for deception and social plans. False identities help confuse the opposition."
+- id: cover_operation
+  name: "Cover Operation"
+  text: "You get -2 heat per score. The cover of a legitimate operation helps deflect some of the heat from law enforcement."
+- id: envoy
+  name: "Envoy"
+  text: "You get +2 coin in payoff for scores that involve high-class clients. This well-connected liaison will help arrange for a better payoff from rich clients."
+- id: fixer
+  name: "Fixer"
+  text: "You get +2 coin in payoff for scores that involve lower-class clients. This well-respected agent will help arrange for a better payoff from poorer clients."
+- id: infirmary
+  name: "Infirmary"
+  text: "You get +1d to healing treatment rolls. The infirmary also has beds for long-term convalescence."
+- id: informants
+  name: "Informants"
+  text: "You get +1d to gather information for a score. Your eyes and ears on the streets are always on the lookout for new targets."
+- id: protection_racket
+  name: "Protection Racket"
+  text: "Any time during downtime, roll dice equal to your Tier. You earn coin equal to the highest result, minus your heat. Some of the locals are terrified of you and will gladly pay for “protection.”"
+- id: training_rooms
+  name: "Training Rooms"
+  text: "Your cohorts of a specific type get +1 scale. Extra training enables them to fight like a larger gang."
+- id: vice_den
+  name: "Vice Den"
+  text: "Any time during downtime, roll dice equal to your Tier. You earn coin equal to the highest result, minus your heat."
+- id: victim_trophies
+  name: "Victim Trophies"
+  text: "You get +1 rep per score. Word of your grisly “collection” gets around, and your boldness boosts your rep in the underworld."
+- id: fighting_pits
+  name: "Fighting Pits"
+  text: "During downtime, roll dice equal to your Tier. You earn coin equal to the highest result, minus your heat. The locals love to gamble away their hard-won coin on the blood-sports you host."
+- id: street_fence
+  name: "Street Fence"
+  text: "You get +2 coin in your payoff for scores that involve lower-class targets. An expert can find the treasure amid the trash you loot from your poorer victims."
+- id: terrorized_citizens
+  name: "Terrorized Citizens"
+  text: "You get +2 coin in your payoff for scores that involve battle or extortion. The frightened locals offer you tribute whenever you lash out. They don’t want to be next."
+- id: warehouses
+  name: "Warehouses"
+  text: "You get +1d to acquire asset rolls. You have space to hold all the various spoils you end up with after your battles. It can be useful on its own or for barter when you need it."
+- id: ancient_altar
+  name: "Ancient Altar"
+  text: "You get +1d to the engagement roll for occult plans. Its blessing is with you."
+- id: ancient_tower
+  name: "Ancient Tower"
+  text: "You get +1d to Consort with arcane entities on-site."
+- id: offertory
+  name: "Offertory"
+  text: "You get +2 coin in your payoff for scores that involve occult operations. The frightened locals offer you tribute when you perform your dark practices. They don’t want to be next."
+- id: local_graft
+  name: "Local Graft"
+  text: "You get +2 coin in payoff for scores that involve a show of force or socializing. A few city officials share bribe money with those who show that they’re players on the scene."
+- id: lookouts
+  name: "Lookouts"
+  text: "You get +1d to Hunt or Survey on your turf."
+- id: luxury_venue
+  name: "Luxury Venue"
+  text: "+1d to Consort and Sway rolls on-site. Silks, paintings, and crystal impress the clientele."
+- id: surplus_cache
+  name: "Surplus Cache"
+  text: "You get +2 coin in payoff for scores that involve product sale or supply. You have an abundance of product, which pads your pockets every now and then."
+- id: covert_drop
+  name: "Covert Drop"
+  text: "You get +2 coin in payoff for scores that involve espionage or sabotage. The perfect hidden exchange point is worth the extra coin to discerning clientele."
+- id: interrogation_chamber
+  name: "Interrogation Chamber"
+  text: "You get +1d to Command and Sway on-site. Grisly business, but effective."
+- id: loyal_fence
+  name: "Loyal Fence"
+  text: "You get +2 coin in payoff for scores that involve burglary or robbery. It requires a skilled eye and good contacts to move stolen goods."
+- id: secret_pathways
+  name: "Secret Pathways"
+  text: "You get +1d to the engagement roll for stealth plans. You might have access to long-forgotten underground canals, rooftop walkways, or some other route of your choosing."
+- id: tavern
+  name: "Tavern"
+  text: "You get +1d to Consort and Sway rolls on-site. Some booze and friendly conversation can go a long way."
+- id: side_business
+  name: "Side Business"
+  text: "Any time during downtime, roll dice equal to your Tier. You earn coin equal to the highest result, minus your heat. What kind of legitimate business is this? How do you get paid in secret?"

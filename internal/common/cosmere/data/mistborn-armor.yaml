@@ -1,0 +1,41 @@
+# Mistborn armor
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: uniform
+  name: Uniform
+  setting: mistborn
+  deflect: 0
+  traits:
+  - Presentable
+  expert_traits: []
+  weight: 5 lb.
+  price: 20 bx
+- id: mistcloak
+  name: Mistcloak
+  setting: mistborn
+  deflect: 0
+  traits:
+  - Unique
+  expert_traits:
+  - Unique
+  weight: 5 lb.
+  price: Reward only
+  unique: Its unique rules are not given in the starter rules.
+- id: leather
+  name: Leather
+  setting: mistborn
+  deflect: 1
+  traits: []
+  expert_traits:
+  - Presentable
+  weight: 10 lb.
+  price: 30 bx
+- id: breastplate
+  name: Breastplate
+  setting: mistborn
+  deflect: 2
+  traits:
+  - Cumbersome [3]
+  expert_traits:
+  - Presentable
+  weight: 30 lb.
+  price: 50 bx

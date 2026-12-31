@@ -1,0 +1,88 @@
+# Conditions
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- name: Afflicted
+  valued: true
+  setting: all
+  summary: Take the bracketed damage at the end of each of your turns (every 10 s
+    and per removal attempt out of combat). Several can stack, each resolved separately.
+- name: Determined
+  valued: false
+  setting: all
+  summary: When you fail a test you may add an Opportunity to it, which ends the condition.
+- name: Disoriented
+  valued: false
+  setting: all
+  summary: No reactions, senses count as obscured, and Perception-type tests gain
+    a disadvantage.
+- name: Empowered
+  valued: false
+  setting: stormlight
+  summary: 'From swearing an Ideal: advantage on all tests and Investiture refills
+    at the start of each of your turns; ends with the scene.'
+- name: Enhanced
+  valued: true
+  setting: all
+  summary: The bracketed attribute gets the bonus (skills, movement, talents) but
+    not defenses or maximum health/focus/Investiture. Stacks.
+- name: Exhausted
+  valued: true
+  setting: all
+  summary: Bracketed penalty to every test result; penalties add up. Each long rest
+    reduces it by 1; gone at 0.
+- name: Focused
+  valued: false
+  setting: all
+  summary: Abilities that cost focus cost 1 less.
+- name: Immobilized
+  valued: false
+  setting: all
+  summary: Movement 0, and you can't be moved by other effects.
+- name: Prone
+  valued: false
+  setting: all
+  summary: Slowed; melee attacks against you gain an advantage; you can Brace without
+    cover. Stand as a free action, then movement -5 ft. until your next turn. Falling
+    if climbing or flying.
+- name: Restrained
+  valued: false
+  setting: all
+  summary: Movement 0 and disadvantage on all tests except to escape.
+- name: Slowed
+  valued: false
+  setting: all
+  summary: Movement rate halved (remaining movement halved, rounded up, if mid-move).
+- name: Stunned
+  valued: false
+  setting: all
+  summary: Lose reactions; on your turn gain two fewer actions and no reaction.
+- name: Surprised
+  valued: false
+  setting: all
+  summary: Lose reactions and gain none at combat start or on your turn; no fast turn;
+    one fewer action. Ends after your next turn.
+- name: Unconscious
+  valued: false
+  setting: all
+  summary: Prone, drop everything, movement 0, can't act or react (Radiants may still
+    Breathe Stormlight and Regenerate). PCs may wake at the end of a turn, regaining
+    1 health if at 0.
+- name: Depleted
+  valued: true
+  setting: mistborn
+  summary: 'Can''t use the named power: no spending Investiture on it, its talents
+    or its nascent form, and not Invested for it. Several at once allowed; Drink Vial
+    removes it.'
+- name: Diminished
+  valued: true
+  setting: mistborn
+  summary: Named attribute drops by N for skills, talents and movement, but not defenses
+    or maximum health, focus or Investiture. Cumulative; several attributes can be
+    Diminished.
+- name: Prone
+  valued: false
+  setting: mistborn
+  differs: 'Starter rules add: after standing up (free action) your movement is 5
+    less until your next turn; falling while climbing or flying causes fall damage.
+    The quick reference instead says standing costs 5 ft. of movement.'
+  summary: 'Lying down: Slowed, melee attacks against you gain an advantage, you can
+    Brace without cover.'

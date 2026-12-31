@@ -1,0 +1,82 @@
+# Mistborn traits
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: deadly
+  name: Deadly
+  applies_to: weapon
+  summary: On a hit, spend an Opportunity to make the target suffer an injury at once.
+- id: defensive
+  name: Defensive
+  applies_to: weapon
+  summary: While wielded, you can Brace without cover.
+- id: discreet
+  name: Discreet
+  applies_to: weapon
+  summary: Advantage outside combat on tests to hide or disguise it or talk people
+    out of confiscating it.
+- id: fragile
+  name: Fragile
+  applies_to: weapon
+  summary: GM can spend a Complication on your attack to break it afterwards.
+- id: indirect
+  name: Indirect
+  applies_to: weapon
+  summary: Ranged shots can arc over cover to a target you sense without line of effect;
+    the target can't Brace against it.
+- id: loaded
+  name: Loaded [X]
+  applies_to: weapon
+  summary: Holds X shots, one per ranged attack; reload fully as one action. GM can
+    spend a Complication to leave only one shot.
+- id: momentum
+  name: Momentum
+  applies_to: weapon
+  summary: Advantage on the attack if you moved 10+ ft. straight toward the target
+    this turn.
+- id: offhand
+  name: Offhand
+  applies_to: weapon
+  summary: A Strike with it in your offhand costs 1 focus instead of 2.
+- id: quickdraw
+  name: Quickdraw
+  applies_to: weapon
+  summary: Draw it with Interact as a free action.
+- id: thrown
+  name: Thrown [X/Y]
+  applies_to: weapon
+  summary: Can be thrown as a ranged attack, short/long range X/Y ft.; lost until
+    recovered.
+- id: two_handed
+  name: Two-Handed
+  applies_to: weapon
+  summary: Needs both hands to wield and attack.
+- id: unique
+  name: Unique
+  applies_to: weapon
+  summary: Has special rules in its description or after the word Unique on the table.
+- id: always_available
+  name: Always Available
+  applies_to: unarmed
+  summary: Not a weapon attack; needs nothing held and can't be disarmed, but still
+    counts as using a chosen hand.
+- id: strength_training
+  name: Strength Training
+  applies_to: unarmed
+  summary: Damage die set by Strength (see weapons.yaml).
+- id: cumbersome
+  name: Cumbersome [X]
+  applies_to: armor
+  summary: Needs Strength X or more; otherwise you are Slowed and take a disadvantage
+    on Speed tests while wearing it.
+- id: fragile_armor
+  name: Fragile
+  applies_to: armor
+  summary: When you're hit, GM can spend an Opportunity to break the armor afterwards.
+- id: presentable
+  name: Presentable
+  applies_to: armor
+  summary: Can be worn in public, non-martial settings without notice or a disadvantage
+    in conversations.
+- id: unique_armor
+  name: Unique
+  applies_to: armor
+  summary: Has special rules after the word Unique on the table.

@@ -1279,6 +1279,9 @@ type NewSessionRequest struct {
 	// Game picks the game (a ttrpg id); empty is D&D, whose Ruleset is then
 	// which D&D rules.
 	Game     string `json:"game,omitempty"`
+	// Setting is a game's world, for a game with several (the Cosmere
+	// RPG: stormlight or mistborn).
+	Setting  string `json:"setting,omitempty"`
 	Ruleset  string `json:"ruleset"`
 	Name     string `json:"name"`
 	Player   string `json:"player"`

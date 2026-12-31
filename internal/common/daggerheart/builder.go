@@ -16,7 +16,7 @@ import (
 // question. Nothing is held between requests but the answers, so going back
 // is forgetting the last one, and the same answers always build the same
 // character. The questions are dnd.Prompts, the protocol every game's builder
-// speaks, so `orgs dnd new -game daggerheart` and worg's builder draw them
+// speaks, so `orgs rpg new -game daggerheart` and worg's builder draw them
 // with the code that draws D&D's.
 
 // Answers are what has been chosen, by step id.

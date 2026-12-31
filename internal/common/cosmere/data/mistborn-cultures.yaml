@@ -1,0 +1,41 @@
+# Mistborn cultures
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: skaa
+  name: Skaa
+  setting: mistborn
+  summary: Move through skaa communities, reach their leaders, find safe shelter;
+    knows folklore of Mistings and mistwraiths.
+- id: eastern_dominance
+  name: Eastern Dominance
+  setting: mistborn
+  summary: Speak its languages and know its basic and obscure cultural facts (Spook's
+    sample sheet).
+- id: central_dominances
+  name: Central Dominances
+  setting: mistborn
+  summary: Knows the Great Houses, noble politics and major industries of the Central
+    Dominance.
+- id: terris_dominance
+  name: Terris Dominance
+  setting: mistborn
+  summary: Knows Terris customs and speaks the Terris language.
+- id: luthadel
+  name: Luthadel
+  setting: mistborn
+  summary: Knows how the Steel Ministry and its obligators work; has seen Inquisitors
+    and Allomancers act.
+- id: high_society
+  name: High Society
+  setting: mistborn
+  summary: Knows noble customs, etiquette and politics; can usually get into noble
+    social events.
+- id: underworld
+  name: Underworld
+  setting: mistborn
+  summary: Contact the criminal underworld, read its codes, fence stolen goods (tagged
+    Cultural on the pregen sheets).
+- id: wayfarer
+  name: Wayfarer
+  setting: mistborn
+  summary: Reads international maps, has basic phrases and customs of every culture,
+    finds trustworthy money changers in big cities.

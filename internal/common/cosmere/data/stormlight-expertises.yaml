@@ -1,0 +1,158 @@
+# Stormlight expertises
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: alethi
+  name: Alethi
+  kind: cultural
+  setting: stormlight
+  summary: Alethi language and culture.
+- id: azish
+  name: Azish
+  kind: cultural
+  setting: stormlight
+  summary: Azish language and culture.
+- id: herdazian
+  name: Herdazian
+  kind: cultural
+  setting: stormlight
+  summary: Herdazian language and culture.
+- id: listener
+  name: Listener
+  kind: cultural
+  setting: stormlight
+  summary: Listener language and culture.
+- id: reshi
+  name: Reshi
+  kind: cultural
+  setting: stormlight
+  summary: Reshi language and culture.
+- id: thaylen
+  name: Thaylen
+  kind: cultural
+  setting: stormlight
+  summary: Thaylen language and culture.
+- id: military_life
+  name: Military Life
+  kind: cultural
+  setting: stormlight
+  summary: Army customs, ranks and logistics.
+- id: archaeology
+  name: Archaeology
+  kind: utility
+  setting: stormlight
+  summary: Ancient sites and artifacts (spelled Archeology on one line of the pregen
+    sheet).
+- id: botany
+  name: Botany
+  kind: utility
+  setting: stormlight
+  summary: Identify plant species on sight; Lore tests for obscure plant facts.
+- id: equipment_crafting
+  name: Equipment Crafting
+  kind: specialist
+  setting: stormlight
+  summary: Lets you make Crafting tests to build equipment.
+- id: fabrial_crafting
+  name: Fabrial Crafting
+  kind: specialist
+  setting: stormlight
+  summary: Needed to craft fabrials or make Deduction tests about how one works.
+- id: history
+  name: History
+  kind: utility
+  setting: stormlight
+  summary: Past events and eras.
+- id: religion
+  name: Religion
+  kind: utility
+  setting: stormlight
+  summary: Faiths, churches and their doctrine.
+- id: underworld
+  name: Underworld
+  kind: utility
+  setting: stormlight
+  summary: Criminal circles; lets you talk covertly with thieves' guilds.
+- id: knife
+  name: Knives
+  kind: weapon
+  setting: stormlight
+  summary: Knife gains Offhand and Thrown [20/60].
+- id: mace
+  name: Maces
+  kind: weapon
+  setting: stormlight
+  summary: Mace gains Momentum.
+- id: shortspear
+  name: Shortspears
+  kind: weapon
+  setting: stormlight
+  summary: Shortspear loses Two-Handed.
+- id: sidesword
+  name: Sideswords
+  kind: weapon
+  setting: stormlight
+  summary: Sidesword gains Offhand.
+- id: staff
+  name: Staffs
+  kind: weapon
+  setting: stormlight
+  summary: Staff gains Defensive.
+- id: shortbow
+  name: Shortbows
+  kind: weapon
+  setting: stormlight
+  summary: Shortbow gains Quickdraw.
+- id: axe
+  name: Axes
+  kind: weapon
+  setting: stormlight
+  summary: Axe gains Offhand.
+- id: hammer
+  name: Hammers
+  kind: weapon
+  setting: stormlight
+  summary: Hammer gains Momentum.
+- id: longspear
+  name: Longspears
+  kind: weapon
+  setting: stormlight
+  summary: Longspear gains Defensive.
+- id: longsword
+  name: Longswords
+  kind: weapon
+  setting: stormlight
+  summary: Longsword loses Two-Handed.
+- id: shield
+  name: Shields
+  kind: weapon
+  setting: stormlight
+  summary: Shield gains Offhand.
+- id: improvised_weapon
+  name: Improvised Weapons
+  kind: weapon
+  setting: stormlight
+  summary: Improvised attacks get the expert traits of the most similar weapon.
+- id: unarmed
+  name: Unarmed Attacks
+  kind: weapon
+  setting: stormlight
+  summary: Unarmed attacks gain Momentum and Offhand.
+- id: leather
+  name: Leather
+  kind: armor
+  setting: stormlight
+  summary: Leather armor becomes Presentable.
+- id: chain
+  name: Chain
+  kind: armor
+  setting: stormlight
+  summary: Chain loses Cumbersome.
+- id: breastplate
+  name: Breastplate
+  kind: armor
+  setting: stormlight
+  summary: Breastplate becomes Presentable.
+- id: half_plate
+  name: Half Plate
+  kind: armor
+  setting: stormlight
+  summary: Half plate is Cumbersome [3] instead of [4].

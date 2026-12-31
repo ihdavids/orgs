@@ -135,6 +135,13 @@ func AddCmd(name string, usage string, creator CmdCreator) {
 	//flag.BoolVar(&CmdRegistry[name].Args.Have, name, false, usage)
 }
 
+// Renamed holds a command's old names: the word someone used to type, read as
+// the command it is now called. Not listed in help or completion.
+var Renamed = map[string]string{}
+
+// Rename keeps an old command name working after the command was renamed.
+func Rename(old, now string) { Renamed[old] = now }
+
 func Find(name string) *CmdCreatorThunk {
 	if v, ok := CmdRegistry[name]; ok {
 		return v

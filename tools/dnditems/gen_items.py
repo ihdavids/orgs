@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the orgs dnd item catalog org files from the reForged SRD markdown.
+"""Generate the orgs rpg item catalog org files from the reForged SRD markdown.
 
 Usage:
     python3 tools/dnditems/gen_items.py [path-to-dndsrd] [output-dir]

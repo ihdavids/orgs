@@ -1,0 +1,31 @@
+# Stormlight cultures
+# Facts from the free Cosmere RPG starter material; descriptions in our own words.
+- id: alethi
+  name: Alethi
+  setting: stormlight
+  summary: Alethkar's culture and language.
+- id: azish
+  name: Azish
+  setting: stormlight
+  summary: The Azish Empire's culture and language.
+- id: herdazian
+  name: Herdazian
+  setting: stormlight
+  summary: Herdaz's culture and language.
+- id: listener
+  name: Listener
+  setting: stormlight
+  summary: The listeners' (Parshendi) culture and language.
+- id: reshi
+  name: Reshi
+  setting: stormlight
+  summary: The Reshi Isles' culture and language.
+- id: thaylen
+  name: Thaylen
+  setting: stormlight
+  summary: Thaylenah's culture and language.
+- id: military_life
+  name: Military Life
+  setting: stormlight
+  summary: Soldiering and army life; granted as a cultural expertise by the Warrior's
+    Combat Training.

@@ -33,8 +33,8 @@ package dnd
   character, which paints one sheet and changes nothing on disk:
 
   #+BEGIN_SRC bash
-  orgs dnd sheet  -file lyra.org -backdrop ~/pics/druid -backdrop-cycle 4m-12m
-  orgs dnd import -ddb 12345678  -backdrop ~/pics/druid
+  orgs rpg sheet  -file lyra.org -backdrop ~/pics/druid -backdrop-cycle 4m-12m
+  orgs rpg import -ddb 12345678  -backdrop ~/pics/druid
   #+END_SRC
 
   The import writes it into the sheet it creates; the export does not.

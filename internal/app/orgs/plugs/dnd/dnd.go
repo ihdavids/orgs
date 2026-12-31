@@ -31,7 +31,7 @@ package dnd
   Then export a sheet from the command line:
 
   #+BEGIN_SRC bash
-  orgs dnd sheet -file lyra.org -format pdf -out lyra.pdf
+  orgs rpg sheet -file lyra.org -format pdf -out lyra.pdf
   # or through the generic export command
   orgs export -f dndsheet -query lyra.org -out lyra.html -l t
   #+END_SRC
@@ -55,7 +55,7 @@ package dnd
   stay as they were, because they only ever cover glyphs and lines.
 
   #+BEGIN_SRC bash
-  orgs dnd sheet -file lyra.org -format pdf -printable -out lyra.pdf
+  orgs rpg sheet -file lyra.org -format pdf -printable -out lyra.pdf
   #+END_SRC
 
   Over an SRD level 5 wizard that takes each page from full colour coverage
@@ -513,7 +513,7 @@ func (self *SheetExporter) renderHtml(sheet *dnd.Sheet, props map[string]string)
 	// cannot be read is dropped and said out loud; the others still show.
 	//
 	// The export itself may carry a backdrop, which is how
-	// "orgs dnd sheet -backdrop ~/pics/druid" paints one sheet without
+	// "orgs rpg sheet -backdrop ~/pics/druid" paints one sheet without
 	// writing anything into the character's org file. Anything it does not
 	// say is still the character's own.
 	backdrop, cycle, wash := "", "", 0.0

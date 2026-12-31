@@ -22763,7 +22763,7 @@ them up.">Temp</button>
   // they depend on each other, so they have to be asked in order.
   //
   // The engine already knows how to do this: levelup.go emits exactly the
-  // same Prompt the character builder does, and `orgs dnd levelup` walks
+  // same Prompt the character builder does, and `orgs rpg levelup` walks
   // them on the command line. This is that walk in a drawer. Nothing about
   // the rules lives here; the tray asks what it is told to ask and sends
   // back what was picked.

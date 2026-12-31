@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the orgs dnd ruleset modules from the reForged SRD markdown.
+"""Generate the orgs rpg ruleset modules from the reForged SRD markdown.
 
 Usage:
     python3 tools/dndsrd/gen_srd.py [path-to-dndsrd] [output-dir]

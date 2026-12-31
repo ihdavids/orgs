@@ -20,6 +20,9 @@ const (
 	Daggerheart = "daggerheart"
 	PF2e        = "pf2e"
 	Cosmere     = "cosmere"
+	BRP         = "brp"
+	Fate        = "fate"
+	Blades      = "bitd"
 )
 
 // Default is what a campaign, map or sheet that names no game is played under:
@@ -47,6 +50,18 @@ type Stat struct {
 	Track bool `json:"track,omitempty"`
 }
 
+// Setting is one world of a game that has several: its own money and the
+// name its magic's resource goes by.
+type Setting struct {
+	Id      string   `json:"id"`
+	Name    string   `json:"name"`
+	World   string   `json:"world"`
+	Power   string   `json:"power"` // what Investiture is: Stormlight, Allomancy
+	Coins   []string `json:"coins"` // the most valuable first
+	Money   string   `json:"money"` // the one unit prices are tracked in
+	Tagline string   `json:"tagline"`
+}
+
 // System is one game.
 type System struct {
 	Id        string `json:"id"`
@@ -63,6 +78,9 @@ type System struct {
 	//   initiative - everyone rolls, highest first (D&D, Pathfinder)
 	//   spotlight  - no order: the spotlight passes, the GM spends Fear (Daggerheart)
 	//   phases     - fast heroes, fast enemies, slow heroes, slow enemies (Cosmere)
+	//   ranks      - no roll: highest DEX acts first (Basic Roleplaying)
+	//   skill      - no roll: highest Notice or Empathy acts first (Fate)
+	//   clocks     - no turns: the GM tracks progress clocks, the crew's heat (Blades in the Dark)
 	Turns string `json:"turns"`
 	// Actions a turn has, for the tracker's pips: 3 in Pathfinder, 2 fast /
 	// 3 slow in Cosmere (Actions is the slow count), 0 = not counted.
@@ -85,6 +103,9 @@ type System struct {
 	GM string `json:"gm,omitempty"`
 	// Setting is the world its generators speak of by default.
 	Setting string `json:"setting"`
+	// Settings are the worlds a game is played in when it has more than one
+	// (the Cosmere RPG: Stormlight and Mistborn), the first the default.
+	Settings []Setting `json:"settings,omitempty"`
 	// Ready: the game's engine is built. A campaign may name a game that is
 	// not ready yet; its tools then fall back to the shared ones.
 	Ready bool `json:"ready"`
@@ -185,28 +206,93 @@ var systems = []System{
 	{
 		Id: Cosmere, Name: "Cosmere RPG", Short: "CRPG", Icon: "🌀", Colour: "#2a8f8f",
 		Publisher: "Brotherwise Games",
-		Tagline:   "d20 and the plot die; fast and slow turns; Focus, Investiture and the Surges of Roshar.",
+		Tagline:   "A d20 and the plot die; fast and slow turns; three defenses; Focus and Investiture.",
 		Notice:    "This is unofficial fan content, created and shared for non-commercial use. It has not been reviewed by Dragonsteel Entertainment, LLC or Brotherwise Games, LLC.",
 		Turns:     "phases", Actions: 3, Dice: "d20+plot", Defense: "Defense", Initiative: "", Foe: "adversary",
-		Stats: []Stat{{Id: "hp", Name: "Health"}, {Id: "focus", Name: "Focus"}, {Id: "ac", Name: "Phys. def."}},
+		Stats: []Stat{{Id: "hp", Name: "Health"}, {Id: "focus", Name: "Focus"}, {Id: "investiture", Name: "Invest."}, {Id: "ac", Name: "Phys. def."}},
 		Conditions: []Condition{
-			{Name: "Afflicted", Valued: true, Text: "Takes damage at the start of each turn until it ends."},
-			{Name: "Determined", Text: "May add an opportunity to a failed test once."},
-			{Name: "Disoriented", Text: "Senses dulled; can't take reactions."},
-			{Name: "Empowered", Text: "Advantage on tests; Investiture refills."},
-			{Name: "Enhanced", Valued: true, Text: "An attribute counts as higher."},
-			{Name: "Exhausted", Valued: true, Text: "Penalty to every test."},
-			{Name: "Focused", Text: "Focus costs are lowered by 1."},
-			{Name: "Immobilized", Text: "Movement 0."},
-			{Name: "Prone", Text: "Slowed movement; melee against it gains advantage."},
-			{Name: "Restrained", Text: "Can't move; disadvantage on most tests."},
+			{Name: "Afflicted", Valued: true, Text: "Takes the given damage at the end of each of its turns."},
+			{Name: "Determined", Text: "Once, may add an Opportunity to a failed test; then it ends."},
+			{Name: "Disoriented", Text: "No reactions; tests that rely on its senses gain a disadvantage."},
+			{Name: "Empowered", Text: "Advantage on every test this scene; Investiture refills each turn."},
+			{Name: "Enhanced", Valued: true, Text: "An attribute counts as that much higher (defenses and pools unchanged)."},
+			{Name: "Exhausted", Valued: true, Text: "That penalty on every test; a long rest lowers it by 1."},
+			{Name: "Focused", Text: "Abilities cost 1 less focus."},
+			{Name: "Immobilized", Text: "Movement 0; can't move or be moved."},
+			{Name: "Prone", Text: "Slowed; melee attacks against it gain an advantage. Standing costs a free action and 5 ft."},
+			{Name: "Restrained", Text: "Movement 0; a disadvantage on every test but escaping."},
 			{Name: "Slowed", Text: "Movement halved."},
-			{Name: "Stunned", Text: "Loses actions and reactions."},
-			{Name: "Surprised", Text: "Can't act on its first turn; no reactions."},
-			{Name: "Unconscious", Text: "Helpless and prone; can't act."},
+			{Name: "Stunned", Text: "Two fewer actions on its turn and no reaction."},
+			{Name: "Surprised", Text: "No reaction at the start of combat, no fast turn, one fewer action."},
+			{Name: "Unconscious", Text: "Prone, movement 0, can't act or react; may end it when healed or at the end of a turn."},
+			{Name: "Depleted", Text: "Out of a metal: can't use the powers that need it until refilled (Mistborn)."},
+			{Name: "Diminished", Valued: true, Text: "An attribute counts as that much lower (defenses and pools unchanged; Mistborn)."},
 		},
-		Coins: []string{"broam", "mark", "chip"}, Levels: 20,
+		Coins: []string{"mark"}, Levels: 21,
 		Setting: "Roshar, the world of the Stormlight Archive", Ready: false,
+		Settings: []Setting{
+			{Id: "stormlight", Name: "Stormlight", World: "Roshar", Power: "Stormlight", Coins: []string{"broam", "mark", "chip"}, Money: "mk",
+				Tagline: "The Knights Radiant return: spren bonds, surges and highstorms."},
+			{Id: "mistborn", Name: "Mistborn", World: "Scadrial", Power: "Allomancy", Coins: []string{"note", "boxing", "clip"}, Money: "bx",
+				Tagline: "The Final Empire: Mistings burn metals, skaa plot against the Lord Ruler."},
+		},
+	},
+	{
+		Id: BRP, Name: "Basic Roleplaying", Short: "BRP", Icon: "🎲", Colour: "#7a5c2e",
+		Publisher: "Chaosium",
+		Tagline:   "Percentile skills, characteristics rolled on 3d6, hit points that go down fast.",
+		Notice:    "This product is licensed under the ORC License held in the Library of Congress at TX 9-307-067 and available online at various locations including www.chaosium.com/orclicense, www.azoralaw.com/orclicense, www.gencon.com/orclicense and others. All warranties are disclaimed as set forth therein. Based on \"Basic Roleplaying: Universal Game Engine,\" copyright © 2024 Chaosium Inc., by Jason Durall and Steve Perrin.",
+		Turns:     "ranks", Dice: "d100", Defense: "Parry or Dodge", Initiative: "DEX", Foe: "creature",
+		Stats: []Stat{{Id: "hp", Name: "HP"}, {Id: "pp", Name: "PP"}, {Id: "armor", Name: "Armor"}},
+		Conditions: []Condition{
+			{Name: "Major Wound", Text: "One blow took half its hit points or more: a lasting injury."},
+			{Name: "Unconscious", Text: "Down; can't act."},
+			{Name: "Dying", Text: "At 0 hit points or below: dies without help."},
+			{Name: "Bleeding", Valued: true, Text: "Loses that many hit points each round until treated."},
+			{Name: "Stunned", Text: "Can only defend this round."},
+			{Name: "Prone", Text: "On the ground: easier to hit in melee, harder at range."},
+			{Name: "Grappled", Text: "Held: can only struggle free or strike the holder."},
+			{Name: "Fatigued", Text: "Worn out: skills are harder until rested."},
+		},
+		Coins: []string{"currency"}, Levels: 0,
+		Setting: "any world the table brings", Ready: false,
+	},
+	{
+		Id: Fate, Name: "Fate Core", Short: "Fate", Icon: "➕", Colour: "#3d6fb0",
+		Publisher: "Evil Hat Productions",
+		Tagline:   "Aspects, fate points and the ladder: 4dF plus a skill against opposition.",
+		Notice:    "This work is based on Fate Core System and Fate Accelerated Edition (found at http://www.faterpg.com/), products of Evil Hat Productions, LLC, developed, authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob Donoghue, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/). Fate™ is a trademark of Evil Hat Productions, LLC.",
+		Turns:     "skill", Dice: "4dF", Defense: "an opposed roll", Initiative: "Notice", Foe: "opposition",
+		Stats: []Stat{{Id: "stress", Name: "Stress", Track: true}, {Id: "mental", Name: "Mental", Track: true}},
+		Conditions: []Condition{
+			{Name: "Mild Consequence", Text: "Absorbs 2 shifts; clears after a scene once recovery starts."},
+			{Name: "Moderate Consequence", Text: "Absorbs 4 shifts; clears after a session once recovery starts."},
+			{Name: "Severe Consequence", Text: "Absorbs 6 shifts; clears after a scenario once recovery starts."},
+			{Name: "Taken Out", Text: "Out of the conflict; the opponent decides what happens to it."},
+			{Name: "Conceded", Text: "Gave in before the roll: gets a fate point (and one per consequence taken)."},
+		},
+		Coins: []string{"fate point"}, Levels: 0, GM: "Fate points",
+		Setting: "any world the table brings", Ready: false,
+	},
+	{
+		Id: Blades, Name: "Blades in the Dark", Short: "BitD", Icon: "🗡️", Colour: "#5b4a8a",
+		Publisher: "One Seven Design",
+		Tagline:   "A crew of scoundrels: d6 pools, position and effect, stress, heat and clocks.",
+		Notice:    "This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/). Blades in the Dark™ is a trademark of One Seven Design.",
+		Turns:     "clocks", Dice: "d6 pool", Defense: "", Initiative: "", Foe: "threat",
+		Stats: []Stat{{Id: "stress", Name: "Stress", Track: true}, {Id: "harm", Name: "Harm"}},
+		Conditions: []Condition{
+			{Name: "Cold", Text: "Trauma: not moved by emotional appeals or social bonds."},
+			{Name: "Haunted", Text: "Trauma: lost in reverie, sees and hears things."},
+			{Name: "Obsessed", Text: "Trauma: enthralled by one thing."},
+			{Name: "Paranoid", Text: "Trauma: imagines danger everywhere, can't trust others."},
+			{Name: "Reckless", Text: "Trauma: little regard for one's own safety."},
+			{Name: "Soft", Text: "Trauma: lost one's edge; attached to easy pleasures."},
+			{Name: "Unstable", Text: "Trauma: emotional state is volatile."},
+			{Name: "Vicious", Text: "Trauma: seeks out chances to hurt people."},
+		},
+		Coins: []string{"coin"}, Levels: 0, GM: "Clocks",
+		Setting: "a haunted industrial city of the table's making", Ready: false,
 	},
 }
 
@@ -242,7 +328,12 @@ var aliases = map[string]string{
 	"pf2e": PF2e, "pf2": PF2e, "pathfinder": PF2e, "pathfinder2e": PF2e, "pathfinder2": PF2e,
 	"pathfinderremaster": PF2e, "pf": PF2e,
 	"cosmere": Cosmere, "cosmererpg": Cosmere, "crpg": Cosmere, "stormlight": Cosmere,
-	"stormlightrpg": Cosmere, "roshar": Cosmere,
+	"stormlightrpg": Cosmere, "roshar": Cosmere, "mistborn": Cosmere, "mistbornrpg": Cosmere,
+	"scadrial": Cosmere,
+	"brp": BRP, "basicroleplaying": BRP, "brpuniversalgameengine": BRP, "basicroleplayinguniversalgameengine": BRP,
+	"chaosium": BRP, "d100": BRP, "percentile": BRP,
+	"fate": Fate, "fatecore": Fate, "fatecoresystem": Fate, "fatecondensed": Fate, "fae": Fate, "fateaccelerated": Fate,
+	"bitd": Blades, "blades": Blades, "bladesinthedark": Blades, "forgedinthedark": Blades, "fitd": Blades,
 }
 
 // Normalize reads what a person writes for a game ("D&D", "Pathfinder 2e",
@@ -275,4 +366,31 @@ func SetReady(id string) {
 			systems[i].Ready = true
 		}
 	}
+}
+
+// settingWords are the words that name a game and one of its settings.
+var settingWords = map[string]string{
+	"stormlight": "stormlight", "stormlightrpg": "stormlight", "roshar": "stormlight",
+	"mistborn": "mistborn", "mistbornrpg": "mistborn", "scadrial": "mistborn",
+}
+
+// SettingOf is the setting a word names along with its game ("mistborn" is
+// the Cosmere RPG on Scadrial), "" when it names only a game.
+func SettingOf(word string) string {
+	k := strings.NewReplacer(" ", "", "-", "", "_", "").Replace(strings.ToLower(word))
+	return settingWords[k]
+}
+
+// SettingFor is a game's setting by id, its first when id names none of them;
+// the zero Setting for a game with only one world.
+func (s System) SettingFor(id string) Setting {
+	for _, st := range s.Settings {
+		if st.Id == strings.ToLower(id) || st.Id == SettingOf(id) {
+			return st
+		}
+	}
+	if len(s.Settings) > 0 {
+		return s.Settings[0]
+	}
+	return Setting{}
 }

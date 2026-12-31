@@ -1,0 +1,95 @@
+# Character archetypes ("playbooks"). These are our own: the SRD gives the
+# special abilities, not the book's playbooks, so each archetype here is a pick
+# of seven of the SRD's abilities with our own name, words, starting dots,
+# friends and items. Ability ids are in core-abilities.yaml.
+- id: bruiser
+  name: Bruiser
+  summary: A fighter who solves problems up close, and keeps the crew standing.
+  xp: Address a challenge with violence or coercion.
+  actions: {skirmish: 2, command: 1}
+  abilities: [battleborn, bodyguard, leader, mule, not_to_be_trifled_with, savage, vigorous]
+  friends:
+    - "Hesk, a fight promoter"
+    - "Old Wenna, who runs the boxing cellar"
+    - "Tarrow, a deserter you served beside"
+    - "Ivo Pell, a debt collector"
+    - "Marrit, your estranged sister"
+  items: [Heavy maul (2 load), Fine brass knuckles, Scarred leather coat (armor), Bottle of liniment, Signet of a disbanded regiment]
+- id: tracker
+  name: Tracker
+  summary: A hunter of people and things; patient, sharp-eyed, deadly at range.
+  xp: Address a challenge with tracking or violence.
+  actions: {hunt: 2, survey: 1}
+  abilities: [sharpshooter, focused, scout, tough_as_nails, vengeful, ambush, arcane_fighter]
+  friends:
+    - "Sabeth, a lamplighter who sees everything"
+    - "Corve, a rat-catcher"
+    - "Dunmore, a retired bounty hunter"
+    - "Nill, a ferryman"
+    - "Quaile, a clerk at the coroner's office"
+  items: [Fine long rifle (2 load), Spyglass, Trained hunting hound, Snare wire and stakes, Oilskin cloak]
+- id: tinker
+  name: Tinker
+  summary: A maker of devices, tonics and explosions; never far from a workbench.
+  xp: Address a challenge with technical skill or mayhem.
+  actions: {tinker: 2, wreck: 1}
+  abilities: [alchemist, analyst, artificer, fortitude, supernatural_ward, saboteur, expertise]
+  friends:
+    - "Aurin Vell, a glassblower"
+    - "Mother Croy, an apothecary"
+    - "Pettigrew, a foundry foreman"
+    - "Lisle, a university porter"
+    - "Fenn, a scrap dealer"
+  items: [Fine tinkering tools, Satchel of reagents, Spark-lamp, Blasting charges (2 load), Goggles and leather apron (armor)]
+- id: sneak
+  name: Sneak
+  summary: A climber, lockpick and shadow; in and out before anyone knows.
+  xp: Address a challenge with stealth or evasion.
+  actions: {prowl: 2, finesse: 1}
+  abilities: [infiltrator, ambush, daredevil, the_devils_footsteps, expertise, reflexes, shadow]
+  friends:
+    - "Wick, a chimney sweep"
+    - "Lady Thessaly, who buys what you steal"
+    - "Ottile, a locksmith"
+    - "Brann, a night watchman with debts"
+    - "Mags, a roof-runner"
+  items: [Fine lockpicks, Silent soft boots, Grappling line, Dark hooded cloak, Thieves' lantern with a shutter]
+- id: talker
+  name: Talker
+  summary: A charmer and liar; reads people and makes them want to help.
+  xp: Address a challenge with deception or influence.
+  actions: {sway: 2, consort: 1}
+  abilities: [rooks_gambit, like_looking_into_a_mirror, a_little_something_on_the_side, mesmerism, subterfuge, trust_in_me, foresight]
+  friends:
+    - "Councillor Avery Lusk"
+    - "Pim, a gambling-house dealer"
+    - "Serafine, an opera singer"
+    - "Tobiah, a forger"
+    - "Dorn, a magistrate's secretary"
+  items: [Fine clothes and jewelry, Forged papers, Deck of marked cards, Perfume of a fashionable house, A spare disguise]
+- id: fixer
+  name: Fixer
+  summary: A planner with a web of contacts; knows who has what, and what it costs.
+  xp: Address a challenge with calculation or conspiracy.
+  actions: {consort: 2, study: 1}
+  abilities: [foresight, calculating, connected, mastermind, weaving_the_web, expertise, analyst]
+  friends:
+    - "Jessamy Croft, a broker of secrets"
+    - "Ulm, a dockside fence"
+    - "Rook Harrow, a gang boss"
+    - "Bettany, a newspaper writer"
+    - "Mister Sallow, a banker"
+  items: [Ledger of debts owed, Fine cover identity, Bundle of letters of introduction, City maps and blueprints, Small pocket pistol]
+- id: occultist
+  name: Occultist
+  summary: A student of the uncanny, who speaks with the restless dead.
+  xp: Address a challenge with knowledge or arcane power.
+  actions: {attune: 2, study: 1}
+  abilities: [arcane_mind, iron_will, ritual, strange_methods, warded, arcane_fighter, supernatural_ward]
+  friends:
+    - "Sister Orla, of a forgotten shrine"
+    - "Haskett, a grave-digger"
+    - "Professor Imre Vale"
+    - "Tilde, a medium"
+    - "the Grey Lady, a ghost who owes you"
+  items: [Spirit-bottle, Fine arcane implements, Book of rites, Salt and chalk, Charm against the dead]

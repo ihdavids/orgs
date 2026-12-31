@@ -1,0 +1,48 @@
+# Skills and their base chances. Base is a number, or a characteristic
+# times a number ("dex*2"). Our own list and wording; the percentages are the
+# usual starting chances of a percentile game, chosen by us.
+- {id: appraise, name: Appraise, base: "15", group: mental, summary: "Judge what a thing is worth and whether it is genuine."}
+- {id: art, name: Art, base: "5", group: communication, specialty: true, summary: "Make something beautiful: painting, sculpture, writing, music."}
+- {id: brawl, name: Brawl, base: "25", group: combat, summary: "Fight with fists, feet and elbows."}
+- {id: climb, name: Climb, base: "40", group: physical, summary: "Get up walls, cliffs and ropes."}
+- {id: command, name: Command, base: "5", group: communication, summary: "Give orders that are followed under pressure."}
+- {id: craft, name: Craft, base: "5", group: manipulation, specialty: true, summary: "Make or mend things of one trade: carpentry, smithing, tailoring."}
+- {id: dodge, name: Dodge, base: "dex*2", group: physical, summary: "Get out of the way of a blow or a missile."}
+- {id: drive, name: Drive, base: "20", group: manipulation, summary: "Handle a cart, a car or whatever the world rolls on."}
+- {id: fast_talk, name: Fast Talk, base: "5", group: communication, summary: "Talk someone round before they think it over."}
+- {id: first_aid, name: First Aid, base: "30", group: mental, summary: "Stop bleeding and treat a wound on the spot."}
+- {id: fine_manipulation, name: Fine Manipulation, base: "5", group: manipulation, summary: "Delicate work with the hands: locks, traps, tiny parts."}
+- {id: grapple, name: Grapple, base: "25", group: combat, summary: "Seize, hold, throw or pin an opponent."}
+- {id: heavy_machine, name: Heavy Machine, base: "1", group: manipulation, summary: "Work cranes, engines and other large machinery."}
+- {id: hide, name: Hide, base: "10", group: perception, summary: "Conceal yourself or an object."}
+- {id: insight, name: Insight, base: "5", group: perception, summary: "Read what someone feels or means."}
+- {id: jump, name: Jump, base: "25", group: physical, summary: "Leap across gaps and over obstacles."}
+- {id: knowledge, name: Knowledge, base: "5", group: mental, specialty: true, summary: "What is known about a field: history, law, the occult, a region."}
+- {id: language_own, name: Language (own), base: "int*5", group: communication, summary: "Speak, and with Literacy read, your first language."}
+- {id: language, name: Language, base: "0", group: communication, specialty: true, summary: "Speak another language."}
+- {id: listen, name: Listen, base: "25", group: perception, summary: "Hear what others miss."}
+- {id: literacy, name: Literacy, base: "10", group: mental, summary: "Read and write."}
+- {id: medicine, name: Medicine, base: "0", group: mental, summary: "Diagnose and treat illness and lasting injury."}
+- {id: navigate, name: Navigate, base: "10", group: perception, summary: "Find the way by stars, maps or landmarks."}
+- {id: perform, name: Perform, base: "5", group: communication, specialty: true, summary: "Act, sing, play or dance for an audience."}
+- {id: persuade, name: Persuade, base: "15", group: communication, summary: "Win someone over with reasons."}
+- {id: pilot, name: Pilot, base: "1", group: manipulation, specialty: true, summary: "Fly or steer a craft: a boat, an aircraft, a starship."}
+- {id: repair, name: Repair, base: "15", group: manipulation, specialty: true, summary: "Fix what is broken: mechanical, electrical."}
+- {id: research, name: Research, base: "25", group: mental, summary: "Find things out in books, archives and records."}
+- {id: ride, name: Ride, base: "5", group: physical, specialty: true, summary: "Stay on and steer a mount."}
+- {id: science, name: Science, base: "1", group: mental, specialty: true, summary: "A science: chemistry, biology, astronomy, physics."}
+- {id: sense, name: Sense, base: "10", group: perception, summary: "Notice by smell, taste and touch."}
+- {id: sleight_of_hand, name: Sleight of Hand, base: "5", group: manipulation, summary: "Palm, pick pockets, do tricks."}
+- {id: spot, name: Spot, base: "25", group: perception, summary: "See what is hidden or easy to overlook."}
+- {id: status, name: Status, base: "15", group: communication, summary: "Standing in society, and the use of it."}
+- {id: stealth, name: Stealth, base: "10", group: physical, summary: "Move without being heard or seen."}
+- {id: strategy, name: Strategy, base: "1", group: mental, summary: "Plan a campaign or a battle."}
+- {id: swim, name: Swim, base: "25", group: physical, summary: "Stay afloat and move through water."}
+- {id: teach, name: Teach, base: "10", group: communication, summary: "Pass a skill on to someone else."}
+- {id: technical, name: Technical Skill, base: "5", group: mental, specialty: true, summary: "One field of technology: computers, electronics, demolitions."}
+- {id: throw, name: Throw, base: "25", group: physical, summary: "Throw something where it should go."}
+- {id: track, name: Track, base: "10", group: perception, summary: "Follow a trail."}
+- {id: melee, name: Melee Weapon, base: "15", group: combat, specialty: true, summary: "Fight with a hand weapon: sword, axe, club, spear."}
+- {id: missile, name: Missile Weapon, base: "15", group: combat, specialty: true, summary: "Shoot a bow, crossbow or sling."}
+- {id: firearm, name: Firearm, base: "20", group: combat, specialty: true, summary: "Shoot a pistol, rifle or shotgun."}
+- {id: shield, name: Shield, base: "15", group: combat, summary: "Parry with a shield."}

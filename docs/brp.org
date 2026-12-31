@@ -1,0 +1,141 @@
+#+TITLE: Basic Roleplaying
+#+DOC_SECTION: DnD::Basic Roleplaying
+#+AUTHOR: orgs
+
+* Introduction
+
+  orgs plays Basic Roleplaying (BRP), Chaosium's percentile engine: seven
+  characteristics rolled on dice, skills as percentages, a d100 rolled under
+  them, and hit points that go down fast. It does what it does for the other
+  games: a character builder, characters kept as plain org files, a sheet
+  worked out from them, healing and experience, and the GM's side (ready
+  creatures, a generator for new ones, and how hard a fight is).
+
+  The command line is =orgs rpg= with =-game brp= (=-game basicroleplaying=
+  and =-game d100= work too):
+
+  #+BEGIN_SRC sh
+  orgs rpg new -game brp                          # build one, step by step
+  orgs rpg random -game brp -out characters/mara.org
+  orgs rpg levelup -file characters/mara.org      # the experience rolls
+  orgs rpg list -game brp professions
+  orgs rpg list -game brp creatures
+  orgs rpg info -game brp -kind skills -id dodge
+  #+END_SRC
+
+* What the built in data is
+
+  The engine's rules text, /Basic Roleplaying: Universal Game Engine/, is
+  released by Chaosium under the ORC License, and every sheet and export
+  carries its notice. No free copy of the text was to hand, so orgs uses the
+  rules' facts only, in its own words: the skill list and base chances, the
+  twelve-odd professions, the weapons, the armor, and every creature are
+  orgs's own, chosen to sit well beside the book. Chaosium's other games and
+  trademarks are not used.
+
+  The numbers orgs works out:
+
+  - Characteristics :: STR, CON, POW, DEX and CHA are 3d6; SIZ and INT are 2d6+6.
+    Bought instead of rolled, they share 80 points, each 3 to 18 (SIZ and INT 8
+    to 18).
+  - Hit points :: CON + SIZ, halved, rounded up. One blow of half that or more
+    is a /major wound/. At 0 the character is dying.
+  - Power points :: POW.
+  - Damage modifier :: from STR + SIZ: −1d6 to 12, −1d4 to 16, none to 24, +1d4
+    to 32, +1d6 to 40, +2d6 to 56, and another d6 for each 16 more. Thrown and
+    drawn weapons add half; guns add none.
+  - Characteristic rolls :: the characteristic × 5: Effort (STR), Stamina (CON),
+    Idea (INT), Luck (POW), Agility (DEX), Charm (CHA).
+  - Skills :: start at a base chance (Dodge is DEX × 2, your own language INT ×
+    5). A profession's skills share 300 points, and any skill may take the
+    personal points (INT × 10). None starts above 75%.
+  - Rolling :: a d100 at or under the chance succeeds. orgs reads the levels of
+    success this way: a /critical/ is a twentieth of the chance (rounded up, at
+    least 01), a /special/ a fifth (rounded up), a /fumble/ is 00 and the top
+    twentieth of the chance of failing (rounded up). With a 50% skill: 01–03
+    critical, 04–10 special, 11–50 success, 98–00 fumble.
+  - Resistance :: one characteristic against another: 50% plus 5 for each point
+    it is higher, less for each lower (sure at ten ahead, hopeless at ten
+    behind).
+
+  =GET /ttrpg/brp/levels?chance=45= works the levels out for any chance.
+
+* Adding your own
+
+  Yaml files in =~/.orgs/brp= are read after the built in data. A file is
+  named for what it holds (=skills.yaml=, =professions.yaml=, =weapons.yaml=,
+  =armor.yaml=, =creatures.yaml=, or one of those with a suffix:
+  =creatures-swamp.yaml=), each a list in the shape of the built in ones; an
+  id already known replaces it.
+
+  #+BEGIN_SRC yaml
+  - {id: marsh_troll, name: Marsh troll, kind: monster, tier: 3,
+     chars: {str: 26, con: 20, siz: 24, int: 7, pow: 10, dex: 9, cha: 3}, armor: 4,
+     attacks: [{name: Club, skill: 60, damage: 2d6}], skills: {sense: 50},
+     notes: "Regrows a lost limb in a week."}
+  #+END_SRC
+
+  Hit points, power points, the damage modifier and Dodge are worked out from
+  the characteristics when a creature does not give them.
+
+* The character file
+
+  A character is an org file with =#+RULESET: brp=. The heading's drawer holds
+  every choice as =BRP_= properties, and the sections under it (characteristics,
+  attributes, skills, weapons) are written from them. Story, Connections and
+  Notes are yours: a refresh keeps them.
+
+  #+BEGIN_SRC org
+  ,* Mara Voss
+    :PROPERTIES:
+    :BRP_PROFESSION:   detective
+    :BRP_CHARS:        str=11 con=12 siz=13 int=15 pow=12 dex=14 cha=10
+    :BRP_SKILLS:       brawl=40 dodge=38 firearm=55 insight=45 knowledge(law)=30 spot=60
+    :BRP_CHECKS:       firearm, spot
+    :BRP_WEAPONS:      fist; revolver
+    :BRP_ARMOR:        heavy_clothing
+    :BRP_DAMAGE:       3
+    :BRP_PP_SPENT:     0
+    :BRP_MAJOR_WOUNDS: broken arm
+    :END:
+  #+END_SRC
+
+  - =BRP_SKILLS= holds only the skills that are not at their base chance. A
+    specialty goes in brackets: =knowledge(law)=, =firearm(rifle)=.
+  - =BRP_WEAPONS= are weapon ids, or a weapon of your own as =Name, skill,
+    damage= (=Grandfather's sabre, melee, 1d8+1=). =BRP_ARMOR= is an id, or a
+    name and its points (=Old coat 1=).
+  - =BRP_CHECKS= are the skills ticked for experience; =BRP_SESSIONS= counts the
+    experience rolls made.
+  - =BRP_DAMAGE=, =BRP_PP_SPENT=, =BRP_MAJOR_WOUNDS= (=;=-separated) and
+    =BRP_CONDITIONS= (=,=-separated) are the state of play; the sheet writes them.
+
+* Healing and experience
+
+  The sheet's /Rest & recover/ (or =POST /ttrpg/sheet/state= with =rest=):
+
+  - First aid :: 1d3 hit points back.
+  - A week :: natural healing, 1d3 hit points back.
+  - A night :: power points full.
+  - A session :: the experience rolls: for each ticked skill a d100 over the
+    skill (or 96 and up) raises it by 1d6, or by a flat 3 if the table prefers.
+    The ticks clear. This is also what /level up/ does for a BRP character.
+
+  A hit (=rest: "hurt"= with =damage=, =armor= and a =wound= name) takes the
+  armor off first and notes a major wound when the blow was big enough.
+
+* At the table
+
+  - Creatures :: =GET /ttrpg/brp/creatures= lists the ready stat blocks (beasts,
+    bandits, soldiers, a cultist, and three monsters of orgs's own invention).
+    =POST /ttrpg/brp/creature= makes a new one of a kind (beast, bandit, soldier,
+    brute, cultist, monster) and a tier (1 ordinary to 4 legendary), and can file
+    it in an org file under a =:creature:= heading.
+  - How hard a fight is :: BRP has no encounter budget, so orgs weighs fights its
+    own way: a fighter is worth (hit points + 2 × armor) / 13 × (best chance / 50)
+    × (average damage / 5.5), a fresh hero being 1. The foes against the party read
+    /easy/ under 0.5, /fair/ to 1, /hard/ to 1.6, then /deadly/. It is a rough
+    guide: BRP fights turn on a lucky critical.
+  - Turn order :: nothing is rolled: the highest DEX acts first. The DM screen's
+    tracker for a BRP map keeps that order, with hit points, armor and major
+    wounds.

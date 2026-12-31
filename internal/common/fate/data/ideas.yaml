@@ -1,0 +1,152 @@
+# Our own seeds for Fate Core characters and opposition, written for orgs
+# (not from the Fate Core SRD): aspect ideas for a rolled character, invented
+# names, NPC roles and the skills each leans on, consequence names.
+#
+# Fate(TM) is a trademark of Evil Hat Productions, LLC. The skills named below
+# are the Fate Core SRD's default list (CC-BY 3.0; see skills.yaml).
+
+highConcepts:
+  - Disgraced Knight of a Fallen Order
+  - Smooth-Talking Fence with a Heart of Brass
+  - Last Apprentice of a Dead Wizard
+  - Burned-Out Detective Who Still Cares
+  - Wandering Duelist for Hire
+  - Ship's Engineer Who Talks to Engines
+  - Street Kid Turned Spymaster
+  - Exiled Heir to a Merchant Fortune
+  - Occult Scholar with Ink-Stained Hands
+  - Retired Soldier Who Can't Stay Retired
+  - Charming Grifter with a Hundred Names
+  - Frontier Medic Who Has Seen Too Much
+  - Courier Who Always Gets Through
+  - Monster Hunter Paid in Rumours
+  - Idealistic Reporter Chasing the Big Story
+  - Cat Burglar of the Upper City
+troubles:
+  - Owes the Wrong People Money
+  - My Temper Gets the Better of Me
+  - Can't Say No to a Lost Cause
+  - Wanted in Three Cities
+  - Haunted by the One I Left Behind
+  - Too Curious for My Own Good
+  - Sworn Enemy of the Silver Hand
+  - Promises I Can't Keep
+  - Allergic to Authority
+  - Family Comes First, Always
+  - The Bottle Calls at Night
+  - Everybody Knows My Face
+  - Honour Before Sense
+  - My Old Crew Wants Me Back
+adventures:
+  - Survived the Sinking of the Gull
+  - Stole the Map from the Wrong Collector
+  - Held the Bridge Alone for a Night
+  - Talked a Mob Down from a Hanging
+  - Found the Door That Should Stay Shut
+  - Carried the Plague Cure Across the Marsh
+  - Won a Duel I Should Have Lost
+  - Burned the Ledger That Ruined My Family
+crossings:
+  - I Owe Them My Life
+  - They Taught Me to Shoot Straight
+  - We Share a Secret Nobody Else Knows
+  - I Got Them Out of Jail Once
+  - Partners, Whether I Like It or Not
+  - Their Plan, My Getaway
+  - I Still Have Their Lucky Coin
+  - We Both Lost Something That Night
+descriptions:
+  - Tall and weathered, with a voice like gravel and a laugh that surprises people.
+  - Small, quick and always watching the doors.
+  - Dresses too well for the company kept, and knows it.
+  - Scarred hands, a patient stare, and a habit of humming old marching songs.
+  - Talks fast, thinks faster, and never sits with a back to the window.
+firstNames:
+  [Ada, Bram, Corin, Dessa, Eamon, Fen, Gwyn, Hollis, Ines, Jory, Kesh, Lark, Mira, Nolan, Oriel, Pell,
+   Quill, Rhea, Silas, Tamsin, Ulric, Vesna, Wren, Yara, Zane, Ash, Briar, Cass, Dov, Elke]
+epithets:
+  [the Quick, Blackwater, Ironsides, the Smiler, Ninefingers, Ashdown, the Quiet, Holloway, Redcap,
+   Marrow, the Fox, Copperhand, Greaves, Thornfield, the Patient]
+roles:
+  - id: thug
+    name: Thug
+    skills: [fight, physique, athletics, provoke]
+    aspects: [Muscle for Hire, Not Paid Enough for This, Hits First, Thinks Later, Loyal to the Boss]
+    stunts:
+      - name: Cheap Shot
+        text: +2 to Fight when attacking someone who is already tangled up with another opponent.
+  - id: guard
+    name: Guard
+    skills: [notice, fight, shoot, will]
+    aspects: [Just Following Orders, Bored on Watch, Knows Every Corridor, Raises the Alarm]
+    stunts:
+      - name: Hold the Line
+        text: +2 to Fight when defending a doorway, stair or gate the guard was posted to.
+  - id: sharpshooter
+    name: Sharpshooter
+    skills: [shoot, notice, stealth, athletics]
+    aspects: [Never Misses Twice, Perched Up High, Cold Patience]
+    stunts:
+      - name: Steady Aim
+        text: +2 to Shoot against a target that has not moved since the sharpshooter's last turn.
+  - id: brute
+    name: Brute
+    skills: [physique, fight, provoke, will]
+    aspects: [Built Like a Wall, Shrugs Off Pain, Terrifying Roar]
+    stunts:
+      - name: Walk It Off
+        text: Once per conflict, clear the brute's lowest marked stress box.
+  - id: schemer
+    name: Schemer
+    skills: [deceive, rapport, contacts, empathy]
+    aspects: [Always Three Moves Ahead, Friends in Every Ministry, Smiles While Lying]
+    stunts:
+      - name: Contingency
+        text: Once per scene, reveal an advantage the schemer prepared earlier, with a free invoke.
+  - id: scholar
+    name: Scholar
+    skills: [lore, investigate, crafts, will]
+    aspects: [Knows the Old Texts, Absent-Minded Genius, Library of Secrets]
+    stunts:
+      - name: I Have Read of This
+        text: +2 to Lore when creating an advantage about a creature's weakness.
+  - id: thief
+    name: Thief
+    skills: [burglary, stealth, athletics, deceive]
+    aspects: [Light Fingers, Gone Before You Turn, Owes the Guild]
+    stunts:
+      - name: Slip Away
+        text: +2 to Stealth when escaping a scene the thief has already been noticed in.
+  - id: leader
+    name: Leader
+    skills: [rapport, provoke, will, fight]
+    aspects: [Born to Command, The Troops Would Die for Me, Pride Before a Fall]
+    stunts:
+      - name: Rally
+        text: Once per conflict, let every ally in the zone clear their 1-point stress box.
+  - id: mystic
+    name: Mystic
+    skills: [lore, will, empathy, provoke]
+    aspects: [Speaks with Shadows, The Price Is Always Paid, Eyes That See Too Much]
+    stunts:
+      - name: Dread Word
+        text: Use Lore instead of Provoke to make mental attacks with spoken curses.
+  - id: beast
+    name: Beast
+    skills: [fight, physique, athletics, notice]
+    aspects: [All Teeth and Hunger, Pack Hunter, Afraid of Fire]
+    stunts:
+      - name: Pounce
+        text: +2 to Fight on the first attack of a conflict when the beast attacks from hiding.
+  - id: driver
+    name: Wheelman
+    skills: [drive, notice, shoot, athletics]
+    aspects: [Never Leaves a Partner Behind, Knows Every Back Road, Pedal Down]
+    stunts:
+      - name: Hairpin Turn
+        text: +2 to Drive to shake off a pursuer in streets the wheelman knows.
+consequences:
+  mild: [Black Eye, Winded, Flustered, Bruised Ribs, Rattled, Twisted Ankle, Shaken]
+  moderate: [Deep Cut, Cracked Rib, Exhausted, Badly Shaken, Concussed, Humiliated]
+  severe: [Broken Arm, Gut Wound, Crippling Doubt, Burned Badly, Nightmares Every Night]
+  extreme: [Lost an Eye, Broken in Spirit, Scarred for Life]

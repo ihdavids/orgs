@@ -85,7 +85,7 @@ var groups = []struct {
 	{"Watching and notifications", []string{"watch", "notifications", "notify", "hooks"}, false},
 	{"The server", []string{"serve", "login", "worg", "cert", "user", "adduser", "initconfig", "reloadconfig",
 		"dav", "doctor", "version", "completion", "help"}, false},
-	{"Dungeons & Dragons", []string{"dnd"}, false},
+	{"Tabletop games", []string{"rpg"}, false},
 	{"Editors and other programs", []string{"lsp", "mcp"}, false},
 	{"Org packages", nil, true},
 	{"Your filters (each is a command)", nil, true},
@@ -299,6 +299,9 @@ func wrapNames(names []string, indent, width int) string {
 // may have meant) and an exit.
 func mustFind(name string) *commands.CmdCreatorThunk {
 	c := commands.Find(name)
+	if now, ok := commands.Renamed[name]; ok && c == nil {
+		c = commands.Find(now)
+	}
 	if c == nil {
 		near := []string{}
 		for _, n := range sortedNames() {
@@ -317,6 +320,7 @@ func mustFind(name string) *commands.CmdCreatorThunk {
 // one is a command's usage and flags, and with docs what is written about it.
 func (self *Help) one(name string, docs bool) {
 	c := mustFind(name)
+	name = c.Name
 	fmt.Printf("%sorgs %s%s  %s\n", commands.C(commands.AnsiBold), name,
 		commands.C(commands.AnsiReset), c.Usage)
 	if docs {
