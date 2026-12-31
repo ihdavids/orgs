@@ -6,6 +6,7 @@ import (
 
 	"github.com/ihdavids/orgs/internal/app/orgs/plugs/dnd"
 	dndc "github.com/ihdavids/orgs/internal/common/dnd"
+	"github.com/ihdavids/orgs/internal/common/ttrpg"
 )
 
 /*
@@ -50,6 +51,22 @@ func PostDndLevelUp(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Filename == "" {
 		dndError(w, http.StatusBadRequest, "filename is required")
+		return
+	}
+	if gameOf(req.Filename) == ttrpg.Daggerheart {
+		fname := req.Filename
+		if f := GetDb().GetFile(req.Filename); f != nil && f.Filename != "" {
+			fname = f.Filename
+		}
+		dhLevelUp(w, &req, fname)
+		return
+	}
+	if gameOf(req.Filename) == ttrpg.PF2e {
+		fname := req.Filename
+		if f := GetDb().GetFile(req.Filename); f != nil && f.Filename != "" {
+			fname = f.Filename
+		}
+		pfLevelUp(w, &req, fname)
 		return
 	}
 	c, rs, err := dnd.LoadCharacter(db, req.Filename)

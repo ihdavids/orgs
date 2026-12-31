@@ -1219,6 +1219,12 @@ type Prompt struct {
 	Sheet    *Sheet `json:"sheet,omitempty"`
 	Org      string `json:"org,omitempty"`
 	Filename string `json:"filename,omitempty"`
+	// Game is the game the prompt builds a character for (a ttrpg id); empty
+	// is D&D. Another game's finished sheet is not a D&D Sheet, so it comes
+	// as SheetText, drawn for a terminal, and GameSheet, its own json.
+	Game      string      `json:"game,omitempty"`
+	SheetText string      `json:"sheetText,omitempty"`
+	GameSheet interface{} `json:"gameSheet,omitempty"`
 }
 
 // Field is one input of a multi field prompt: an ability score to assign, or
@@ -1270,6 +1276,9 @@ type Answer struct {
 
 // NewSessionRequest starts a character build.
 type NewSessionRequest struct {
+	// Game picks the game (a ttrpg id); empty is D&D, whose Ruleset is then
+	// which D&D rules.
+	Game     string `json:"game,omitempty"`
 	Ruleset  string `json:"ruleset"`
 	Name     string `json:"name"`
 	Player   string `json:"player"`

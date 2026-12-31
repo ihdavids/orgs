@@ -383,6 +383,16 @@ func RestApi(router *mux.Router) {
 	api.HandleFunc("/dnd/picture/fetch", PostDndPictureFetch).Methods("POST")
 	api.HandleFunc("/dnd/picture/scrape", PostDndPictureScrape).Methods("POST") // every picture on a page (dndscrape.go)
 	api.HandleFunc("/dnd/campaigns", RequestDndCampaigns).Methods("GET") // campaigns and their areas of maps (dndcampaign.go)
+	api.HandleFunc("/ttrpg/systems", RequestTtrpgSystems).Methods("GET") // the games a campaign may be played under (ttrpg.go)
+	api.HandleFunc("/ttrpg/context", RequestTtrpgContext).Methods("GET") // the game and campaign a map or sheet belongs to
+	api.HandleFunc("/ttrpg/sheet", RequestTtrpgSheet).Methods("GET")                // another game's character sheet, worked out (ttrpgdh.go)
+	api.HandleFunc("/ttrpg/sheet/state", PostTtrpgSheetState).Methods("POST")      // mark HP, Stress, Hope; take a rest
+	api.HandleFunc("/ttrpg/daggerheart/encounter", PostTtrpgDaggerheartEncounter).Methods("POST")
+	api.HandleFunc("/ttrpg/daggerheart/loot", PostTtrpgDaggerheartLoot).Methods("POST")
+	api.HandleFunc("/ttrpg/daggerheart/{kind}", RequestTtrpgDaggerheart).Methods("GET") // the SRD to browse
+	api.HandleFunc("/ttrpg/pf2e/encounter", PostTtrpgPf2eEncounter).Methods("POST")   // the XP budget (ttrpgpf.go)
+	api.HandleFunc("/ttrpg/pf2e/treasure", PostTtrpgPf2eTreasure).Methods("POST")
+	api.HandleFunc("/ttrpg/pf2e/{kind}", RequestTtrpgPf2e).Methods("GET") // the core books to browse
 	api.HandleFunc("/dnd/journal", RequestDndJournal).Methods("GET")  // the DM's notes on a map (dndmapnotes.go)
 	api.HandleFunc("/dnd/journal", PostDndJournal).Methods("POST")    // put notes on a map, or make new ones there
 	api.HandleFunc("/dnd/campaign", PostDndCampaign).Methods("POST")

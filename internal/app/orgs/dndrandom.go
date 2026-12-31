@@ -24,13 +24,14 @@ import (
 	| Parameter | Type   | Required | Description                                  |
 	|-----------+--------+----------+----------------------------------------------|
 	| =ruleset= | string | no       | Ruleset id; the default ruleset when absent. |
+	| =game=    | string | no       | A campaign's game: =daggerheart= lists its ancestries. |
 
 	*Response:* ={ok, generators: [{id, name, group, summary, count, fields: [{id, label, kind, choices, default}]}]}=
 	EDOC */
 func RequestDndGenerators(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	rs := dndRuleset(r.URL.Query().Get("ruleset"))
-	dndJson(w, map[string]interface{}{"ok": true, "generators": randgen.Generators(rs)})
+	dndJson(w, map[string]interface{}{"ok": true, "generators": randgen.GeneratorsFor(rs, r.URL.Query().Get("game"))})
 }
 
 /* SDOC: API
@@ -42,7 +43,8 @@ func RequestDndGenerators(w http.ResponseWriter, r *http.Request) {
 
 	*Method:* =POST=
 
-	*Request Body:* ={type, options: {name: value}, count, seed, ruleset}=
+	*Request Body:* ={type, options: {name: value}, count, seed, ruleset, game}=; =game= (a
+	campaign's, such as =daggerheart=) has people, names and prices follow that game.
 
 	*Response:* ={ok, type, seed, items: [{kind, title, summary, body, tags, props}]}=
 	EDOC */

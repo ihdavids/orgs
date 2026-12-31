@@ -72,7 +72,7 @@ func partSeed(seed uint64, part string, vary int) *rand.Rand {
 // part is a context whose randomness is this character's for one part.
 func (c *ctx) part(seed uint64, name string) *ctx {
 	v, _ := strconv.Atoi(c.opt("vary." + name))
-	return &ctx{r: partSeed(seed, name, v), rs: c.rs, opts: c.opts}
+	return &ctx{r: partSeed(seed, name, v), rs: c.rs, opts: c.opts, game: c.game}
 }
 
 func (c *ctx) storyTheme() *storyTheme {
@@ -322,7 +322,7 @@ func (c *ctx) storyNpc(theme, job string) Item { return c.storyNpcAt(theme, job,
 func (c *ctx) storyNpcAt(theme, job, home string) Item {
 	opts := map[string]string{"theme": theme, "race": "any", "gender": "any", "job": job, "home": home,
 		"npcseed": strconv.FormatUint(c.r.Uint64()>>11|1, 10)}
-	return runNpcStory(&ctx{r: c.r, rs: c.rs, opts: opts})
+	return runNpcStory(&ctx{r: c.r, rs: c.rs, opts: opts, game: c.game})
 }
 
 // ajob is the job with its article: "a smuggler", but "the keeper of the

@@ -18,6 +18,7 @@ import (
 	dndplug "github.com/ihdavids/orgs/internal/app/orgs/plugs/dnd"
 	"github.com/ihdavids/orgs/internal/common"
 	"github.com/ihdavids/orgs/internal/common/dnd"
+	"github.com/ihdavids/orgs/internal/common/ttrpg"
 )
 
 // ----------------------------------------------------------------------------
@@ -364,6 +365,16 @@ func PostDndSession(w http.ResponseWriter, r *http.Request) {
 	if !dndBody(w, r, &req) {
 		return
 	}
+	if g := ttrpg.Normalize(req.Game); g == ttrpg.Daggerheart || ttrpg.Normalize(req.Ruleset) == ttrpg.Daggerheart {
+		dhStartSession(w, r, &req)
+		return
+	} else if g == ttrpg.PF2e || ttrpg.Normalize(req.Ruleset) == ttrpg.PF2e {
+		pfStartSession(w, r, &req)
+		return
+	} else if g != "" && g != ttrpg.DnD5e {
+		dndError(w, http.StatusBadRequest, "the character builder does not know %s yet", ttrpg.Of(g).Name)
+		return
+	}
 	rs := dndRuleset(req.Ruleset)
 	if rs == nil {
 		dndError(w, http.StatusNotFound, "no ruleset %q", req.Ruleset)
@@ -388,6 +399,10 @@ func PostDndSession(w http.ResponseWriter, r *http.Request) {
 func RequestDndSession(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	id := mux.Vars(r)["id"]
+	if s := dhSessionGet(id, GetUsername(r)); s != nil {
+		dndJson(w, s.prompt())
+		return
+	}
 	sess, err := dndSessions.get(id, GetUsername(r))
 	if err != nil {
 		dndError(w, http.StatusNotFound, "%s", err)
@@ -406,6 +421,9 @@ func DeleteDndSession(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	id := mux.Vars(r)["id"]
 	dndSessions.drop(id)
+	dhSessions.Lock()
+	delete(dhSessions.m, id)
+	dhSessions.Unlock()
 	dndJson(w, common.ResultMsg{Ok: true, Msg: "session dropped"})
 }
 
@@ -435,6 +453,14 @@ func PostDndAnswer(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	var ans dnd.Answer
 	if !dndBody(w, r, &ans) {
+		return
+	}
+	if s := dhSessionGet(ans.Session, GetUsername(r)); s != nil {
+		dhAnswer(w, s, &ans)
+		return
+	}
+	if s := pfSessionGet(ans.Session, GetUsername(r)); s != nil {
+		pfAnswer(w, s, &ans)
 		return
 	}
 	sess, err := dndSessions.get(ans.Session, GetUsername(r))
@@ -516,6 +542,14 @@ func PostDndSave(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	var req dnd.SaveRequest
 	if !dndBody(w, r, &req) {
+		return
+	}
+	if s := dhSessionGet(req.Session, GetUsername(r)); req.Session != "" && s != nil {
+		dhSave(w, s, &req)
+		return
+	}
+	if s := pfSessionGet(req.Session, GetUsername(r)); req.Session != "" && s != nil {
+		pfSave(w, s, &req)
 		return
 	}
 	var c *dnd.Character
@@ -668,8 +702,10 @@ func PostDndRefresh(w http.ResponseWriter, r *http.Request) {
 
 /* SDOC: API
 * GET /dnd/characters — List Known Character Sheets
-	Scans the org database for files tagged as dnd character sheets and returns a one line
-	summary of each.
+	Scans the org database for character sheets of every game (=GET /ttrpg/systems=) and returns a
+	one line summary of each: =game= is the game the sheet is, =campaign= the campaign whose party
+	lists it (empty when none). A sheet of another game than D&D carries its other numbers in
+	=stats=, and =ac= is what attacks are rolled against in its game.
 
 	*Method:* =GET=
 
@@ -690,7 +726,28 @@ func RequestDndCharacters(w http.ResponseWriter, r *http.Request) {
 	out := []map[string]interface{}{}
 	for _, fname := range GetDb().GetFiles() {
 		data, err := os.ReadFile(fname)
-		if err != nil || !strings.Contains(string(data), "DND_CLASSES") {
+		if err != nil {
+			continue
+		}
+		var modified int64
+		if info, err := os.Stat(fname); err == nil {
+			modified = info.ModTime().Unix()
+		}
+		camp := ""
+		if ref, ok := campaignOf(fname); ok {
+			camp = ref.File
+		}
+		if !strings.Contains(string(data), "DND_CLASSES") {
+			// Another game's sheet: what every game's summary has.
+			if s, ok := readSheetData(fname, string(data)); ok {
+				out = append(out, map[string]interface{}{
+					"filename": fname, "name": s.Name, "race": s.Ancestry, "class": s.Class,
+					"level": s.Level, "ac": s.Defense, "hp": s.HP, "hpCurrent": s.HPCurrent,
+					"player": s.Player, "background": s.Background, "health": s.Health,
+					"game": s.Game, "campaign": camp, "stats": s.Stats, "modified": modified,
+					"portrait": false,
+				})
+			}
 			continue
 		}
 		c, rs, err := dndplug.ParseCharacter(string(data))
@@ -698,11 +755,8 @@ func RequestDndCharacters(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		s := dnd.Compute(c, rs)
-		var modified int64
-		if info, err := os.Stat(fname); err == nil {
-			modified = info.ModTime().Unix()
-		}
 		out = append(out, map[string]interface{}{
+			"game": ttrpg.DnD5e, "campaign": camp,
 			"filename": fname, "name": s.Name, "race": s.RaceName, "class": s.ClassLine,
 			"level": s.Level, "ac": s.AC, "hp": s.HPMax, "ruleset": c.Ruleset,
 			"hpCurrent": s.HPCurrent, "player": s.Player, "background": s.Background,

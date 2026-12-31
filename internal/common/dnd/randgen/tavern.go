@@ -101,6 +101,25 @@ func tavernSlug(name string) string {
 	return strings.Trim(b.String(), "_")
 }
 
+// The price of a thing in the game's money. Daggerheart counts gold in
+// handfuls, bags and chests, and a night's food and drink is part of a
+// handful: a price there is a word of how dear it is, not coins.
+func (c *ctx) price(quality string, base int) string {
+	if c.game != "daggerheart" {
+		return tavernPrice(quality, base)
+	}
+	cp := float64(base) * map[string]float64{"squalid": 0.3, "poor": 0.6, "modest": 1, "comfortable": 1.8, "wealthy": 4}[quality]
+	switch {
+	case cp >= 120:
+		return "dear"
+	case cp >= 40:
+		return "a fair coin"
+	case cp >= 12:
+		return "a few coins"
+	}
+	return "cheap"
+}
+
 func tavernPrice(quality string, base int) string {
 	mult := map[string]float64{"squalid": 0.3, "poor": 0.6, "modest": 1, "comfortable": 1.8, "wealthy": 4}[quality]
 	cp := int(float64(base) * mult)
@@ -132,7 +151,7 @@ func (c *ctx) tavernDish(th *storyTheme, quality string) MenuLine {
 	if c.chance(45) {
 		n = capital(c.pick(dishNotes))
 	}
-	return MenuLine{Name: name, Price: tavernPrice(quality, c.between(3, 14)*5), Note: n}
+	return MenuLine{Name: name, Price: c.price(quality, c.between(3, 14)*5), Note: n}
 }
 
 func (c *ctx) tavernDrink(th *storyTheme, quality string) MenuLine {
@@ -148,7 +167,7 @@ func (c *ctx) tavernDrink(th *storyTheme, quality string) MenuLine {
 	default:
 		name = capital(c.pick(drinkAdjs)) + " " + title(c.pick(drinkNames)) + " " + kind
 	}
-	return MenuLine{Name: name, Price: tavernPrice(quality, c.between(1, 8)*2), Note: capital(c.pick(drinkNotes))}
+	return MenuLine{Name: name, Price: c.price(quality, c.between(1, 8)*2), Note: capital(c.pick(drinkNotes))}
 }
 
 func (c *ctx) tavern() Tavern {
@@ -162,6 +181,12 @@ func (c *ctx) tavern() Tavern {
 	room := map[string]string{"squalid": "a cot in the common room for 1 cp", "poor": "a room for 1 sp", "modest": "a room for 5 sp",
 		"comfortable": "a room for 8 sp", "wealthy": "a suite for 2 gp"}[quality]
 	t.Prices = capital(room) + "; a meal for " + tavernPrice(quality, 30)
+	if c.game == "daggerheart" {
+		room = map[string]string{"squalid": "a cot in the common room for a copper or two", "poor": "a room for a few coins",
+			"modest": "a room and a meal from a handful of gold", "comfortable": "a good room, paid from a handful of gold",
+			"wealthy": "a suite that eats a whole handful of gold"}[quality]
+		t.Prices = capital(room) + "; a meal is " + c.price(quality, 30)
+	}
 	t.Sign = sentence(c.pick(tavernSigns))
 	t.Sight = sentence(c.mix(nil, tavernSights[quality], 0) + ". " + capital(c.pick(tavernSightDetails)))
 	t.Sound = sentence(c.pick(tavernSounds))

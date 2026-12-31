@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/ihdavids/orgs/internal/common/dnd"
 )
 
 var unfilled = regexp.MustCompile(`\{[A-Za-z0-9_]+\}`)
@@ -173,5 +175,68 @@ func TestNoVerbAgreesWithAFaction(t *testing.T) {
 	check("situations", storySituations)
 	for _, th := range storyThemes {
 		check(th.id, append(append(append(append([]string{}, th.turns...), th.situations...), th.secrets...), th.origins...))
+	}
+}
+
+var coinPrice = regexp.MustCompile(`\d (gp|sp|cp)\b`)
+
+// A Daggerheart campaign's people are its ancestries, and a tavern's prices
+// are not in coins.
+func TestDaggerheartForge(t *testing.T) {
+	rs := dnd.NewLibrary(nil).Get("")
+	dh := map[string]bool{}
+	for _, a := range DaggerheartAncestries {
+		dh[a] = true
+	}
+	for seed := uint64(1); seed < 30; seed++ {
+		res, err := Generate(rs, Request{Type: "npcstory", Seed: seed, Game: "daggerheart"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if race := res.Items[0].Props["RACE"]; !dh[race] {
+			t.Fatalf("seed %d: %q is no Daggerheart ancestry", seed, race)
+		}
+		tv, err := Generate(rs, Request{Type: "tavernstory", Seed: seed, Game: "daggerheart"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b := tv.Items[0].Body; coinPrice.MatchString(b) {
+			t.Fatalf("seed %d: a Daggerheart tavern priced in coins:\n%s", seed, b)
+		}
+	}
+}
+
+// A Pathfinder campaign's people are Player Core's ancestries, named in the
+// family of the nearest D&D race.
+func TestPathfinderForge(t *testing.T) {
+	rs := dnd.NewLibrary(nil).Get("")
+	pf := map[string]bool{}
+	for _, a := range PathfinderAncestries {
+		pf[a] = true
+	}
+	seen := map[string]bool{}
+	for seed := uint64(1); seed < 60; seed++ {
+		res, err := Generate(rs, Request{Type: "npcstory", Seed: seed, Game: "pf2e"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		race := res.Items[0].Props["RACE"]
+		if !pf[race] {
+			t.Fatalf("seed %d: %q is no Pathfinder ancestry", seed, race)
+		}
+		seen[race] = true
+		if strings.TrimSpace(res.Items[0].Title) == "" {
+			t.Fatalf("seed %d: a %s with no name", seed, race)
+		}
+	}
+	if len(seen) < 6 {
+		t.Fatalf("only %d ancestries in 60 people", len(seen))
+	}
+	for _, g := range GeneratorsFor(rs, "pf2e") {
+		for _, f := range g.Fields {
+			if f.Id == "race" && (len(f.Choices) != len(PathfinderAncestries)+1 || f.Choices[1].Value != "Catfolk") {
+				t.Fatalf("%s's race choices are not Pathfinder's: %v", g.Id, f.Choices)
+			}
+		}
 	}
 }

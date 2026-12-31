@@ -78,6 +78,11 @@ type Request struct {
 	Count   int               `json:"count"`
 	Seed    uint64            `json:"seed"`
 	Ruleset string            `json:"ruleset"`
+	// Game is the campaign's game (ttrpg ids: dnd5e, daggerheart, ...). The
+	// generators that know other games speak theirs - Daggerheart's
+	// ancestries and names, prices in handfuls of gold - and the rest
+	// stay as they are. Empty is D&D.
+	Game string `json:"game,omitempty"`
 }
 
 type Response struct {
@@ -96,6 +101,7 @@ type ctx struct {
 	r    *rand.Rand
 	rs   *dnd.Ruleset
 	opts map[string]string
+	game string
 	// The rumours told so far this run, so one run does not tell the same one twice.
 	seen map[int]bool
 }
@@ -117,8 +123,12 @@ func register(info Info, run func(c *ctx) Item) {
 // Generators lists every generator in the order the menu shows them. A race
 // field's choices are the ruleset's races, so a homebrew race can be asked
 // for by name.
-func Generators(rs *dnd.Ruleset) []Info {
-	c := &ctx{rs: rs}
+func Generators(rs *dnd.Ruleset) []Info { return GeneratorsFor(rs, "") }
+
+// GeneratorsFor lists the generators as a game's campaign sees them: a
+// Daggerheart one chooses among its ancestries.
+func GeneratorsFor(rs *dnd.Ruleset, game string) []Info {
+	c := &ctx{rs: rs, game: game}
 	out := make([]Info, 0, len(registry))
 	for _, g := range registry {
 		info := g.info
@@ -126,6 +136,10 @@ func Generators(rs *dnd.Ruleset) []Info {
 		for i := range info.Fields {
 			if info.Fields[i].Id == "race" {
 				info.Fields[i].Choices = raceChoices(c.raceNames())
+				if game == "daggerheart" || game == "pf2e" {
+					info.Fields[i].Choices[0].Label = "Any ancestry"
+					info.Fields[i].Label = "Ancestry"
+				}
 			}
 		}
 		out = append(out, info)
@@ -170,7 +184,7 @@ func Generate(rs *dnd.Ruleset, req Request) (Response, error) {
 			opts[k] = v
 		}
 	}
-	c := &ctx{r: rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15)), rs: rs, opts: opts}
+	c := &ctx{r: rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15)), rs: rs, opts: opts, game: req.Game}
 	res := Response{Ok: true, Type: g.info.Id, Seed: seed}
 	for i := 0; i < n; i++ {
 		it := g.run(c)

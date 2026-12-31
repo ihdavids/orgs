@@ -16,8 +16,39 @@ type nameSounds struct {
 	surStart, surEnd []string
 }
 
+// DaggerheartAncestries are the SRD's, for a Daggerheart campaign's people.
+var DaggerheartAncestries = []string{"Clank", "Drakona", "Dwarf", "Elf", "Faerie", "Faun", "Firbolg", "Fungril",
+	"Galapa", "Giant", "Goblin", "Halfling", "Human", "Infernis", "Katari", "Orc", "Ribbet", "Simiah"}
+
+// PathfinderAncestries are Player Core's and Player Core 2's, for a
+// Pathfinder campaign's people (the builder's own list, in pf2e's data).
+var PathfinderAncestries = []string{"Catfolk", "Dwarf", "Elf", "Gnome", "Goblin", "Halfling", "Hobgoblin", "Human",
+	"Kholo", "Kobold", "Leshy", "Lizardfolk", "Orc", "Ratfolk", "Tengu", "Tripkee"}
+
 func familyFor(race string) string {
 	r := strings.ToLower(race)
+	switch r {
+	case "drakona":
+		return "dragon"
+	case "infernis":
+		return "infernal"
+	case "faerie", "faun", "firbolg":
+		return c2("elf", "gnome")
+	case "goblin":
+		return "gnome"
+	case "hobgoblin", "kholo":
+		return "orc"
+	case "kobold", "lizardfolk":
+		return "dragon"
+	case "leshy":
+		return c2("elf", "gnome")
+	case "catfolk", "ratfolk", "tengu", "tripkee":
+		return c2("human", "halfling")
+	case "giant", "galapa":
+		return c2("dwarf", "orc")
+	case "katari", "ribbet", "simiah", "fungril", "clank":
+		return c2("human", "halfling")
+	}
 	switch {
 	case strings.Contains(r, "half-elf"):
 		return c2("human", "elf")
@@ -96,6 +127,12 @@ func raceOr(race, def string) string {
 // ---- NPCs ------------------------------------------------------------------
 
 func (c *ctx) raceNames() []string {
+	switch c.game {
+	case "daggerheart":
+		return DaggerheartAncestries
+	case "pf2e":
+		return PathfinderAncestries
+	}
 	if c.rs == nil || len(c.rs.Races) == 0 {
 		return []string{"Human", "Elf", "Dwarf", "Halfling", "Gnome", "Half-Orc", "Dragonborn", "Tiefling", "Half-Elf"}
 	}

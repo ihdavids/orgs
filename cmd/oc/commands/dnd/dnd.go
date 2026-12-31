@@ -22,7 +22,17 @@ package dnd
   orgs dnd refresh -file lyra.org       # recompute after hand editing
   orgs dnd rulesets                     # what content is loaded
   orgs dnd import -ddb 12345678         # bring a character over from d&d beyond
+  orgs dnd new -game daggerheart        # another game's character, same chooser
+  orgs dnd random -game daggerheart -level 4 -out wren.org
+  orgs dnd new -game pf2e               # Pathfinder 2e, the remaster's core books
   #+END_SRC
+
+  =-game= picks the game a new character is for: =dnd= (the default),
+  =daggerheart= or =pf2e=. A sheet already written knows its own game (its =#+RULESET:=
+  line), so =show= and =levelup= need no flag. A Daggerheart level up asks the
+  tier achievement's Experience at levels 2, 5 and 8, two advancements (and what
+  each is spent on: which traits, which Experiences, the class, domain and
+  subclass of a multiclass) and the level's domain card.
 
   =orgs dnd new= walks you through creation the way a character builder does:
   every prompt lists the valid choices with a one line summary, marks the ones
@@ -85,6 +95,7 @@ EDOC */
 
 import (
 	"flag"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"sort"
@@ -130,6 +141,7 @@ type Dnd struct {
 	lastPicks map[string][]string
 
 	Ruleset string
+	Game    string
 	Name    string
 	Player  string
 	File    string
@@ -176,6 +188,7 @@ func (self *Dnd) StartPlugin(manager *common.PluginManager) {}
 func (self *Dnd) SetupParameters(fset *flag.FlagSet) {
 	self.fset = fset
 	fset.StringVar(&self.Ruleset, "ruleset", "", "ruleset id to use (default srd)")
+	fset.StringVar(&self.Game, "game", "", "the game a new character is for: dnd (default), daggerheart or pf2e")
 	fset.StringVar(&self.Name, "name", "", "character name")
 	fset.StringVar(&self.Player, "player", "", "player name")
 	fset.StringVar(&self.File, "file", "", "character sheet org file")
@@ -376,6 +389,7 @@ func get[RESP any](core *commands.Core, path string, params map[string]string) R
 
 func (self *Dnd) runNew(core *commands.Core) {
 	req := dnd.NewSessionRequest{
+		Game:    self.Game,
 		Ruleset: self.Ruleset, Name: self.Name, Player: self.Player,
 		Level: self.Level, Filename: self.File,
 	}
@@ -388,8 +402,12 @@ func (self *Dnd) runNew(core *commands.Core) {
 		fmt.Printf("%sThe server did not open a session. Is the dnd module available?%s\n", cRed, cReset)
 		return
 	}
-	fmt.Printf("\n%s%sCharacter creation%s  %sruleset %s, session %s%s\n\n",
-		cBold, cGold, cReset, cDim, orDefault(req.Ruleset, "srd"), shortId(prompt.Session), cReset)
+	what := "ruleset " + orDefault(req.Ruleset, "srd")
+	if prompt.Game != "" {
+		what = prompt.Game
+	}
+	fmt.Printf("\n%s%sCharacter creation%s  %s%s, session %s%s\n\n",
+		cBold, cGold, cReset, cDim, what, shortId(prompt.Session), cReset)
 
 	for {
 		if prompt.Error != "" {
@@ -423,6 +441,12 @@ func (self *Dnd) runNew(core *commands.Core) {
 	if prompt.Sheet != nil {
 		fmt.Println()
 		fmt.Print(dnd.TerminalSheet(prompt.Sheet))
+	} else if text := gameSheetText(prompt.Game, prompt.GameSheet); text != "" {
+		fmt.Println()
+		fmt.Print(text)
+	} else if prompt.SheetText != "" {
+		fmt.Println()
+		fmt.Print(prompt.SheetText)
 	}
 	for _, a := range prompt.Advice {
 		fmt.Printf("%s %s%s\n", cDim, a, cReset)
@@ -470,8 +494,12 @@ func (self *Dnd) runNew(core *commands.Core) {
 		}
 	}
 	fmt.Printf("\n%s%s written%s\n", cBold, res.Filename, cReset)
-	fmt.Printf("%s  orgs dnd sheet -file %s -format pdf -out sheet.pdf%s\n",
-		cDim, res.Filename, cReset)
+	if prompt.Game != "" {
+		fmt.Printf("%s  orgs dnd show -file %s%s\n", cDim, res.Filename, cReset)
+	} else {
+		fmt.Printf("%s  orgs dnd sheet -file %s -format pdf -out sheet.pdf%s\n",
+			cDim, res.Filename, cReset)
+	}
 	if self.Open {
 		core.LaunchEditor(res.Filename, 0)
 	}
@@ -918,6 +946,14 @@ func (self *Dnd) typeScores(p *dnd.Prompt) (*dnd.Answer, bool) {
 }
 
 func (self *Dnd) previewScores(p *dnd.Prompt, nums map[string]int) {
+	if p.Game != "" { // traits are modifiers already
+		parts := []string{}
+		for _, f := range p.Fields {
+			parts = append(parts, fmt.Sprintf("%s %s%d", strings.ToUpper(f.Id[:3]), plus(nums[f.Id]), abs(nums[f.Id])))
+		}
+		fmt.Printf("%s  traits: %s%s\n", cDim, strings.Join(parts, "  "), cReset)
+		return
+	}
 	parts := []string{}
 	for _, f := range p.Fields {
 		total := nums[f.Id] + f.Bonus
@@ -1092,6 +1128,10 @@ func labelOf(byLabel map[string]dnd.Option, value string) string {
 // ----------------------------------------------------------------------------
 
 func (self *Dnd) runRandom(core *commands.Core) {
+	if self.Game != "" && !strings.EqualFold(self.Game, "dnd") {
+		self.runRandomGame(core)
+		return
+	}
 	req := dnd.NewSessionRequest{Ruleset: self.Ruleset, Name: self.Name,
 		Player: self.Player, Level: self.Level}
 	res, err := post[dnd.NewSessionRequest, struct {
@@ -1204,6 +1244,18 @@ func (self *Dnd) runCharacters(core *commands.Core) {
 func (self *Dnd) runShow(core *commands.Core) {
 	if self.File == "" {
 		fmt.Println("usage: orgs dnd show -file <sheet.org>")
+		return
+	}
+	if game := fileGame(core, self.File); game != "" && game != "dnd5e" {
+		res := get[struct {
+			Ok    bool            `json:"ok"`
+			Sheet json.RawMessage `json:"sheet"`
+		}](core, "ttrpg/sheet", map[string]string{"file": self.File})
+		if text := gameSheetText(game, res.Sheet); text != "" {
+			fmt.Print(text)
+			return
+		}
+		fmt.Printf("%scould not read a %s character out of %s%s\n", cRed, game, self.File, cReset)
 		return
 	}
 	sheet := get[dnd.Sheet](core, "dnd/sheet", map[string]string{"filename": self.File})

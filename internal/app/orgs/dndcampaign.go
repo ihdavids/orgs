@@ -23,6 +23,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/ihdavids/orgs/internal/common/ttrpg"
 )
 
 // Campaigns: an org file that says it is one gathers the maps of a game into
@@ -36,11 +38,19 @@ import (
 //	#+FILETAGS: :campaign:
 //	#+CAMPAIGN_ICON: 🐉
 //	#+CAMPAIGN_ART: images/the-shattered-coast-art.png
+//	#+RULESET: daggerheart
 //
 //	A line or two about it.
 //
 //	* The Northern Reaches                                         :area:
 //	- [[file:../dungeons/grotto.org][The Drowned Grotto]]
+//
+//	* The Party                                                    :party:
+//	- [[file:characters/marlowe.org][Marlowe]]
+//
+// The campaign is the hub of a game (ttrpg.go): its #+RULESET: is the game its
+// maps, party, DM screen and generators are played under; the party's sheets
+// are the characters the DM screen's tracker starts a fight with.
 
 type campaignMap struct {
 	File    string `json:"file"`              // the map's org file, absolute
@@ -55,13 +65,27 @@ type campaignArea struct {
 	Maps []campaignMap `json:"maps"`
 }
 
+// One character of a campaign's party: a link to their sheet.
+type campaignMember struct {
+	File    string `json:"file"`
+	Name    string `json:"name"`              // the sheet's, else the link's
+	Link    string `json:"link"`              // as written
+	Missing bool   `json:"missing,omitempty"` // no character sheet there
+	Game    string `json:"game,omitempty"`    // the sheet's game, when it is one
+	Class   string `json:"class,omitempty"`
+	Level   int    `json:"level,omitempty"`
+}
+
 type campaign struct {
 	File        string         `json:"file"`
+	Game        string         `json:"game"` // #+RULESET:, ttrpg.Default when it names none
 	Title       string         `json:"title"`
 	Icon        string         `json:"icon"`
 	Art         string         `json:"art"` // relative to the campaign file
 	Description string         `json:"description"`
 	Areas       []campaignArea `json:"areas"`
+	Party       []campaignMember `json:"party"`
+	PartyLine   int              `json:"partyLine"` // the party heading, zero based; -1 when none
 	Modified    int64          `json:"modified"`
 }
 
@@ -166,21 +190,49 @@ func readCampaign(file string, lines []string) (campaign, bool) {
 	if !isCampaignHeader(kw) {
 		return campaign{}, false
 	}
-	c := campaign{File: file, Title: kw["TITLE"], Icon: kw["CAMPAIGN_ICON"], Art: kw["CAMPAIGN_ART"], Areas: []campaignArea{}}
+	c := campaign{File: file, Title: kw["TITLE"], Icon: kw["CAMPAIGN_ICON"], Art: kw["CAMPAIGN_ART"], Areas: []campaignArea{},
+		Party: []campaignMember{}, PartyLine: -1, Game: ttrpg.Normalize(kw["RULESET"])}
+	if c.Game == "" {
+		c.Game = ttrpg.Default
+	}
 	if c.Title == "" {
 		c.Title = strings.TrimSuffix(filepath.Base(file), ".org")
 	}
 	c.Description = campaignDescription(lines, end)
 	dir := filepath.Dir(file)
 	var cur *campaignArea
+	inParty := false
 	for i := end; i < len(lines); i++ {
 		if m := cpHeadingRe.FindStringSubmatch(lines[i]); m != nil {
 			title, tags := cpHeadingParts(m[2])
+			cur, inParty = nil, false
 			if cpHasTag(tags, "area") {
 				c.Areas = append(c.Areas, campaignArea{Name: title, Line: i, Maps: []campaignMap{}})
 				cur = &c.Areas[len(c.Areas)-1]
-			} else {
-				cur = nil
+			} else if cpHasTag(tags, "party") && c.PartyLine < 0 {
+				c.PartyLine, inParty = i, true
+			}
+			continue
+		}
+		if inParty {
+			for _, m := range fileLinkRe.FindAllStringSubmatch(lines[i], -1) {
+				abs := campaignLinkTarget(dir, m[1])
+				if !strings.HasSuffix(strings.ToLower(abs), ".org") {
+					continue
+				}
+				mem := campaignMember{File: abs, Link: m[1], Name: m[2]}
+				if s, ok := readSheet(abs); ok {
+					mem.Game, mem.Class, mem.Level = s.Game, s.Class, s.Level
+					if s.Name != "" {
+						mem.Name = s.Name
+					}
+				} else {
+					mem.Missing = true
+				}
+				if mem.Name == "" {
+					mem.Name = strings.TrimSuffix(filepath.Base(abs), ".org")
+				}
+				c.Party = append(c.Party, mem)
 			}
 			continue
 		}
@@ -189,19 +241,10 @@ func readCampaign(file string, lines []string) (campaign, bool) {
 		}
 		for _, m := range fileLinkRe.FindAllStringSubmatch(lines[i], -1) {
 			link := m[1]
-			target := strings.SplitN(link, "::", 2)[0]
-			if !strings.HasSuffix(strings.ToLower(target), ".org") {
+			abs := campaignLinkTarget(dir, link)
+			if !strings.HasSuffix(strings.ToLower(abs), ".org") {
 				continue
 			}
-			abs := target
-			if strings.HasPrefix(abs, "~") {
-				if home, err := os.UserHomeDir(); err == nil {
-					abs = filepath.Join(home, strings.TrimPrefix(abs[1:], "/"))
-				}
-			} else if !filepath.IsAbs(abs) {
-				abs = filepath.Join(dir, filepath.FromSlash(abs))
-			}
-			abs = filepath.Clean(abs)
 			title := m[2]
 			if title == "" {
 				title = strings.TrimSuffix(filepath.Base(abs), ".org")
@@ -213,6 +256,19 @@ func readCampaign(file string, lines []string) (campaign, bool) {
 		c.Modified = info.ModTime().Unix()
 	}
 	return c, true
+}
+
+// campaignLinkTarget is the file a file: link names, from the folder it is written in.
+func campaignLinkTarget(dir, link string) string {
+	abs := strings.SplitN(link, "::", 2)[0]
+	if strings.HasPrefix(abs, "~") {
+		if home, err := os.UserHomeDir(); err == nil {
+			abs = filepath.Join(home, strings.TrimPrefix(abs[1:], "/"))
+		}
+	} else if !filepath.IsAbs(abs) {
+		abs = filepath.Join(dir, filepath.FromSlash(abs))
+	}
+	return filepath.Clean(abs)
 }
 
 // headerLines reads a file's lines up to its first heading (enough to know
@@ -271,15 +327,18 @@ func orgRel(p string) string {
 /* SDOC: API
 * GET /dnd/campaigns — Campaigns
 	Every campaign under the org directories: an org file with =#+CAMPAIGN: t= (or =campaign= in its
-	=#+FILETAGS:=). Its =#+TITLE:= names it, =#+CAMPAIGN_ICON:= is its icon (an emoji) and
+	=#+FILETAGS:=). Its =#+TITLE:= names it, =#+RULESET:= the game it is played under (=game=, the
+	default game when none), =#+CAMPAIGN_ICON:= is its icon (an emoji) and
 	=#+CAMPAIGN_ART:= its picture (relative to the file, fetched with =GET /dnd/dungeon/image=); the
 	text before the first heading describes it. Each heading tagged =:area:= is an area - a section of
 	the world - and the links to org files in its own text are its maps, in order.
 
 	*Method:* =GET=
 
-	*Response:* ={Ok, Campaigns: [{file, title, icon, art, description, modified, areas: [{name, line,
-	maps: [{file, title, link, missing}]}]}]}=, newest first. =missing= is a link to no map (moved,
+	*Response:* ={Ok, Campaigns: [{file, game, title, icon, art, description, modified, areas: [{name, line,
+	maps: [{file, title, link, missing}]}], party: [{file, name, link, missing, game, class, level}],
+	partyLine}]}=, newest first. The party is the heading tagged =:party:= (=partyLine=, -1 when
+	there is none): the character sheets it links. =missing= is a link to no map (moved,
 	or a file with no =.dungeon.json= beside it).
 	EDOC */
 func RequestDndCampaigns(w http.ResponseWriter, r *http.Request) {
@@ -313,6 +372,8 @@ type mapEntry struct {
 	Name     string `json:"name"`
 	World    bool   `json:"world,omitempty"`
 	Modified int64  `json:"modified"`
+	Game     string `json:"game"`               // its own #+RULESET:, else its campaign's, else the default
+	Campaign string `json:"campaign,omitempty"` // the campaign whose areas list it
 }
 
 /* SDOC: API
@@ -322,12 +383,15 @@ type mapEntry struct {
 
 	*Method:* =GET=
 
-	*Response:* ={Ok, Maps: [{file, rel, name, world, modified}]}=, =rel= the file's path under its org
-	directory, =name= the map's own (else the file's =#+TITLE:=, else its name), newest first.
+	*Response:* ={Ok, Maps: [{file, rel, name, world, modified, game, campaign}]}=, =rel= the file's
+	path under its org directory, =name= the map's own (else the file's =#+TITLE:=, else its name),
+	=game= the game it is played under (its own =#+RULESET:=, else its campaign's), =campaign= the
+	campaign whose areas list it; newest first.
 	EDOC */
 func RequestDndMaps(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
 	out := []mapEntry{}
+	_, byFile := campaignsNow()
 	for _, dir := range Conf().Server.OrgDirs {
 		filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
 			if err != nil {
@@ -354,9 +418,19 @@ func RequestDndMaps(w http.ResponseWriter, r *http.Request) {
 				json.Unmarshal(b, &head)
 			}
 			name := head.Name
+			kw, _, _ := preamble(headerLines(org))
 			if name == "" {
-				kw, _, _ := preamble(headerLines(org))
 				name = kw["TITLE"]
+			}
+			game, camp := ttrpg.Normalize(kw["RULESET"]), ""
+			if ref, ok := byFile[filepath.Clean(org)]; ok {
+				camp = ref.File
+				if game == "" {
+					game = ref.Game
+				}
+			}
+			if game == "" {
+				game = ttrpg.Default
 			}
 			if name == "" {
 				name = strings.TrimSuffix(filepath.Base(org), ".org")
@@ -365,7 +439,7 @@ func RequestDndMaps(w http.ResponseWriter, r *http.Request) {
 			if info, err := os.Stat(org); err == nil {
 				mod = info.ModTime().Unix()
 			}
-			out = append(out, mapEntry{File: org, Rel: orgRel(org), Name: name, Modified: mod,
+			out = append(out, mapEntry{File: org, Rel: orgRel(org), Name: name, Modified: mod, Game: game, Campaign: camp,
 				World: len(head.World) > 0 && string(head.World) != "null"})
 			return nil
 		})
@@ -600,6 +674,83 @@ func setDescription(lines []string, text string) []string {
 	return append(out, lines[end:]...)
 }
 
+// setLinkItems replaces the list items under a heading that are nothing but a
+// link to an org file (an area's maps, the party's sheets) with items, where
+// the old list began, else after the heading's drawers, planning and text.
+// The heading is at, its own text ends at own; everything else is kept.
+func setLinkItems(lines []string, at, own int, items []string) []string {
+	// The old list out; the new one where it began, else after the
+	// heading's own drawers and planning.
+	insert := -1
+	body := []string{}
+	for i := at + 1; i < own; i++ {
+		if mapItemRe.MatchString(lines[i]) {
+			if insert < 0 {
+				insert = len(body)
+			}
+			continue
+		}
+		body = append(body, lines[i])
+	}
+	if insert < 0 {
+		insert = 0
+		for insert < len(body) {
+			t := strings.TrimSpace(body[insert])
+			if strings.HasPrefix(t, ":") || strings.HasPrefix(t, "SCHEDULED:") || strings.HasPrefix(t, "DEADLINE:") || strings.HasPrefix(t, "CLOSED:") {
+				insert++
+				continue
+			}
+			break
+		}
+		// After any text the area has, before blank lines at its end.
+		end := len(body)
+		for end > insert && strings.TrimSpace(body[end-1]) == "" {
+			end--
+		}
+		insert = end
+	}
+	nb := append([]string{}, body[:insert]...)
+	nb = append(nb, items...)
+	nb = append(nb, body[insert:]...)
+	out := append([]string{}, lines[:at+1]...)
+	out = append(out, nb...)
+	return append(out, lines[own:]...)
+}
+
+// partyHeadingAt is the party heading's line and the end of its own text,
+// made at the end of the file when the campaign has none.
+func partyHeadingAt(lines []string) ([]string, int, int) {
+	for i, l := range lines {
+		if m := cpHeadingRe.FindStringSubmatch(l); m != nil {
+			if _, tags := cpHeadingParts(m[2]); cpHasTag(tags, "party") {
+				own := len(lines)
+				for j := i + 1; j < len(lines); j++ {
+					if cpHeadingRe.MatchString(lines[j]) {
+						own = j
+						break
+					}
+				}
+				return lines, i, own
+			}
+		}
+	}
+	for len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) == "" {
+		lines = lines[:len(lines)-1]
+	}
+	h := "* The Party"
+	lines = append(lines, "", h+strings.Repeat(" ", max(2, 70-len(h)))+":party:")
+	return lines, len(lines) - 1, len(lines)
+}
+
+// partyItem is the list item that links a character sheet into the party.
+func partyItem(campaignFile, sheet string) string {
+	name := strings.TrimSuffix(filepath.Base(sheet), ".org")
+	if s, ok := readSheet(sheet); ok && s.Name != "" {
+		name = s.Name
+	}
+	return fmt.Sprintf("- [[file:%s][%s]]", relLink(campaignFile, sheet), strings.ReplaceAll(name, "]", ")"))
+}
+
 // Where an area is: its heading's line, and the end of its subtree (the next
 // heading at its level or above) and of its own text (the next heading).
 func findArea(lines []string, name string, near int) (int, int, int, bool) {
@@ -717,10 +868,15 @@ func keepCampaignArt(file, title, data, url string) (string, int, error) {
 	| =delete= | Takes area =area= out, its heading and everything under it.                                   |
 	| =order=  | Puts the areas in the order of =names=.                                                       |
 	| =maps=   | Sets area =area='s maps to =maps= (org files), in that order: the list items that are only a link to an org file are replaced, the rest of its text kept. |
+	| =party=  | Sets the party (the heading tagged =:party:=, made when missing) to the character sheets in =maps=, in that order. |
+	| =join=   | Adds the character sheet =character= to the end of the party, unless it is in it already.   |
+
+	=new= and =edit= take =game=, the game the campaign is played under (=dnd5e=, =daggerheart=,
+	=pf2e=, =cosmere=, or anything =GET /ttrpg/systems= reads as one), written as =#+RULESET:=.
 
 	*Method:* =POST=
 
-	*Request Body:* ={op, file, dir, name, title, icon, description, art, artUrl, noArt, area, line, names, maps}=
+	*Request Body:* ={op, file, dir, name, title, icon, description, art, artUrl, noArt, area, line, names, maps, game, character}=
 
 	*Response:* ={Ok, Msg, File, Campaign}=, the campaign as =GET /dnd/campaigns= has it.
 	EDOC */
@@ -742,6 +898,8 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 		Line        int      `json:"line"`
 		Names       []string `json:"names"`
 		Maps        []string `json:"maps"`
+		Game        *string  `json:"game"`
+		Character   string   `json:"character"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		dndError(w, http.StatusBadRequest, "could not read request: %s", err)
@@ -783,7 +941,14 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 		if req.Icon != nil && strings.TrimSpace(*req.Icon) != "" {
 			icon = strings.TrimSpace(*req.Icon)
 		}
-		lines = []string{"#+TITLE: " + name, "#+CAMPAIGN: t", "#+FILETAGS: :campaign:", "#+CAMPAIGN_ICON: " + icon, ""}
+		game := ttrpg.Default
+		if req.Game != nil && strings.TrimSpace(*req.Game) != "" {
+			if game = ttrpg.Normalize(*req.Game); game == "" {
+				dndError(w, http.StatusBadRequest, "no game called %q: one of %s", *req.Game, strings.Join(ttrpg.Ids(), ", "))
+				return
+			}
+		}
+		lines = []string{"#+TITLE: " + name, "#+CAMPAIGN: t", "#+FILETAGS: :campaign:", "#+CAMPAIGN_ICON: " + icon, "#+RULESET: " + game, ""}
 		if req.Description != nil && strings.TrimSpace(*req.Description) != "" {
 			lines = append(lines, strings.Split(strings.TrimSpace(*req.Description), "\n")...)
 			lines = append(lines, "")
@@ -800,6 +965,7 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 			dndError(w, http.StatusInternalServerError, "%s", err)
 			return
 		}
+		forgetCampaigns()
 		answerCampaign(w, file, "Made "+name)
 		return
 	}
@@ -828,6 +994,14 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			lines = setKeyword(lines, "CAMPAIGN_ART", art)
+		}
+		if req.Game != nil {
+			g := ttrpg.Normalize(*req.Game)
+			if g == "" {
+				dndError(w, http.StatusBadRequest, "no game called %q: one of %s", *req.Game, strings.Join(ttrpg.Ids(), ", "))
+				return
+			}
+			lines = setKeyword(lines, "RULESET", g)
 		}
 		if req.Description != nil {
 			lines = setDescription(lines, *req.Description)
@@ -948,51 +1122,51 @@ func PostDndCampaign(w http.ResponseWriter, r *http.Request) {
 			seen[p] = true
 			items = append(items, fmt.Sprintf("- [[file:%s][%s]]", relLink(file, p), strings.ReplaceAll(mapTitleOf(p), "]", ")")))
 		}
-		// The old list out; the new one where it began, else after the
-		// heading's own drawers and planning.
-		insert := -1
-		body := []string{}
-		for i := at + 1; i < own; i++ {
-			if mapItemRe.MatchString(lines[i]) {
-				if insert < 0 {
-					insert = len(body)
+		lines = setLinkItems(lines, at, own, items)
+		msg = fmt.Sprintf("%s has %d map%s", req.Area, len(items), map[bool]string{true: "", false: "s"}[len(items) == 1])
+	case "party", "join":
+		// party: the party is these sheets, in this order. join: one more,
+		// at the end, unless they are in it already.
+		want := req.Maps
+		if req.Op == "join" {
+			want = []string{}
+			if c, ok := readCampaign(file, lines); ok {
+				for _, m := range c.Party {
+					want = append(want, m.File)
 				}
+			}
+			want = append(want, req.Character)
+		}
+		items := []string{}
+		seen := map[string]bool{}
+		for _, m := range want {
+			p, ok := insideOrgDirs(strings.TrimSpace(m))
+			if !ok || filepath.Ext(p) != ".org" || seen[p] {
 				continue
 			}
-			body = append(body, lines[i])
+			seen[p] = true
+			items = append(items, partyItem(file, p))
 		}
-		if insert < 0 {
-			insert = 0
-			for insert < len(body) {
-				t := strings.TrimSpace(body[insert])
-				if strings.HasPrefix(t, ":") || strings.HasPrefix(t, "SCHEDULED:") || strings.HasPrefix(t, "DEADLINE:") || strings.HasPrefix(t, "CLOSED:") {
-					insert++
-					continue
-				}
-				break
+		var at, own int
+		lines, at, own = partyHeadingAt(lines)
+		lines = setLinkItems(lines, at, own, items)
+		msg = fmt.Sprintf("The party is %d strong", len(items))
+		if req.Op == "join" {
+			if s, ok := readSheet(req.Character); ok {
+				msg = s.Name + " joined the party"
+			} else {
+				msg = "Joined the party"
 			}
-			// After any text the area has, before blank lines at its end.
-			end := len(body)
-			for end > insert && strings.TrimSpace(body[end-1]) == "" {
-				end--
-			}
-			insert = end
 		}
-		nb := append([]string{}, body[:insert]...)
-		nb = append(nb, items...)
-		nb = append(nb, body[insert:]...)
-		out := append([]string{}, lines[:at+1]...)
-		out = append(out, nb...)
-		lines = append(out, lines[own:]...)
-		msg = fmt.Sprintf("%s has %d map%s", req.Area, len(items), map[bool]string{true: "", false: "s"}[len(items) == 1])
 	default:
-		dndError(w, http.StatusBadRequest, "op is new, edit, area, rename, delete, order or maps")
+		dndError(w, http.StatusBadRequest, "op is new, edit, area, rename, delete, order, maps, party or join")
 		return
 	}
 	if err := writeLines(file, lines); err != nil {
 		dndError(w, http.StatusInternalServerError, "%s", err)
 		return
 	}
+	forgetCampaigns()
 	answerCampaign(w, file, msg)
 }
 

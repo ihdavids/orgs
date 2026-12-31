@@ -8,8 +8,6 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	dndplug "github.com/ihdavids/orgs/internal/app/orgs/plugs/dnd"
-	"github.com/ihdavids/orgs/internal/common/dnd"
 	"github.com/ihdavids/orgs/internal/common/dnd/randgen"
 )
 
@@ -114,6 +112,10 @@ type partyMember struct {
 	// the sheet each time the party is, so they are never stale.
 	Sheet     string `json:"sheet"`
 	FromSheet bool   `json:"fromSheet"`
+	// The game the sheet is, and its other numbers (stress, focus,
+	// thresholds) by ttrpg.Stat id.
+	Game  string         `json:"game,omitempty"`
+	Stats map[string]int `json:"stats,omitempty"`
 }
 
 const partyHeader = `#+TITLE: The Party
@@ -193,7 +195,8 @@ func partyTitle(line string) string {
 	return t
 }
 
-// fromSheet brings a member up to its character sheet.
+// fromSheet brings a member up to its character sheet, whichever game it is
+// (readSheet in ttrpg.go).
 func fromSheet(m *partyMember) {
 	if m.Sheet == "" {
 		return
@@ -202,20 +205,61 @@ func fromSheet(m *partyMember) {
 	if !ok {
 		return
 	}
-	data, err := os.ReadFile(f)
-	if err != nil {
+	s, ok := readSheet(f)
+	if !ok {
 		return
 	}
-	c, rs, err := dndplug.ParseCharacter(string(data))
-	if err != nil {
-		return
-	}
-	s := dnd.Compute(c, rs)
-	m.AC, m.HP, m.Init, m.Level, m.Class, m.Passive = s.AC, s.HPMax, s.Initiative, s.Level, s.ClassLine, s.PassivePerception
+	m.AC, m.HP, m.Init, m.Level, m.Class, m.Passive = s.Defense, s.HP, s.Init, s.Level, s.Class, s.Passive
+	m.Game, m.Stats = s.Game, s.Stats
 	if m.Name == "" {
 		m.Name = s.Name
 	}
+	if m.Player == "" {
+		m.Player = s.Player
+	}
 	m.FromSheet = true
+}
+
+// campaignParty is a campaign's party as the tracker plays with it: every
+// sheet its party heading links, their numbers read from the sheets. The id
+// is the sheet's path, so a fight kept with a map still knows who is who.
+func campaignParty(c campaign) []partyMember {
+	out := []partyMember{}
+	for _, mem := range c.Party {
+		if mem.Missing {
+			continue
+		}
+		m := partyMember{Id: "sheet:" + orgRel(mem.File), Sheet: mem.File}
+		fromSheet(&m)
+		out = append(out, m)
+	}
+	return out
+}
+
+// The campaign a party request is about: named, or the one the map it names
+// belongs to; false when neither leads to a campaign with a party.
+func partyCampaignOf(r *http.Request) (campaign, bool) {
+	q := r.URL.Query()
+	file := strings.TrimSpace(q.Get("campaign"))
+	if file == "" {
+		if m := strings.TrimSpace(q.Get("map")); m != "" {
+			if p, ok := insideOrgDirs(m); ok {
+				p = strings.TrimSuffix(strings.TrimSuffix(p, ".dungeon.json"), ".org") + ".org"
+				if ref, ok := campaignOf(p); ok {
+					file = ref.File
+				}
+			}
+		}
+	}
+	if file == "" {
+		return campaign{}, false
+	}
+	p, ok := insideOrgDirs(file)
+	if !ok {
+		return campaign{}, false
+	}
+	c, ok := readCampaign(p, fileLinesFresh(p))
+	return c, ok && c.PartyLine >= 0
 }
 
 func readParty(fname string) []partyMember {
@@ -317,17 +361,28 @@ func partyFileOf(r *http.Request) string {
 
 /* SDOC: API
 * GET /dnd/party — The Party
-	The party the initiative tracker plays with, from the org file this user chose for it
-	(=POST /dnd/party/file=): a heading per character with =DND_PC=, =PLAYER=, =AC=, =HP=,
-	=INIT=, =LEVEL=, =CLASS=, =PASSIVE= and =SHEET= properties. A member with a =SHEET= has
-	its numbers read from that character sheet.
+	The party the initiative tracker plays with. With =map= (a map's file) or =campaign= (a
+	campaign's file) that leads to a campaign with a party (a heading tagged =:party:=), it is that
+	campaign's party: every character sheet it links, whatever the game, its numbers read from the
+	sheet. Otherwise it is the org file this user chose for it (=POST /dnd/party/file=): a heading
+	per character with =DND_PC=, =PLAYER=, =AC=, =HP=, =INIT=, =LEVEL=, =CLASS=, =PASSIVE= and
+	=SHEET= properties. A member with a =SHEET= has its numbers read from that character sheet.
 
 	*Method:* =GET=
 
-	*Response:* ={ok, file, members: [...]}=, =file= empty when none has been chosen yet.
+	*Query Parameters:* =map=, =campaign= (both optional).
+
+	*Response:* ={ok, file, campaign, members: [{id, name, player, ac, hp, init, level, class,
+	passive, sheet, fromSheet, game, stats}]}=, =file= empty when none has been chosen yet;
+	=campaign= (its file, title, icon and game) when the party is a campaign's.
 	EDOC */
 func RequestDndParty(w http.ResponseWriter, r *http.Request) {
 	AccessControl(&w)
+	if c, ok := partyCampaignOf(r); ok {
+		dndJson(w, map[string]interface{}{"ok": true, "file": c.File, "members": campaignParty(c),
+			"campaign": campaignRef{File: c.File, Title: c.Title, Icon: c.Icon, Game: c.Game}})
+		return
+	}
 	file := partyFileOf(r)
 	members := []partyMember{}
 	if file != "" {

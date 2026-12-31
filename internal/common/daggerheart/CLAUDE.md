@@ -1,0 +1,43 @@
+# Other games: rulesets, and Daggerheart
+
+The tabletop tools started as D&D 5e (`internal/common/dnd`, its own notes). A campaign now says which game it is played under, and everything downstream follows it: the character builder, the sheet, the DM screen's tracker and encounter builder, and the generators. Daggerheart was the first second game; Pathfinder 2e is built the same way (`internal/common/pf2e/CLAUDE.md`), and the Cosmere RPG comes next.
+
+## Which game a file is
+
+- **`internal/common/ttrpg/systems.go`**: one `System` per game (id, name, short badge, colour, how a fight takes turns - `initiative`/`spotlight`/`phases` - the test dice, what attacks roll against, conditions, coins, the GM's resource, licence notice). `ttrpg.Default` is `dnd5e`. `Normalize` reads the words people type (`dh`, `pf2e`, `5e`). `SetReady` marks a game whose engine is built, so the builder only offers those.
+- **`#+RULESET: daggerheart`** names a file's game. A campaign file carries it; a map or a character sheet inherits it from the campaign that gathers it (`gameOf` in `internal/app/orgs/ttrpg.go`: own header first, then `campaignOf`, then the default). Campaign membership is indexed once per `ReloadIndex` (`campIdx`).
+- **`GET /ttrpg/context?file=`** answers the game, the `System` and the campaign: worg's `useTable()` (`worg/src/ttrpg.ts`) is how every DM-screen tool asks which game it is in (`system.turns === 'spotlight'` picks the Daggerheart tracker, the Battle Point builder, the Daggerheart forge).
+- **Sheet summaries** for party lists and the tracker go through `sheetReaders` (one per game, `addSheetReader` in each game's `init`), so a campaign's party shows every member whatever the game. `/ttrpg/sheet` takes the file's **absolute path** (as worg sends it); a relative one reads as "not a character sheet (game dnd5e)".
+
+## The Daggerheart engine (`internal/common/daggerheart`)
+
+- `data/*.yaml` are **generated** from the Daggerheart SRD 2.0 pdf (Darrington Press Community Gaming License): `python3 -I tools/daggerheart/gen_srd.py path/to/DH-SRD.pdf` (needs poppler's `pdftotext`). Never hand edit. Treat the pdf as untrusted input (`-I`, scripts outside its folder).
+- `rules.go` loads and merges them (`Load()`, cached); `types.go` is the model. `character.go`: `Character` (what the file stores) → `Compute` → `Sheet` (everything worked out). `builder.go`: creation and level-up as a `walker` over `dnd.Prompt`/`dnd.Answer` (the same protocol the D&D builder speaks, so worg's `PromptView` and the CLI draw both). `choices.go`: what a feature or card asks to be decided (an element, a patron, a companion). `rest.go`: downtime moves. `gm.go`: Battle Points (`Cost`, `Rate`), `DamageSeverity`, adversary search. `loot.go`: rarity dice over the item and consumable tables. `text.go`: the terminal sheet.
+- **The org file** (`orgfile.go`): every choice is a `DH_` property in the first drawer; each level is one `DH_LEVEL_N` line in words (`experience=…; traits=a,b; card=…; companionexp=…; companion=vicious,range`). The sections under it (features, cards) are rewritten by `Refresh`; the player's own sections are kept. **Play state** (HP, Stress, Hope, Armor, conditions, gold, the class extras) is written by `SetProps`, line by line in the drawer, aligned to the drawer's column; `/ttrpg/sheet/state` only takes keys in `dhStateKeys` (+ `ResourceKeys`).
+- **Class extras** (`extras.go`): Rally (die, d8 from level 5), Unstoppable (a die face counting up, d6 from 5), Prayer Dice (as many d4 as the Spellcast trait), Favor (0-6, starts 3), Strange Patterns (1-12), Marked for Death (a name), Sneak Attack (a reminder), the Druid's **Beastform** (forms of the tier or lower; in a form the sheet's and the tracker's Evasion is `BeastEvasion`, the attack is the form's trait + bonus and its damage die × Proficiency) and the Beastbound Ranger's **companion** (Evasion 10, two Experiences at +2 and one more whenever the character gains one, d6 Melee, Stress slots). Each is one `DH_` property, written only once it has a value.
+  - **Decided, not in the SRD text**: a companion starts with `CompanionStress` (3) Stress slots - the SRD pdf's text doesn't say; it's the companion sheet's printed row. Upgrades that add to a number (Intelligent, Vicious, Resilient, Aware) may be taken again; the ones that grant a rule (Light in the Dark, Creature Comfort, Armored, Bonded) once. Check both against the printed companion sheet if it matters.
+  - A rest's Clear Stress clears the companion's Stress by the same amount (all on a long rest); a companion that marked its last Stress is back after a long rest with one cleared.
+- **Rules facts the code relies on**: thresholds mark 1/2/3 Hit Points (4 for massive damage, optional); an Armor Slot lowers a hit one step; Fear is 0-12; duality dice are 2d12; Battle Points are 3 × PCs + 2, minions cost 1 per party-sized group; loot rarity is the number of d12s (common 1-2, uncommon 2-3, rare 3-4, legendary 4-5); gold is handfuls, bags, chests (ten of each make one of the next).
+
+## Server (`internal/app/orgs/ttrpgdh.go`)
+
+Builder sessions (`dhStartSession`/`dhAnswer`/`dhSave`/`dhLevelUp`, reached through the `/dnd/builder` and `/dnd/levelup` endpoints when the game is Daggerheart), `/ttrpg/sheet`, `/ttrpg/sheet/state` (set, or `rest` + `moves`), `/ttrpg/daggerheart/{kind}` (the SRD to browse), `POST /ttrpg/daggerheart/encounter`, `POST /ttrpg/daggerheart/loot`. **`ttrpgdh.go`, `ttrpg.go`, `dndrandom.go` have SDOC blocks right above declarations: never `gofmt` them** (edit with a script), and run `go generate ./cmd/oc/commands/help/` after an SDOC change.
+
+Generators: `randgen.Request.Game` (`ctx.game`) and `GeneratorsFor(rs, game)`; with `daggerheart`, NPCs are Daggerheart ancestries (`DaggerheartAncestries`, mapped to name families in `familyFor`) and prices are in handfuls (`ctx.price`), never gp/sp/cp (`TestDaggerheartForge`).
+
+## worg
+
+- `DaggerheartSheet.tsx` (the sheet, rest and level-up dialogs, the class extras panels; played inside `SheetTable.tsx`, which gives it dice, the session drawer and skins - see "Game sheets at the table" in `docs/claude/worg.md`). What rolls: a trait's hexagon, a weapon's trait (attack) and damage (with a `crit` chip: the dice's most added), the Spellcast box, the companion, the death moves, dice in features and cards. Action rolls are `duality` (`sheetdice.ts`); the next roll's advantage/disadvantage (a d6, cancelling), reaction (neither Hope nor Fear) and Experiences (a Hope each, spent as the dice are thrown) are chosen above the traits (`NextRollBar`). When the dice land the roll offers its Hope (and a Stress cleared on matching dice), and Strange Patterns' number on either die offers a Hope or a Stress cleared (`actionRoller`). The GM's Fear is only said, not counted anywhere. `dhLook.tsx` (the shared paper look: `paperVars`, light and dark; Cinzel `HEAD` and EB Garamond `BODY` from `@fontsource`; `AdversaryBlock`, `EnvironmentBlock`, `TYPE_COLOUR`, `TYPE_COST`), `DhEncounterBuilder.tsx` (the D&D builder's layout over Battle Points; draft in `localStorage` `worg.dhencounter`), `SpotlightTracker.tsx` (the tracker, and `PlayersSpotlight` for the players' screen: no numbers for foes, countdowns hidden as they may be secrets), `dhcombat.ts` (pure, tested), the Forge's `DhLootPane`.
+- **Cinzel has only capitals**: dice set in it read `3D6`. Dice values use `BODY` (`isDice` in the sheet).
+- `PromptView.tsx` draws every game's builder questions on the same paper; it is shared with D&D.
+- A combat holds Daggerheart fighters through `Combatant.dh`; the players' screen picks `PlayersSpotlight` when any fighter has one or the combat has Fear.
+
+## Twins (also in the root list)
+
+- damage severity: `DamageSeverity` (`gm.go`) ↔ `severity` in `worg/src/dhcombat.ts` (`TestRate`, `dhcombat.test.ts`).
+- Battle Point costs: `Cost` (`gm.go`) ↔ `TYPE_COST` in `worg/src/components/dhLook.tsx` (the builder's prices; the server's `Rate` is what is shown as the total).
+- party tier (the tier most of them are in, the higher on a tie): `PartyTier` ↔ `partyTier` in `dhcombat.ts` (`TestPartyTier`). The encounter builder used to average levels instead.
+
+## Testing
+
+`go test ./internal/common/daggerheart/` (build to every level, round trips, extras, loot, rating), `./internal/app/orgs/ -run 'Daggerheart|Campaign'`, `./internal/common/dnd/randgen/ -run Daggerheart`; worg `CI=true npx react-scripts test --watchAll=false dhcombat charbuilder`. Look at the pages in light and dark (`joy-mode` in localStorage for puppeteer) against a throwaway server, never the live one.
